@@ -804,9 +804,22 @@ fn doctor() -> Vec<waybill_core::doctor::Check> {
         ),
     });
     checks.extend(doctor::libraries());
-    checks.push(doctor::desktop_entry());
+    checks.push(doctor::desktop_entry(launcher_path().as_deref()));
     checks.push(serve::check(&cfg));
     checks
+}
+
+/// The `PATH` desktop launchers run programs with: the systemd user
+/// manager's, which a login shell's additions (`~/.local/bin`) often miss.
+fn launcher_path() -> Option<String> {
+    let out = std::process::Command::new("systemctl")
+        .args(["--user", "show-environment"])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .find_map(|l| l.strip_prefix("PATH=").map(String::from))
 }
 
 /// Refuses a task that breaks the house rules `waybill lint` checks, so a

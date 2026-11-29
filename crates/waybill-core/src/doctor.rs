@@ -369,8 +369,11 @@ pub fn libraries() -> Vec<Check> {
 
 pub const DESKTOP_FILE: &str = "io.github.nathanielinman.Waybill.desktop";
 
-/// The board's launcher entry, where desktop launchers look.
-pub fn desktop_entry() -> Check {
+/// The board's launcher entry, where desktop launchers look, and whether
+/// a launcher can run what it names. Launchers (walker, fuzzel, rofi) run
+/// with the session's `PATH`, not the shell's, and that one often lacks
+/// `~/.local/bin`; `launcher_path` is that `PATH` when it is known.
+pub fn desktop_entry(launcher_path: Option<&str>) -> Check {
     let home = std::env::var_os("XDG_DATA_HOME")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
@@ -383,18 +386,73 @@ pub fn desktop_entry() -> Check {
         .chain(dirs.split(':').map(PathBuf::from))
         .map(|d| d.join("applications").join(DESKTOP_FILE))
         .find(|p| p.exists());
-    match found {
-        Some(p) => Check::ok("launcher", tilde(&p)),
-        None => Check::info(
+    let Some(p) = found else {
+        return Check::info(
             "launcher",
             format!("no {DESKTOP_FILE}; install it from packaging/ to list the board"),
-        ),
+        );
+    };
+    let text = std::fs::read_to_string(&p).unwrap_or_default();
+    match launcher_runs(&text, launcher_path) {
+        Ok(()) => Check::ok("launcher", tilde(&p)),
+        Err(why) => Check::fail("launcher", format!("{}: {why}", tilde(&p))),
+    }
+}
+
+/// Whether a launcher can run the entry's `Exec`: an absolute program
+/// must exist, a bare name must be on `launcher_path` (unchecked when that
+/// is unknown).
+pub fn launcher_runs(entry: &str, launcher_path: Option<&str>) -> Result<(), String> {
+    let program = entry
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("Exec="))
+        .and_then(|e| e.split_whitespace().next())
+        .ok_or("no Exec line")?;
+    if program.starts_with('/') {
+        return if Path::new(program).exists() {
+            Ok(())
+        } else {
+            Err(format!("Exec names {program}, which does not exist"))
+        };
+    }
+    let Some(path) = launcher_path else {
+        return Ok(());
+    };
+    if path
+        .split(':')
+        .any(|d| !d.is_empty() && Path::new(d).join(program).is_file())
+    {
+        Ok(())
+    } else {
+        Err(format!(
+            "launchers cannot find {program} on the session's PATH; \
+             set Exec to its full path"
+        ))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_launcher_finds_the_board() {
+        let dir = std::env::temp_dir().join(format!("waybill-doctor-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let board = dir.join("waybill-board");
+        std::fs::write(&board, "").unwrap();
+        let bare = "[Desktop Entry]\nExec=waybill-board\n";
+        let on = dir.display().to_string();
+        assert_eq!(launcher_runs(bare, Some(&format!("/usr/bin:{on}"))), Ok(()));
+        assert!(launcher_runs(bare, Some("/usr/bin")).is_err());
+        // Without the session's PATH there is nothing to check against.
+        assert_eq!(launcher_runs(bare, None), Ok(()));
+        let full = format!("Exec={} --windowed\n", board.display());
+        assert_eq!(launcher_runs(&full, Some("/usr/bin")), Ok(()));
+        assert!(launcher_runs("Exec=/nowhere/waybill-board\n", None).is_err());
+        assert!(launcher_runs("[Desktop Entry]\n", None).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn versions() {

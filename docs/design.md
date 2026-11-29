@@ -784,7 +784,8 @@ said about a heads-up, the way `waybill rule` records a ruling.
 the config, `task _version` (3 or newer), `data.location`, an export, the
 `ref` UDA, the drop fields (`resolution`, `dupof`), the notes folder, the waybar config and the `waybill bar` process
 under waybar, the compositor, `waybill-board` beside `waybill`, GTK 4 and
-gtk4-layer-shell, the launcher entry, and the phone (paired or not, and
+gtk4-layer-shell, the launcher entry (and that a launcher, running with
+the systemd user manager's `PATH`, can find what its `Exec` names), and the phone (paired or not, and
 whether the HTTPS certificate loads). It only reads, and exits 1 when a
 check fails.
 
