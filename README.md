@@ -52,8 +52,9 @@ can take, and work that needs **my hands**.
   that project's ready lane.
 - **It redraws itself.** The board watches the task database and rereads it
   when a session writes, so cards move while you look at them.
-- **A ruling is one click.** An agent files a decision with its options. I
-  click one, on the board or in the bar drawer, and the ruling is written the
+- **A ruling is one click.** An agent files a decision with its options and
+  the one it would take. I take the pick (or another option), on the board,
+  in the bar drawer or for a whole project at once, and the ruling is written the
   way my agents already write it: a visit that starts with my name.
 - **Somebody holds every started task.** `waybill next` starts a task under a
   **claim** naming the session. When that session is gone the card says so,
@@ -203,7 +204,8 @@ Open a card and the pane shows what you can do, each button with its key:
 | `t` | Take it (it needs your hands), or hand it to the agents |
 | `e` | Edit the note |
 | `y` | Copy its short uuid, to name the task to an agent |
-| `a` `b` `c` | On a decision: choose that option. `o` writes your own ruling |
+| Enter | On a decision: take the agent's pick |
+| `a` `b` `c` | On a decision: choose another option. `o` writes your own ruling |
 
 On the Board with no card open, `g` copies the go line of the first project
 to send and `p` folds the projects away. `1` to `5` change the view, `n`

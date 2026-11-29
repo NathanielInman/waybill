@@ -64,15 +64,21 @@ impl World {
         waybill_core::act::read_note(dir, &card.uuid)
     }
 
-    /// The choices a decision card offers.
+    /// The choices a decision card offers, the asking agent's pick first.
     pub fn options(&self, card: &Card) -> Vec<String> {
         if !card.decision {
             return vec![];
         }
-        self.note(card)
+        let mut options = self
+            .note(card)
             .as_deref()
             .map(waybill_core::note::options)
-            .unwrap_or_default()
+            .unwrap_or_default();
+        if let Some(i) = options.iter().position(|o| Some(o) == card.pick.as_ref()) {
+            let pick = options.remove(i);
+            options.insert(0, pick);
+        }
+        options
     }
 
     pub fn title_limit(&self) -> usize {
@@ -335,7 +341,12 @@ impl Shell {
                 }
                 return glib::Propagation::Stop;
             }
-            let Some(ch) = key.to_unicode() else {
+            let ch = if matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
+                Some(say::PICK_KEY)
+            } else {
+                key.to_unicode()
+            };
+            let Some(ch) = ch else {
                 return glib::Propagation::Proceed;
             };
             if ch == '/' {

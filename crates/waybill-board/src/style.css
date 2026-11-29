@@ -303,6 +303,8 @@ button.act.go { border-color: alpha(@wb_ok, 0.5); color: @wb_ok; background: alp
 button.act.go:hover { background: alpha(@wb_ok, 0.2); }
 button.act.on, button.act:checked { background: @wb_accent; border-color: @wb_accent; color: @wb_well; font-weight: bold; }
 button.act.on .key { color: @wb_well; background: alpha(@wb_well, 0.18); }
+button.act.pick { border-color: @wb_violet; color: @wb_bright; background: alpha(@wb_violet, 0.3); font-weight: bold; }
+button.act.pick:hover { background: alpha(@wb_violet, 0.42); }
 button.act.choice { border-color: alpha(@wb_violet, 0.55); color: @wb_bright; background: alpha(@wb_violet, 0.12); }
 button.act.choice:hover { background: alpha(@wb_violet, 0.26); }
 button.act.drop { color: @wb_wont; border-color: alpha(@wb_wont, 0.5); background: alpha(@wb_wont, 0.08); }
@@ -383,6 +385,9 @@ window.waybill.drawer { background: transparent; }
 .glance.call { border-color: alpha(@wb_violet, 0.45); }
 .glance.hands { border-color: alpha(@wb_warn, 0.34); }
 .glance-name { color: @wb_bright; font-size: 13.5px; font-weight: bold; }
+.glance.picks { border-color: alpha(@wb_violet, 0.6); }
+button.ghost.take { color: @wb_violet; border-color: alpha(@wb_violet, 0.6); }
+button.ghost.take:hover { background: alpha(@wb_violet, 0.14); color: @wb_bright; }
 button.ghost.send { color: @wb_ok; border-color: alpha(@wb_ok, 0.5); }
 button.ghost.send:hover { background: alpha(@wb_ok, 0.12); color: @wb_ok; }
 button.lead {

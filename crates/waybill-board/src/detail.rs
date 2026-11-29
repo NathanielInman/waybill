@@ -80,7 +80,12 @@ impl Detail {
         let inner = hbox(7);
         inner.append(&label(text, &[]));
         if let Some(k) = key {
-            inner.append(&label(&k.to_string(), &["key"]));
+            let shown = if k == say::PICK_KEY {
+                "⏎".to_string()
+            } else {
+                k.to_string()
+            };
+            inner.append(&label(&shown, &["key"]));
             self.keys.borrow_mut().push((k, run.clone()));
         }
         let b = gtk::Button::builder().child(&inner).build();
@@ -316,11 +321,12 @@ impl Detail {
         let reasons = hbox(6);
         reasons.set_visible(false);
         {
-            let options = if c.decision && open {
-                note_text.as_deref().map(note::options).unwrap_or_default()
+            let choices = if c.decision && open {
+                note_text.as_deref().map(note::choices).unwrap_or_default()
             } else {
-                Vec::new()
+                note::Choices::default()
             };
+            let options = choices.options.clone();
             let mut row: Option<(&str, gtk::Box)> = None;
             for offer in say::offers(c, &options) {
                 let b = if offer.choices.is_empty() {
@@ -340,6 +346,18 @@ impl Detail {
                     _ => {
                         if decide {
                             self.body.append(&label("Decide", &["section"]));
+                            // Why the asking agent picked what it did, or
+                            // why it left the choice open.
+                            let why = match (&choices.why, &choices.open) {
+                                (Some(w), _) if c.pick.is_some() => {
+                                    Some(format!("Why the pick: {w}"))
+                                }
+                                (_, Some(o)) => Some(format!("Left to you: {o}")),
+                                _ => None,
+                            };
+                            if let Some(w) = why {
+                                self.body.append(&ui::wrapped(&w, &["small", "why"], 4));
+                            }
                         }
                         let r = if decide { vbox(5) } else { hbox(6) };
                         r.append(&b);

@@ -100,6 +100,7 @@ class Decision:
     color: str
     priority: str = "M"
     options: tuple = ()
+    pick: str = ""  # the asking agent's pick, drawn first and set apart
 
 
 @dataclass(frozen=True)
@@ -119,7 +120,7 @@ class Desk:
 FOLEY = Task("Record the bell chime foley", "moonlight", FROST, "M")
 BACKUP = Task("Swap the failing backup disk", "homelab", TEAL, "H")
 DISCOUNT = Decision("Pick the launch discount", "storefront", PURPLE, "M",
-                    ("10% for the first week", "No offer at launch"))
+                    ("10% for the first week", "No offer at launch"), "10% for the first week")
 # The story's two moments, for the hero here and the dot-files tour. The
 # decision is the only thing holding work up, so ruling on it calms the lamp.
 ASKED = Desk(decisions=(DISCOUNT,), tasks=(FOLEY, BACKUP))
@@ -208,9 +209,11 @@ def draw_drawer(d):
         if dec.options:
             x = P + 10
             for k, option in enumerate(dec.options):
+                picked = option == dec.pick
                 w = text_w(option, 12) + 20
-                o.append(f'<rect x="{x:.1f}" y="{y + .5}" width="{w:.1f}" height="{OPT_H - 1}" rx="8" fill="{PURPLE}" fill-opacity=".13" stroke="{PURPLE}" stroke-opacity=".55"/>')
-                o.append(tx(x + w / 2, y + 17.5, option, 12, BRIGHT, 400, "middle"))
+                fill, line = (".3", "1") if picked else (".13", ".55")
+                o.append(f'<rect x="{x:.1f}" y="{y + .5}" width="{w:.1f}" height="{OPT_H - 1}" rx="8" fill="{PURPLE}" fill-opacity="{fill}" stroke="{PURPLE}" stroke-opacity="{line}"/>')
+                o.append(tx(x + w / 2, y + 17.5, option, 12, BRIGHT, 700 if picked else 400, "middle"))
                 if i == 0:
                     spots[f"option:{k}"] = (x, y, w, OPT_H)
                 x += w + 6
@@ -389,7 +392,7 @@ ty = TY_ + 58
 term(ty, "● The launch needs a discount, and that call is yours.", DIM)
 ty += 26
 term(ty, "$ waybill ask --project storefront \\", FROST, [(0.3, RESET)])
-term(ty + 19, "    --option \"10% for the first week\" \\", FROST, [(0.3, RESET)])
+term(ty + 19, "    --pick \"10% for the first week\" \\", FROST, [(0.3, RESET)])
 term(ty + 38, "    --option \"No offer at launch\" -- \"Pick the launch discount\"", FROST, [(0.3, RESET)])
 term(ty + 61, "Asked Me: Pick the launch discount", AMBER, [(ASK, RESET)])
 term(ty + 80, "● Filed. I'll take something else until you rule.", DIM, [(ASK + 0.5, RESET)])

@@ -15,7 +15,7 @@ use waybill_core::agent::go_line;
 use waybill_core::claim::HoldState;
 use waybill_core::model::{Card, Lane, Outcome, ProjectGlance, Snapshot, Verdict};
 use waybill_core::plan::{self, Roster};
-use waybill_core::say::dropped;
+use waybill_core::say::{Action, dropped};
 
 /// A bar split into colored parts.
 type Split = Canvas<Vec<(f64, Rgba)>>;
@@ -371,6 +371,32 @@ fn tile(
     name.set_max_width_chars(16);
     head.append(&name);
     head.append(&ui::spring());
+    if g.verdict == Verdict::Picks {
+        let b = gtk::Button::new();
+        b.add_css_class("ghost");
+        b.add_css_class("take");
+        b.set_label(if g.picks.len() == 1 {
+            "Take it"
+        } else {
+            "Take all"
+        });
+        let tip: Vec<String> = g
+            .picks
+            .iter()
+            .map(|p| {
+                let title = s.card(&p.uuid).map(|c| c.title.as_str()).unwrap_or("");
+                format!("{title}: {}", p.option)
+            })
+            .collect();
+        b.set_tooltip_text(Some(&tip.join("\n")));
+        let (tx, picks) = (tx.clone(), g.picks.clone());
+        b.connect_clicked(move |_| {
+            for p in &picks {
+                let _ = tx.send_blocking(Msg::Do(Action::Rule(p.uuid.clone(), p.option.clone())));
+            }
+        });
+        head.append(&b);
+    }
     if g.verdict == Verdict::Send {
         let b = gtk::Button::new();
         b.add_css_class("ghost");
@@ -396,7 +422,11 @@ fn tile(
     counts.set_tooltip_text(Some(&plan::counts(g)));
     t.append(&counts);
     if let Some(c) = g.lead.as_deref().and_then(|u| s.card(u)) {
-        let l = label(&c.title, &["small", "dim"]);
+        let text = match &c.pick {
+            Some(p) if g.verdict == Verdict::Picks => format!("{}: {p}", c.title),
+            _ => c.title.clone(),
+        };
+        let l = label(&text, &["small", "dim"]);
         l.set_xalign(0.0);
         l.set_ellipsize(gtk::pango::EllipsizeMode::End);
         l.set_max_width_chars(26);

@@ -303,7 +303,11 @@ impl Drawer {
                 for option in options.iter().take(3) {
                     let b = gtk::Button::with_label(option);
                     b.add_css_class("act");
-                    b.add_css_class("choice");
+                    b.add_css_class(if c.pick.as_ref() == Some(option) {
+                        "pick"
+                    } else {
+                        "choice"
+                    });
                     if let Some(l) = b.child().and_downcast::<gtk::Label>() {
                         l.set_ellipsize(gtk::pango::EllipsizeMode::End);
                         l.set_max_width_chars(18);
