@@ -273,6 +273,7 @@ button.act.on, button.act:checked { background: @wb_accent; border-color: @wb_ac
 button.act.on .key { color: @wb_well; background: alpha(@wb_well, 0.18); }
 button.act.choice { border-color: alpha(@wb_violet, 0.55); color: @wb_bright; background: alpha(@wb_violet, 0.12); }
 button.act.choice:hover { background: alpha(@wb_violet, 0.26); }
+button.act.small { padding: 1px 7px; border-radius: 6px; }
 .options { padding: 0 0 6px 78px; }
 checkbutton { color: @wb_fg; }
 

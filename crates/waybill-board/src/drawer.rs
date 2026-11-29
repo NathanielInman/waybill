@@ -229,7 +229,7 @@ impl Drawer {
             }
             Msg::Close => self.hide("asked to"),
             Msg::OtherDrawerOpened => self.hide("another app's drawer opened"),
-            Msg::Reopen | Msg::New(_) | Msg::Present(_) => {}
+            Msg::Reopen | Msg::New(_) | Msg::Present(_) | Msg::Said(_) => {}
         }
     }
 

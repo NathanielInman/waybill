@@ -119,6 +119,22 @@ impl Detail {
         self.button(&offer.label, offer.key, offer.style, run)
     }
 
+    /// Copies the card's short uuid, the name the command line and the
+    /// agents use, so the user can say which task they mean.
+    fn copy_button(self: &Rc<Self>, id: &str) -> gtk::Button {
+        let (me, id) = (Rc::downgrade(self), id.to_string());
+        let run: Run = Rc::new(move || {
+            if let Some(d) = me.upgrade() {
+                d.root.clipboard().set_text(&id);
+                d.send(Msg::Said(format!("Copied {id}")));
+            }
+        });
+        let b = self.button("Copy", Some('y'), "", run);
+        b.add_css_class("small");
+        b.set_valign(gtk::Align::Center);
+        b
+    }
+
     fn doing(self: &Rc<Self>, action: Action) -> Run {
         let me = Rc::downgrade(self);
         Rc::new(move || {
@@ -302,7 +318,10 @@ impl Detail {
         let short = label(c.short(), &["num", "mono"]);
         short.set_selectable(true);
         short.set_tooltip_text(Some(&c.uuid));
-        fact("uuid", short.upcast());
+        let id_line = hbox(8);
+        id_line.append(&short);
+        id_line.append(&self.copy_button(c.short()));
+        fact("uuid", id_line.upcast());
         if let Some(r) = &c.reference {
             fact("marker", chip(r, "sha").upcast());
         }

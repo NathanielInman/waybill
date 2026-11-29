@@ -36,6 +36,8 @@ pub enum Msg {
     Do(Action),
     /// What an action came back with.
     Did(Result<String, String>),
+    /// A line for the footer that changed nothing in the list.
+    Said(String),
     /// Open the new-task form with this title.
     New(String),
     /// Another `waybill-board` was started: come forward, on this card.
@@ -497,6 +499,7 @@ impl Shell {
                 self.detail.settle();
                 let _ = self.wake.send(());
             }
+            Msg::Said(text) => self.say(&text, false),
             Msg::New(title) => self.new_task(&title),
             Msg::Present(card) => {
                 if std::env::var_os("WAYBILL_TRACE").is_some() {

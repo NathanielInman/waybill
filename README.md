@@ -85,7 +85,7 @@ can take, and work that needs **my hands**.
     <td valign="top"><img src="docs/assets/screens/log.png" alt="The Log view: a week of visits by the hour above a list of visits, rulings and finished tasks."><br><b>Log.</b> What happened while I was away? Every visit, ruling and finished task, newest first, under a week of activity by the hour.</td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/assets/screens/card.png" alt="A card open over the board: buttons for start, done, visit and park with their keys, what it frees, its note with a checklist and its visits."><br><b>A card.</b> Click anything to open it. Start, finish, log a visit, park it, change its priority, hand it to the agents or take it, and edit the note, each one a button with its key on it.</td>
+    <td valign="top"><img src="docs/assets/screens/card.png" alt="A card open over the board: buttons for start, done, visit and park with their keys, what it frees, its note with a checklist and its visits."><br><b>A card.</b> Click anything to open it. Start, finish, log a visit, park it, change its priority, hand it to the agents or take it, edit the note or copy its id, each one a button with its key on it.</td>
     <td valign="top"><img src="docs/assets/screens/drawer.png" width="62%" alt="The drawer: the tasks that wait on the user, decisions first, and a sparkline of finished tasks."><br><b>The drawer.</b> A click on the bar lamp opens the short version: what waits on you, decisions you can settle on the spot, and how the week is going.</td>
   </tr>
 </table>
@@ -189,6 +189,7 @@ Open a card and the pane shows what you can do, each button with its key:
 | `h` `m` `l` | Set the priority |
 | `t` | Take it (it needs your hands), or hand it to the agents |
 | `e` | Edit the note |
+| `y` | Copy its short uuid, to name the task to an agent |
 | `a` `b` `c` | On a decision: choose that option. `o` writes your own ruling |
 
 `1` to `5` change the view, `n` starts a new task and `/` goes to the line
