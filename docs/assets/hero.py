@@ -105,7 +105,7 @@ class Decision:
 @dataclass(frozen=True)
 class Desk:
     lamp: str = "needs"  # a LAMPS key
-    counts: str = "13 ready · 4 doing"
+    counts: str = "3 to send · 4 running"
     waiting: str = "3 tasks wait on you."
     holding: str = ""  # "1 of them holds up 3 others.", in amber
     decisions: tuple = ()

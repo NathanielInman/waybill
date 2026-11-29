@@ -606,7 +606,8 @@ copy of Tablet's) and sends `{"toggle": <anchor>}` to
 
 The drawer is a layer-shell overlay (namespace `waybill`) holding one panel,
 placed by `stage.rs` at the anchor and animated by `anim.rs`, both from the
-sibling boards. Open alarms come first, under a red "Something broke." in the
+sibling boards. Its header carries the roster's tally ("3 to send · 1
+running"), with the projects to send in its tooltip. Open alarms come first, under a red "Something broke." in the
 headline, then decisions, each with up to three option buttons, then the
 user's tasks by what they free. A click on a row opens the
 board on that card (`waybill-board --card <uuid>`). Esc or a click outside

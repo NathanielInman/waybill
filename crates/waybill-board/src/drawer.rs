@@ -261,10 +261,11 @@ impl Drawer {
             waybill_core::lamp::State::Alarm => "bad",
             waybill_core::lamp::State::Error => "bad",
         });
-        self.counts.set_label(&format!(
-            "{} ready · {} doing",
-            p.lanes.ready, p.lanes.doing
-        ));
+        // What the roster would say: where an agent can go, and what waits.
+        let roster = plan::roster(&s);
+        self.counts.set_label(&roster.tally());
+        self.counts
+            .set_tooltip_text(waybill_core::lamp::send_line(&s).as_deref());
         let head = plan::headline(&s);
         let mut text = match &s.error {
             Some(e) => ui::esc(&format!("The task list could not be read: {e}")),
