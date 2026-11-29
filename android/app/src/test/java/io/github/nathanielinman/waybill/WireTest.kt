@@ -40,6 +40,22 @@ class WireTest {
     }
 
     @Test
+    fun readsHowCardsClosed() {
+        val s = Fixtures.screen
+        assertEquals(listOf("done", "wont", "invalid", "duplicate", "dropped"), s.outcomes.map { it.id })
+        val twin = Fixtures.card("Show stock on the product grid")
+        assertEquals("duplicate", twin.outcome)
+        assertEquals("Add stock badges to search results", twin.dup_of?.let { s.card(it) }?.title)
+        assertTrue(s.snapshot.pulse.dropped_week.total > 0)
+        assertTrue(s.snapshot.log.any { it.kind == "dropped" && it.outcome == "duplicate" })
+        // An open card offers Drop with its three reasons; a drop offers nothing.
+        val open = Fixtures.pages.getValue(Fixtures.card("Playtest the lantern level").uuid)
+        val drop = open.offers.first { it.label == "Drop" }
+        assertEquals(listOf("wont", "invalid", "duplicate"), drop.choices.map { it.style })
+        assertTrue(Fixtures.pages.getValue(twin.uuid).offers.isEmpty())
+    }
+
+    @Test
     fun aPairLinkCarriesTheServerAndToken() {
         val token = "a".repeat(64)
         val p = Pairing.parse("waybill://pair?url=https%3A%2F%2Fbox.lan%3A8446&token=$token")

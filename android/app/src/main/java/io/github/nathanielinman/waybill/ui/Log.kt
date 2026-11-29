@@ -1,7 +1,18 @@
 package io.github.nathanielinman.waybill.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -64,33 +75,65 @@ fun WeekStrip(hours: List<Int>, since: Long, s: Snapshot) {
 @Composable
 private fun EventRow(s: Snapshot, e: Event, acts: Acts) {
     val c = LocalColors.current
-    val (word, tint) = when (e.kind) {
-        "ruling" -> "ruling" to c.violet
-        "done" -> "done" to c.ok
-        "added" -> "added" to c.dim
+    val gone = if (e.kind == "dropped") c.dropped(e.outcome) else null
+    val (word, tint) = when {
+        gone != null -> gone.label to gone.color
+        e.kind == "ruling" -> "ruling" to c.violet
+        e.kind == "done" -> "done" to c.ok
+        e.kind == "added" -> "added" to c.dim
         else -> "visit" to c.accent
     }
-    Tile(border = if (e.kind == "ruling") c.violet.copy(alpha = 0.5f) else null, onClick = { acts.open(e.uuid) }) {
+    Tile(
+        border = if (e.kind == "ruling") c.violet.copy(alpha = 0.5f) else null,
+        dashed = gone?.color?.copy(alpha = 0.6f),
+        onClick = { acts.open(e.uuid) },
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             T("$word · ${hm(s, e.at)}", Type.small, tint)
             Spacer(Modifier.weight(1f))
             e.shas.firstOrNull()?.let { Chip(it, "accent") }
         }
-        T(e.title, Type.title, c.bright, lines = 2)
-        if (e.text.isNotBlank()) T(e.text, Type.small, if (e.kind == "ruling") c.bright else c.fg, lines = 3)
+        if (gone != null) Struck(e.title, gone, Type.title, lines = 2) else T(e.title, Type.title, c.bright, lines = 2)
+        if (e.text.isNotBlank()) {
+            // A duplicate's text is the card that covers it.
+            val text = if (e.outcome == "duplicate") "Covered by ${e.text}" else e.text
+            T(text, Type.small, if (e.kind == "ruling") c.bright else c.fg, lines = 3)
+        }
         Project(e.project)
     }
 }
 
-/** Log: every visit, ruling and finished task, newest first, under a week by the hour. */
+/** One filter in the Log's row: "⊘ won't do 8". */
+@Composable
+private fun Filter(text: String, tint: Color, on: Boolean, onClick: () -> Unit) {
+    val c = LocalColors.current
+    Box(
+        Modifier.clip(RoundedCornerShape(12.dp))
+            .background(if (on) tint.copy(alpha = 0.18f) else Color.Transparent)
+            .border(1.dp, if (on) tint else c.border, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 3.dp),
+    ) { T(text, Type.small, tint) }
+}
+
+/** Log: every visit, ruling, finished and dropped task, newest first, under a week by the hour. */
 @Composable
 fun LogView(screen: Screen, acts: Acts, since: Long) {
     val c = LocalColors.current
     val s = screen.snapshot
     val hours = remember(s.now, s.log.size) { weekByHour(s) }
     val fresh = s.log.count { it.at > since }
-    val days = remember(s.now, s.log.size) {
-        s.log.take(400).groupBy { localDay(s, it.at) }.toList()
+    // null shows everything; "visits" the visits and rulings; else one outcome.
+    var filter by remember { mutableStateOf<String?>(null) }
+    val keeps = { e: Event ->
+        when (filter) {
+            null -> true
+            "visits" -> e.kind == "visit" || e.kind == "ruling"
+            else -> e.outcome == filter
+        }
+    }
+    val days = remember(s.now, s.log.size, filter) {
+        s.log.filter(keeps).take(400).groupBy { localDay(s, it.at) }.toList()
     }
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
@@ -104,7 +147,28 @@ fun LogView(screen: Screen, acts: Acts, since: Long) {
                     if (since > 0) T("since you looked: $fresh", Type.small, c.warn)
                 }
                 WeekStrip(hours, if (since > 0) since else s.now, s)
-                T("${s.pulse.visits_week} visits and ${s.pulse.done_week} finished this week", Type.small, c.dim)
+                val dropped = s.pulse.dropped_week.total
+                T(
+                    "${s.pulse.visits_week} visits, ${s.pulse.done_week} finished" +
+                        (if (dropped > 0) " and $dropped dropped" else "") + " this week",
+                    Type.small, c.dim,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Filter("all", c.fg, filter == null) { filter = null }
+                    screen.outcomes.forEach { o ->
+                        val n = s.log.count { it.outcome == o.id }
+                        if (n > 0) {
+                            val look = c.outcome(o.id)
+                            Filter("${look?.label ?: o.name} $n", look?.color ?: c.fg, filter == o.id) {
+                                filter = if (filter == o.id) null else o.id
+                            }
+                        }
+                    }
+                    val visits = s.log.count { it.kind == "visit" || it.kind == "ruling" }
+                    Filter("visits $visits", c.accent, filter == "visits") {
+                        filter = if (filter == "visits") null else "visits"
+                    }
+                }
             }
         }
         days.forEach { (day, events) ->
@@ -122,5 +186,6 @@ fun LogView(screen: Screen, acts: Acts, since: Long) {
             itemsIndexed(events, key = { i, _ -> "$day-$i" }) { _, e -> EventRow(s, e, acts) }
         }
         if (s.log.isEmpty()) item { T("Nothing has happened in the last seven days.", Type.body, c.dim) }
+        else if (days.isEmpty()) item { T("Nothing like that this week.", Type.body, c.dim) }
     }
 }

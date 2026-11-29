@@ -29,7 +29,7 @@ class ScreensTest {
 
     private fun shot(name: String, content: @Composable () -> Unit) {
         compose.setContent {
-            WaybillTheme(Colors.from(screen.palette, screen.projects)) { content() }
+            WaybillTheme(Colors.from(screen.palette, screen.projects, screen.outcomes)) { content() }
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("../../docs/assets/screens/android/$name.png")
@@ -59,6 +59,15 @@ class ScreensTest {
 
     @Test
     fun decision() = shot("decision") { app("board", open = Fixtures.card("Pick the launch discount"), lane = 2) }
+
+    @Test
+    fun dropped() = shot("dropped") {
+        app(
+            "board",
+            open = Fixtures.card("Show stock on the product grid"),
+            lane = screen.columns.indexOfFirst { it.lane == "done" },
+        )
+    }
 
     @Test
     fun lines() = shot("lines") { app("lines") }

@@ -133,6 +133,20 @@ fun BoardView(screen: Screen, acts: Acts, firstLane: Int = 0) {
                 if (cards.isEmpty()) {
                     item { T(col.empty, Type.body, c.dim, Modifier.padding(top = 16.dp)) }
                 }
+                // The day's closes by how they ended, in the desk's order.
+                if (col.lane == "done" && cards.isNotEmpty()) {
+                    item {
+                        val parts = screen.outcomes.map { o -> o.id to cards.count { it.outcome == o.id } }.filter { it.second > 0 }
+                        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            parts.forEach { (id, n) ->
+                                Box(
+                                    Modifier.weight(n.toFloat()).height(3.dp).clip(RoundedCornerShape(2.dp))
+                                        .background(c.outcome(id)?.color ?: c.dim),
+                                )
+                            }
+                        }
+                    }
+                }
                 items(cards, key = { it.uuid }) { SwipeCard(screen, it, acts) }
                 if (cards.isNotEmpty() && col.lane != "done") {
                     item {

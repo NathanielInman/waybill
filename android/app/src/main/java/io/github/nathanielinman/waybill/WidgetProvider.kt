@@ -60,7 +60,11 @@ class WidgetProvider : AppWidgetProvider() {
                 v.setViewVisibility(id, if (text == null) View.GONE else View.VISIBLE)
                 v.setTextViewText(id, text ?: "")
             }
-            v.setTextViewText(R.id.today, "${g.counts.done} finished today, ${g.done_week} this week")
+            v.setTextViewText(
+                R.id.today,
+                "${g.counts.done} finished today, ${g.done_week} this week" +
+                    if (g.dropped_week > 0) ", ${g.dropped_week} dropped" else "",
+            )
             return v
         }
     }

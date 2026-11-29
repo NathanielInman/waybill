@@ -26,7 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nathanielinman.waybill.Card
+import io.github.nathanielinman.waybill.Colors
 import io.github.nathanielinman.waybill.LocalColors
 import io.github.nathanielinman.waybill.Snapshot
 import io.github.nathanielinman.waybill.Type
@@ -110,6 +117,44 @@ fun Chip(text: String, kind: String) {
     Chip(text, if (kind == "plain") c.fg else fg, if (kind == "plain") c.border else fg.copy(alpha = 0.2f))
 }
 
+/** How a closed card ended, as a chip: "⊘ won't do". */
+@Composable
+fun OutcomeChip(o: Colors.Look) {
+    Chip(o.label, o.color, o.color.copy(alpha = 0.2f))
+}
+
+/** A dropped card's title: struck through and dimmed toward its reason's color. */
+@Composable
+fun Struck(text: String, o: Colors.Look, style: TextStyle, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE) {
+    val c = LocalColors.current
+    Text(
+        text,
+        style = style.copy(textDecoration = TextDecoration.LineThrough),
+        color = lerp(c.dim, o.color, 0.45f),
+        modifier = modifier,
+        maxLines = lines,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** A drop's reason in its own words. */
+@Composable
+fun Why(text: String, lines: Int = 2) {
+    T(text, Type.small.copy(fontStyle = FontStyle.Italic), LocalColors.current.fg, lines = lines)
+}
+
+/** A dashed outline, for something closed without being done. */
+fun Modifier.dashed(color: Color, radius: Dp = 10.dp): Modifier = drawBehind {
+    val w = 1.dp.toPx()
+    drawRoundRect(
+        color,
+        topLeft = Offset(w / 2, w / 2),
+        size = androidx.compose.ui.geometry.Size(size.width - w, size.height - w),
+        cornerRadius = CornerRadius(radius.toPx()),
+        style = Stroke(w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+    )
+}
+
 @Composable
 fun Priority(p: String) {
     when (p) {
@@ -146,11 +191,14 @@ fun Tile(
     modifier: Modifier = Modifier,
     border: Color? = null,
     onClick: (() -> Unit)? = null,
+    /** Dashed in this color on no fill: a card closed without being done. */
+    dashed: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = LocalColors.current
-    var m = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.tile)
-    if (border != null) m = m.border(1.dp, border, RoundedCornerShape(10.dp))
+    var m = modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+    m = if (dashed != null) m.dashed(dashed) else m.background(c.tile)
+    if (border != null && dashed == null) m = m.border(1.dp, border, RoundedCornerShape(10.dp))
     if (onClick != null) m = m.clickable(onClick = onClick)
     Column(m.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp), content = content)
 }
@@ -192,8 +240,9 @@ fun CardTile(s: Snapshot, card: Card, acts: Acts, modifier: Modifier = Modifier)
         card.yours -> c.warn.copy(alpha = 0.45f)
         else -> null
     }
-    Tile(modifier, border = border, onClick = { acts.open(card.uuid) }) {
-        T(card.title, Type.title, c.bright, lines = 3)
+    val gone = c.dropped(card.outcome)
+    Tile(modifier, border = border, onClick = { acts.open(card.uuid) }, dashed = gone?.color?.copy(alpha = 0.6f)) {
+        if (gone != null) Struck(card.title, gone, Type.title, lines = 3) else T(card.title, Type.title, c.bright, lines = 3)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Project(card.project)
             Priority(card.priority)
@@ -202,7 +251,10 @@ fun CardTile(s: Snapshot, card: Card, acts: Acts, modifier: Modifier = Modifier)
             card.tags.take(2).forEach { Chip(it, tagKind(it)) }
             when (card.lane) {
                 "doing" -> if (card.yours) Chip("you", "warn")
-                "done", "past" -> card.ended?.let { T(whenText(s, it), Type.small, c.dim) }
+                "done", "past" -> {
+                    gone?.let { OutcomeChip(it) }
+                    card.ended?.let { T(whenText(s, it), Type.small, c.dim) }
+                }
                 else -> when {
                     card.frees.isNotEmpty() ->
                         if (card.yours) Chip("frees ${card.frees.size}", "warn") else Chip("opens ${card.frees.size}", "accent")
@@ -210,6 +262,7 @@ fun CardTile(s: Snapshot, card: Card, acts: Acts, modifier: Modifier = Modifier)
                 }
             }
         }
+        if (gone != null) card.visits.lastOrNull()?.let { Why(it.text) }
         if (doing) {
             val (line, stale) = holdLine(s, card)
             Meta {

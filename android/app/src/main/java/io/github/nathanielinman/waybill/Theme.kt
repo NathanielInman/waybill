@@ -48,8 +48,16 @@ data class Colors(
     val blue: Color,
     val teal: Color,
     val projects: Map<String, Color> = emptyMap(),
+    /** How each outcome is drawn, by id, as the desk sent it. */
+    val outcomes: Map<String, Look> = emptyMap(),
 ) {
     fun project(name: String): Color = projects[name] ?: accent
+
+    /** How an outcome looks; null for an open card or one the desk did not describe. */
+    fun outcome(id: String?): Look? = id?.let { outcomes[it] }
+
+    /** The outcome of a card closed without being done, or null. */
+    fun dropped(id: String?): Look? = outcome(id)?.takeIf { it.dropped }
 
     /** The lamp's color for its state. */
     fun lamp(state: String): Color = when (state) {
@@ -58,13 +66,21 @@ data class Colors(
         else -> dim
     }
 
+    /** One outcome: its name, mark and color. */
+    @Immutable
+    data class Look(val id: String, val name: String, val glyph: String, val color: Color, val dropped: Boolean) {
+        /** "⊘ won't do". */
+        val label: String get() = "$glyph ${name.lowercase()}"
+    }
+
     companion object {
-        fun from(p: Palette, projects: Map<String, String> = emptyMap()) = Colors(
+        fun from(p: Palette, projects: Map<String, String> = emptyMap(), outcomes: List<OutcomeLine> = emptyList()) = Colors(
             panel = hex(p.panel), well = hex(p.well), tile = hex(p.tile), tileHover = hex(p.tile_hover),
             border = hex(p.border), fg = hex(p.fg), bright = hex(p.bright), dim = hex(p.dim),
             accent = hex(p.accent), ok = hex(p.ok), warn = hex(p.warn), bad = hex(p.bad),
             violet = hex(p.violet), orange = hex(p.orange), blue = hex(p.blue), teal = hex(p.teal),
             projects = projects.mapValues { hex(it.value) },
+            outcomes = outcomes.associate { it.id to Look(it.id, it.name, it.glyph, hex(it.color, hex(p.dim)), it.dropped) },
         )
 
         /** The board's built-in theme, for before the desk has answered. */

@@ -55,6 +55,7 @@ import io.github.nathanielinman.waybill.Type
 import io.github.nathanielinman.waybill.dayLabel
 import io.github.nathanielinman.waybill.localDay
 import io.github.nathanielinman.waybill.span
+import io.github.nathanielinman.waybill.whenText
 
 /** A dimmed backdrop with a sheet rising from the bottom, drawn in the same window. */
 @Composable
@@ -79,8 +80,12 @@ fun SheetFrame(onClose: () -> Unit, content: @Composable BoxScope.() -> Unit) {
 @Composable
 fun Button(text: String, style: String, on: Boolean = false, onClick: () -> Unit) {
     val c = LocalColors.current
+    // A drop's reasons wear their outcome's color; Drop itself the first reason's.
+    val tint = c.outcome(style)?.color ?: if (style == "drop") c.outcome("wont")?.color ?: c.blue else null
     val (fg, bg, line) = when {
+        on && tint != null -> Triple(c.well, tint, tint)
         on -> Triple(c.well, c.accent, c.accent)
+        tint != null -> Triple(tint, tint.copy(alpha = 0.08f), tint.copy(alpha = 0.6f))
         style == "go" -> Triple(c.ok, c.ok.copy(alpha = 0.08f), c.ok.copy(alpha = 0.6f))
         style == "choice" -> Triple(c.bright, c.violet.copy(alpha = 0.08f), c.violet)
         else -> Triple(c.bright, c.tile, c.border)
@@ -158,6 +163,8 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
     val c = LocalColors.current
     val s = screen.snapshot
     var asking by remember(card.uuid) { mutableStateOf<Offer?>(null) }
+    var choosing by remember(card.uuid) { mutableStateOf<Offer?>(null) }
+    val gone = c.dropped(card.outcome)
     SheetFrame(onClose) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding()
@@ -172,7 +179,33 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
                 if (card.decision) Chip("decision", "violet")
                 card.tags.forEach { Chip(it, tagKind(it)) }
             }
-            T(card.title, Type.headline.copy(fontSize = 18.sp, lineHeight = 24.sp), c.bright)
+            val titleStyle = Type.headline.copy(fontSize = 18.sp, lineHeight = 24.sp)
+            if (gone != null) Struck(card.title, gone, titleStyle) else T(card.title, titleStyle, c.bright)
+
+            // How a drop ended, in its own words, and the card it gave way to.
+            if (gone != null) {
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(gone.color.copy(alpha = 0.07f))
+                        .dashed(gone.color).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Meta {
+                        OutcomeChip(gone)
+                        card.ended?.let { T(whenText(s, it), Type.small, c.dim) }
+                    }
+                    card.visits.lastOrNull()?.let { Why(it.text, lines = 6) }
+                    card.dup_of?.let { other ->
+                        Meta {
+                            T("Covered by", Type.small, c.dim)
+                            val target = screen.card(other)
+                            T(
+                                target?.title ?: other.take(8), Type.small, gone.color,
+                                Modifier.clickable { acts.open(other) },
+                            )
+                        }
+                    }
+                }
+            }
 
             val offers = page?.offers.orEmpty()
             listOf("act", "priority").forEach { group ->
@@ -180,8 +213,22 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
                 if (row.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         row.forEach { o ->
-                            Button(o.label, o.style, o.on) {
-                                if (o.ask != null) asking = o else acts.say(o.words, card.uuid)
+                            Button(o.label, o.style, o.on || choosing == o) {
+                                when {
+                                    o.choices.isNotEmpty() -> choosing = if (choosing == o) null else o
+                                    o.ask != null -> asking = o
+                                    else -> acts.say(o.words, card.uuid)
+                                }
+                            }
+                        }
+                    }
+                }
+                // A button with choices (Drop) opens them under its row.
+                choosing?.takeIf { it.group == group }?.let { o ->
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        o.choices.forEach { ch ->
+                            Button(ch.label, ch.style, asking == ch) {
+                                if (ch.ask != null) asking = ch else acts.say(ch.words, card.uuid)
                             }
                         }
                     }
@@ -201,7 +248,7 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
                 }, onCancel = { asking = null })
             }
 
-            val (state, tint) = when (card.lane) {
+            val (state, tint) = if (gone != null) "dropped: ${gone.name.lowercase()}" to gone.color else when (card.lane) {
                 "ready" -> "ready for an agent" to c.accent
                 "doing" -> "started" to c.ok
                 "yours" -> (if (card.blocked) "yours, once the line reaches it" else "needs you") to c.warn

@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val st by model.state.collectAsStateWithLifecycle()
             val screen = st.screen
-            WaybillTheme(if (screen != null) Colors.from(screen.palette, screen.projects) else Colors.default) {
+            WaybillTheme(if (screen != null) Colors.from(screen.palette, screen.projects, screen.outcomes) else Colors.default) {
                 when {
                     st.pairing == null -> PairScreen(model)
                     screen == null -> Waiting(st.status.problem)

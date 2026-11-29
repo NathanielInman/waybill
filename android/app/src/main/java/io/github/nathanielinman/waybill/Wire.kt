@@ -49,6 +49,10 @@ data class Card(
     val waits_on: List<String> = emptyList(),
     val activity: List<Int> = emptyList(),
     val hold: Hold? = null,
+    /** How it closed: done, wont, invalid, duplicate or dropped; null while open. */
+    val outcome: String? = null,
+    /** The card a duplicate gave way to. */
+    val dup_of: String? = null,
 ) {
     val short: String get() = uuid.take(8)
     val open: Boolean get() = ended == null
@@ -83,11 +87,33 @@ data class Event(
     val uuid: String,
     val title: String,
     val project: String = "",
-    /** visit, ruling, done or added. */
+    /** visit, ruling, done, dropped or added. */
     val kind: String,
     val text: String = "",
     val shas: List<String> = emptyList(),
+    /** How a closing event ended the task. */
+    val outcome: String? = null,
 )
+
+/** Cards closed without being done, by reason. */
+@Serializable
+data class Drops(
+    val wont: Int = 0,
+    val invalid: Int = 0,
+    val duplicate: Int = 0,
+    val dropped: Int = 0,
+) {
+    val total: Int get() = wont + invalid + duplicate + dropped
+
+    /** The count for one outcome id from [Screen.outcomes]. */
+    fun of(id: String): Int = when (id) {
+        "wont" -> wont
+        "invalid" -> invalid
+        "duplicate" -> duplicate
+        "dropped" -> dropped
+        else -> 0
+    }
+}
 
 @Serializable
 data class DayStat(
@@ -98,6 +124,7 @@ data class DayStat(
     val visits: Int,
     val open_yours: Int = 0,
     val open_agents: Int = 0,
+    val drops: Drops = Drops(),
 )
 
 @Serializable
@@ -109,10 +136,11 @@ data class ProjectStat(
     val done_week: Int,
     val done_span: Int,
     val spark: List<Int> = emptyList(),
+    val dropped_span: Int = 0,
 )
 
 @Serializable
-data class Bucket(val label: String, val count: Int)
+data class Bucket(val label: String, val count: Int, val drops: Int = 0)
 
 @Serializable
 data class LaneCounts(
@@ -122,6 +150,7 @@ data class LaneCounts(
     val held: Int = 0,
     val parked: Int = 0,
     val done: Int = 0,
+    val dropped: Int = 0,
 )
 
 @Serializable
@@ -132,11 +161,14 @@ data class Pulse(
     val cycle: List<Bucket> = emptyList(),
     val lanes: LaneCounts = LaneCounts(),
     val done_week: Int = 0,
+    val dropped_week: Drops = Drops(),
     val added_week: Int = 0,
     val visits_week: Int = 0,
     val commit_share: Double = 0.0,
     val decisions_open: Int = 0,
     val decision_hours: Double? = null,
+    val decisions_done: Int = 0,
+    val decisions_dropped: Drops = Drops(),
     val holding: Int = 0,
     val held_up: Int = 0,
 )
@@ -186,6 +218,17 @@ data class DrawerPlan(
 @Serializable
 data class ViewLine(val id: String, val name: String, val question: String)
 
+/** How the screens draw one way a card can close: its name, mark and color. */
+@Serializable
+data class OutcomeLine(
+    val id: String,
+    val name: String,
+    val glyph: String = "",
+    val color: String = "",
+    /** Closed without being done. */
+    val dropped: Boolean = false,
+)
+
 /** Colors as `#rrggbbaa`. */
 @Serializable
 data class Palette(
@@ -223,6 +266,8 @@ data class Screen(
     val options: Map<String, List<String>> = emptyMap(),
     val palette: Palette,
     val projects: Map<String, String> = emptyMap(),
+    /** Every outcome, in legend order. */
+    val outcomes: List<OutcomeLine> = emptyList(),
 ) {
     private val byUuid: Map<String, Card> by lazy { snapshot.cards.associateBy { it.uuid } }
 
@@ -240,6 +285,7 @@ data class Glance(
     val headline: Headline,
     val counts: LaneCounts = LaneCounts(),
     val done_week: Int = 0,
+    val dropped_week: Int = 0,
     val added_week: Int = 0,
     val spark: List<Int> = emptyList(),
     val alarms: List<Card> = emptyList(),
@@ -271,11 +317,13 @@ data class Offer(
     val key: String? = null,
     val words: String,
     val ask: String? = null,
-    /** act, priority or decide. */
+    /** act, priority, decide or drop. */
     val group: String,
-    /** "go", "choice" or "". */
+    /** "go", "choice", "drop", an outcome id for a drop's reason, or "". */
     val style: String = "",
     val on: Boolean = false,
+    /** Offers that open under this one, like Drop's reasons. */
+    val choices: List<Offer> = emptyList(),
 ) {
     fun with(line: String): String = "$words ${line.trim()}".trim()
 }
