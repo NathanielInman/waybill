@@ -59,6 +59,95 @@ pub enum Lane {
     Past,
 }
 
+/// How a closed card ended. Only `Done` counts as finished work; the rest
+/// are drops, a Taskwarrior delete with a `resolution` saying why.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Outcome {
+    /// Finished.
+    Done,
+    /// Real, and the user chose not to do it.
+    Wont,
+    /// Wrong from the start: already done, can't be reproduced, filed by
+    /// mistake.
+    Invalid,
+    /// Another card covers it.
+    Duplicate,
+    /// Deleted without a reason, before outcomes existed or by hand.
+    Dropped,
+}
+
+impl Outcome {
+    /// The three reasons a card can be dropped for, in the order the board
+    /// offers them.
+    pub const REASONS: [Outcome; 3] = [Outcome::Wont, Outcome::Invalid, Outcome::Duplicate];
+    /// Every outcome, in the order charts and legends list them.
+    pub const ALL: [Outcome; 5] = [
+        Outcome::Done,
+        Outcome::Wont,
+        Outcome::Invalid,
+        Outcome::Duplicate,
+        Outcome::Dropped,
+    ];
+
+    /// How a task ended, or `None` while it is open.
+    pub fn of(t: &Task) -> Option<Outcome> {
+        match t.status {
+            Status::Completed => Some(Outcome::Done),
+            Status::Deleted => Some(
+                t.resolution
+                    .as_deref()
+                    .and_then(Outcome::parse)
+                    .filter(|o| o.dropped())
+                    .unwrap_or(Outcome::Dropped),
+            ),
+            _ => None,
+        }
+    }
+
+    /// The word stored in the `resolution` field, and used on the wire.
+    pub fn id(self) -> &'static str {
+        match self {
+            Outcome::Done => "done",
+            Outcome::Wont => "wont",
+            Outcome::Invalid => "invalid",
+            Outcome::Duplicate => "duplicate",
+            Outcome::Dropped => "dropped",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Outcome> {
+        Outcome::ALL.into_iter().find(|o| o.id() == s.trim())
+    }
+
+    /// What the board calls it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Outcome::Done => "Done",
+            Outcome::Wont => "Won't do",
+            Outcome::Invalid => "Invalid",
+            Outcome::Duplicate => "Duplicate",
+            Outcome::Dropped => "Dropped",
+        }
+    }
+
+    /// A mark that tells the outcomes apart without color.
+    pub fn glyph(self) -> &'static str {
+        match self {
+            Outcome::Done => "●",
+            Outcome::Wont => "⊘",
+            Outcome::Invalid => "✕",
+            Outcome::Duplicate => "⧉",
+            Outcome::Dropped => "?",
+        }
+    }
+
+    /// Closed without being done.
+    pub fn dropped(self) -> bool {
+        self != Outcome::Done
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Visit {
     pub at: i64,
@@ -88,6 +177,12 @@ pub struct Card {
     pub entry: i64,
     pub started: Option<i64>,
     pub ended: Option<i64>,
+    /// How it ended, once it has.
+    #[serde(default)]
+    pub outcome: Option<Outcome>,
+    /// The card a duplicate was dropped in favor of.
+    #[serde(default)]
+    pub dup_of: Option<String>,
     pub urgency: f64,
     pub reference: Option<String>,
     pub has_note: bool,
@@ -118,6 +213,8 @@ pub enum Kind {
     /// A visit that records what the user decided.
     Ruling,
     Done,
+    /// Closed without being done; `outcome` says why.
+    Dropped,
     Added,
 }
 
@@ -132,6 +229,9 @@ pub struct Event {
     pub text: String,
     #[serde(default)]
     pub shas: Vec<String>,
+    /// How a closing event ended the task.
+    #[serde(default)]
+    pub outcome: Option<Outcome>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -222,7 +322,7 @@ pub fn is_ruling(text: &str, you: &str) -> bool {
         && !t[y.len()..].starts_with(|c: char| c.is_alphanumeric())
 }
 
-/// How far back the log and the finished cards reach.
+/// How far back the log and the closed cards reach.
 pub const RECENT: i64 = 7 * DAY;
 const LOG_CAP: usize = 2_000;
 
@@ -279,8 +379,12 @@ pub fn build(
                     Lane::Ready
                 }
             }
-            Status::Completed if t.end.is_some_and(|e| e >= today_start) => Lane::Done,
-            Status::Completed if recent_end => Lane::Past,
+            // A dropped card sits with the finished ones, marked by its
+            // outcome, so the day's closes read in one place.
+            Status::Completed | Status::Deleted if t.end.is_some_and(|e| e >= today_start) => {
+                Lane::Done
+            }
+            Status::Completed | Status::Deleted if recent_end => Lane::Past,
             _ => continue,
         };
         let project = t.project.clone().unwrap_or_default();
@@ -306,17 +410,28 @@ pub fn build(
                 },
                 text: v.text.clone(),
                 shas: v.shas.clone(),
+                outcome: None,
             });
         }
-        if let (Status::Completed, Some(end), true) = (t.status, t.end, recent_end) {
+        let outcome = Outcome::of(t);
+        if let (Some(o), Some(end), true) = (outcome, t.end, recent_end) {
+            let text = match (o, t.dupof.as_deref().and_then(|u| by.get(u))) {
+                (Outcome::Duplicate, Some(other)) => other.description.clone(),
+                _ => String::new(),
+            };
             log.push(Event {
                 at: end,
                 uuid: t.uuid.clone(),
                 title: t.description.clone(),
                 project: project.clone(),
-                kind: Kind::Done,
-                text: String::new(),
+                kind: if o.dropped() {
+                    Kind::Dropped
+                } else {
+                    Kind::Done
+                },
+                text,
                 shas: vec![],
+                outcome: Some(o),
             });
         }
         if t.entry >= now - RECENT {
@@ -328,6 +443,7 @@ pub fn build(
                 kind: Kind::Added,
                 text: String::new(),
                 shas: vec![],
+                outcome: None,
             });
         }
         let mut activity = vec![0u16; 14];
@@ -360,6 +476,11 @@ pub fn build(
             entry: t.entry,
             started: t.start,
             ended: t.end,
+            outcome,
+            dup_of: t
+                .dupof
+                .clone()
+                .filter(|_| outcome == Some(Outcome::Duplicate)),
             urgency: t.urgency,
             reference: t.reference.clone(),
             has_note: notes.contains(&t.uuid),
@@ -370,11 +491,9 @@ pub fn build(
             hold: None,
         });
     }
-    // Newest first; within one second, a closing "done" reads above its visit.
-    log.sort_by(|a, b| {
-        b.at.cmp(&a.at)
-            .then((b.kind == Kind::Done).cmp(&(a.kind == Kind::Done)))
-    });
+    // Newest first; within one second, a close reads above its visit.
+    let closing = |k: Kind| matches!(k, Kind::Done | Kind::Dropped);
+    log.sort_by(|a, b| b.at.cmp(&a.at).then(closing(b.kind).cmp(&closing(a.kind))));
     log.truncate(LOG_CAP);
 
     Snapshot {
@@ -413,6 +532,8 @@ pub(crate) mod tests {
             due: None,
             urgency: 5.0,
             reference: None,
+            resolution: None,
+            dupof: None,
         }
     }
 
@@ -447,6 +568,18 @@ pub(crate) mod tests {
         let mut gone = task("gone", "Dropped");
         gone.status = Status::Deleted;
         gone.end = Some(NOW - HOUR);
+        gone.resolution = Some("wont".into());
+        let mut twin = task("twin", "Draw the cart again");
+        twin.status = Status::Deleted;
+        twin.end = Some(NOW - 3 * HOUR);
+        twin.resolution = Some("duplicate".into());
+        twin.dupof = Some("old".into());
+        let mut lost = task("lost", "Deleted by hand");
+        lost.status = Status::Deleted;
+        lost.end = Some(NOW - 30 * HOUR);
+        let mut ancient = task("ancient", "Dropped long ago");
+        ancient.status = Status::Deleted;
+        ancient.end = Some(NOW - 30 * DAY);
         let mut decide = task("decide", "Pick the font");
         decide.tags = vec!["decision".into()];
         vec![
@@ -457,6 +590,9 @@ pub(crate) mod tests {
             parked,
             old,
             gone,
+            twin,
+            lost,
+            ancient,
             decide,
             task("free", "Fix a typo"),
         ]
@@ -479,7 +615,44 @@ pub(crate) mod tests {
         assert_eq!(lane("parked"), Some(Lane::Parked));
         assert_eq!(lane("old"), Some(Lane::Done));
         assert_eq!(lane("free"), Some(Lane::Ready));
-        assert_eq!(lane("gone"), None, "a deleted task has no card");
+        assert_eq!(
+            lane("gone"),
+            Some(Lane::Done),
+            "a drop sits with the day's closes"
+        );
+        assert_eq!(lane("lost"), Some(Lane::Past));
+        assert_eq!(
+            lane("ancient"),
+            None,
+            "only the last week's closes have cards"
+        );
+    }
+
+    #[test]
+    fn a_closed_card_says_how_it_ended() {
+        let s = snap();
+        let outcome = |u: &str| s.card(u).and_then(|c| c.outcome);
+        assert_eq!(outcome("old"), Some(Outcome::Done));
+        assert_eq!(outcome("gone"), Some(Outcome::Wont));
+        assert_eq!(outcome("twin"), Some(Outcome::Duplicate));
+        assert_eq!(
+            outcome("lost"),
+            Some(Outcome::Dropped),
+            "no reason recorded"
+        );
+        assert_eq!(outcome("free"), None);
+        assert_eq!(s.card("twin").unwrap().dup_of.as_deref(), Some("old"));
+        let twin = s.log.iter().find(|e| e.uuid == "twin").unwrap();
+        assert_eq!(
+            (twin.kind, twin.outcome, twin.text.as_str()),
+            (Kind::Dropped, Some(Outcome::Duplicate), "Draw the cart")
+        );
+        // A resolution that isn't a reason reads as a plain drop.
+        let mut odd = task("odd", "Odd");
+        odd.status = Status::Deleted;
+        odd.resolution = Some("done".into());
+        assert_eq!(Outcome::of(&odd), Some(Outcome::Dropped));
+        assert_eq!(Outcome::of(&task("open", "Open")), None);
     }
 
     #[test]

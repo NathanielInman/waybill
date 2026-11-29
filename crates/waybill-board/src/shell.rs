@@ -580,8 +580,12 @@ impl Shell {
             waybill_core::lamp::State::Error => "bad",
         });
         self.lamp.set_tooltip_text(Some(&lamp.why));
+        let dropped = match lanes.dropped {
+            0 => String::new(),
+            n => format!(" · {n} dropped"),
+        };
         self.today.set_label(&format!(
-            "{} finished today · {}",
+            "{} finished today{dropped} · {}",
             lanes.done,
             ui::hm(&s, s.now)
         ));
@@ -684,6 +688,13 @@ impl Shell {
         let s = self.snap.borrow().clone();
         if let Some(c) = s.cards.iter().find(|c| c.uuid.starts_with(id)) {
             self.open(&c.uuid);
+        }
+    }
+
+    /// Presses one of the open card's keys (for checks without a pointer).
+    pub fn press(&self, ch: char) {
+        if self.opened.borrow().is_some() {
+            self.detail.key(ch);
         }
     }
 

@@ -1,12 +1,42 @@
-//! Log: every visit, ruling and finished task across all projects, newest
-//! first, under a week of activity by the hour.
+//! Log: every visit, ruling, finished and dropped task across all projects,
+//! newest first, under a week of activity by the hour. A row of filters
+//! reads one kind at a time.
 
 use super::{Tx, open};
 use crate::charts::{self, Canvas, Ribbon};
 use crate::ui::{self, chip, hbox, label, vbox};
 use gtk::prelude::*;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 use waybill_core::clock::{self, DAY, HOUR};
-use waybill_core::model::{Event, Kind, Snapshot};
+use waybill_core::model::{Event, Kind, Outcome, Snapshot};
+
+/// Which rows the list shows.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Filter {
+    All,
+    Visits,
+    Ended(Outcome),
+}
+
+impl Filter {
+    fn keeps(self, e: &Event) -> bool {
+        match self {
+            Filter::All => true,
+            Filter::Visits => matches!(e.kind, Kind::Visit | Kind::Ruling),
+            Filter::Ended(o) => e.outcome == Some(o),
+        }
+    }
+}
+
+/// The list and what it needs to draw itself again when a filter changes.
+struct Rows {
+    list: gtk::Box,
+    filters: gtk::Box,
+    tx: Tx,
+    filter: Cell<Filter>,
+    snap: RefCell<Option<Snapshot>>,
+}
 
 /// More rows than this and the list stops; the ribbon still counts them all.
 const ROWS: usize = 220;
@@ -15,8 +45,7 @@ pub struct LogView {
     pub root: gtk::Box,
     summary: gtk::Label,
     ribbon: Canvas<Ribbon>,
-    list: gtk::Box,
-    tx: Tx,
+    rows: Rc<Rows>,
 }
 
 impl LogView {
@@ -43,14 +72,22 @@ impl LogView {
         );
         tile.append(&ribbon.area);
         let list = vbox(2);
+        let filters = hbox(6);
+        filters.add_css_class("filters");
         root.append(&tile);
+        root.append(&filters);
         root.append(&ui::scrolled(&list));
         LogView {
             root,
             summary,
             ribbon,
-            list,
-            tx,
+            rows: Rc::new(Rows {
+                list,
+                filters,
+                tx,
+                filter: Cell::new(Filter::All),
+                snap: RefCell::new(None),
+            }),
         }
     }
 
@@ -69,7 +106,7 @@ impl LogView {
                 match e.kind {
                     Kind::Visit | Kind::Ruling => visits[i] += 1,
                     Kind::Done => done[i] += 1,
-                    Kind::Added => {}
+                    Kind::Dropped | Kind::Added => {}
                 }
             }
         }
@@ -78,49 +115,105 @@ impl LogView {
             .filter(|i| (first_hour + *i as i64).rem_euclid(24) == 0)
             .map(|i| (i, clock::day_label((first_hour + i as i64).div_euclid(24))))
             .collect();
-        self.summary.set_label(&format!(
-            "{} visits · {} finished · {} added",
-            s.pulse.visits_week, s.pulse.done_week, s.pulse.added_week
-        ));
+        let dropped = s.pulse.dropped_week.total();
+        let mut summary = format!(
+            "{} visits · {} finished",
+            s.pulse.visits_week, s.pulse.done_week
+        );
+        if dropped > 0 {
+            summary.push_str(&format!(" · {dropped} dropped"));
+        }
+        summary.push_str(&format!(" · {} added", s.pulse.added_week));
+        self.summary.set_label(&summary);
         self.ribbon.set(Ribbon { visits, done, days });
-
-        ui::clear(&self.list);
-        let today = local(s.now).div_euclid(DAY);
-        let mut shown_day = None;
-        let events: Vec<&Event> = s
-            .log
-            .iter()
-            .filter(|e| e.kind != Kind::Added)
-            .take(ROWS)
-            .collect();
-        if events.is_empty() {
-            self.list.append(&ui::wrapped(
-                "Nothing has been visited this week.",
-                &["empty"],
-                2,
-            ));
-        }
-        for e in events {
-            let day = local(e.at).div_euclid(DAY);
-            if shown_day != Some(day) {
-                shown_day = Some(day);
-                let name = match today - day {
-                    0 => "Today".to_string(),
-                    1 => "Yesterday".to_string(),
-                    _ => format!(
-                        "{} {}",
-                        clock::WEEKDAYS[clock::weekday(day)],
-                        clock::day_label(day)
-                    ),
-                };
-                self.list.append(&label(&name, &["section"]));
-            }
-            self.list.append(&row(s, e, &self.tx));
-        }
+        *self.rows.snap.borrow_mut() = Some(s.clone());
+        draw(&self.rows);
     }
 
     pub fn play(&self) {
         self.ribbon.play();
+    }
+}
+
+/// The filter row, then the list under it.
+fn draw(rows: &Rc<Rows>) {
+    let snap = rows.snap.borrow();
+    let Some(s) = snap.as_ref() else { return };
+    let events: Vec<&Event> = s.log.iter().filter(|e| e.kind != Kind::Added).collect();
+
+    ui::clear(&rows.filters);
+    let count = |f: Filter| events.iter().filter(|e| f.keeps(e)).count();
+    let mut choices = vec![(Filter::All, format!("all {}", events.len()), "plain")];
+    for o in Outcome::ALL {
+        let n = count(Filter::Ended(o));
+        if n > 0 || matches!(o, Outcome::Done) {
+            choices.push((
+                Filter::Ended(o),
+                format!("{} {} {n}", o.glyph(), o.name().to_lowercase()),
+                o.id(),
+            ));
+        }
+    }
+    choices.push((
+        Filter::Visits,
+        format!("visits {}", count(Filter::Visits)),
+        "plain",
+    ));
+    let current = rows.filter.get();
+    for (f, text, class) in choices {
+        let b = gtk::Button::with_label(&text);
+        b.add_css_class("filter");
+        b.add_css_class(class);
+        if f == current {
+            b.add_css_class("on");
+        }
+        let weak = Rc::downgrade(rows);
+        b.connect_clicked(move |_| {
+            if let Some(r) = weak.upgrade() {
+                r.filter
+                    .set(if r.filter.get() == f { Filter::All } else { f });
+                draw(&r);
+            }
+        });
+        rows.filters.append(&b);
+    }
+
+    ui::clear(&rows.list);
+    let local = |ts: i64| ts + s.offset;
+    let today = local(s.now).div_euclid(DAY);
+    let mut shown_day = None;
+    let shown: Vec<&&Event> = events
+        .iter()
+        .filter(|e| current.keeps(e))
+        .take(ROWS)
+        .collect();
+    if shown.is_empty() {
+        rows.list.append(&ui::wrapped(
+            if current == Filter::All {
+                "Nothing has been visited this week."
+            } else {
+                "Nothing like that this week."
+            },
+            &["empty"],
+            2,
+        ));
+    }
+    for e in shown {
+        let day = local(e.at).div_euclid(DAY);
+        if shown_day != Some(day) {
+            shown_day = Some(day);
+            let name = match today - day {
+                0 => "Today".to_string(),
+                1 => "Yesterday".to_string(),
+                _ => format!(
+                    "{} {}",
+                    clock::WEEKDAYS[clock::weekday(day)],
+                    clock::day_label(day)
+                ),
+            };
+            rows.list.append(&label(&name, &["section"]));
+        }
+        rows.list.append(&row(s, e, &rows.tx));
     }
 }
 
@@ -129,10 +222,11 @@ fn row(s: &Snapshot, e: &Event, tx: &Tx) -> gtk::Button {
     let time = label(&ui::hm(s, e.at), &["num", "dim", "time"]);
     time.set_valign(gtk::Align::Start);
     line.append(&time);
-    // A plain visit needs no mark; a finish and a ruling stand out.
-    let (glyph, class) = match e.kind {
-        Kind::Done => ("✓", "ok"),
-        Kind::Ruling => ("◆", "violet"),
+    // A plain visit needs no mark; a close and a ruling stand out.
+    let (glyph, class) = match (e.kind, e.outcome) {
+        (Kind::Done, _) => ("✓", "ok"),
+        (Kind::Dropped, Some(o)) => (o.glyph(), o.id()),
+        (Kind::Ruling, _) => ("◆", "violet"),
         _ => ("", "dim"),
     };
     let lamp = label(glyph, &["mark", class]);
@@ -144,12 +238,21 @@ fn row(s: &Snapshot, e: &Event, tx: &Tx) -> gtk::Button {
     body.set_hexpand(true);
     let head = hbox(8);
     head.append(&ui::project(&e.project));
-    let title = label(&e.title, &["row-title"]);
+    let title = match (e.kind, e.outcome) {
+        (Kind::Dropped, Some(o)) => {
+            let t = ui::struck(&e.title, o, &["row-title", "struck"], 1);
+            t.set_hexpand(true);
+            t
+        }
+        _ => label(&e.title, &["row-title"]),
+    };
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
     title.set_hexpand(true);
     head.append(&title);
     if e.kind == Kind::Done {
         head.append(&chip("finished", "ok"));
+    } else if let (Kind::Dropped, Some(o)) = (e.kind, e.outcome) {
+        head.append(&ui::outcome(o));
     } else if e.kind == Kind::Ruling {
         head.append(&chip("ruling", "violet"));
     }
@@ -158,7 +261,11 @@ fn row(s: &Snapshot, e: &Event, tx: &Tx) -> gtk::Button {
     }
     body.append(&head);
     if !e.text.is_empty() {
-        body.append(&ui::wrapped(&e.text, &["said"], 3));
+        let text = match e.outcome {
+            Some(Outcome::Duplicate) => format!("Covered by {}", e.text),
+            _ => e.text.clone(),
+        };
+        body.append(&ui::wrapped(&text, &["said"], 3));
     }
     line.append(&body);
 

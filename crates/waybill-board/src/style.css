@@ -202,6 +202,38 @@ button.card.alarm { border-color: alpha(@wb_bad, 0.6); background: alpha(@wb_bad
 button.card.alarm:hover { border-color: @wb_bad; }
 button.card.doing { border-color: alpha(@wb_ok, 0.4); background: mix(@wb_tile, @wb_ok, 0.045); }
 button.card.parked { opacity: 0.62; }
+/* A drop: dashed, its title struck in its reason's color, its reason in
+   italics. Done cards stay solid, so the two read apart at a glance. */
+button.card.dropped { background: transparent; border-style: dashed; border-color: alpha(@wb_fg, 0.2); }
+button.card.dropped.wont { border-color: alpha(@wb_wont, 0.55); }
+button.card.dropped.invalid { border-color: alpha(@wb_invalid, 0.55); }
+button.card.dropped.duplicate { border-color: alpha(@wb_duplicate, 0.55); }
+button.card.dropped:hover { background: alpha(@wb_fg, 0.04); }
+.card-title.struck, .detail-title.struck { color: @wb_dim; }
+.why { color: @wb_fg; font-style: italic; }
+.chip.outcome { font-weight: bold; }
+.mark.wont, .lamp.wont { color: @wb_wont; }
+.mark.invalid, .lamp.invalid { color: @wb_invalid; }
+.mark.duplicate, .lamp.duplicate { color: @wb_duplicate; }
+.mark.dropped, .lamp.dropped { color: @wb_dim; }
+.filters { margin: 0 2px; }
+button.filter {
+  background-image: none; background: transparent; box-shadow: none; min-height: 0;
+  border: 1px solid @wb_border; border-radius: 999px; padding: 2px 10px;
+  color: @wb_fg; font-size: 11.5px; font-weight: normal;
+}
+button.filter:hover { background: alpha(@wb_fg, 0.07); }
+button.filter.done { color: @wb_ok; }
+button.filter.wont { color: @wb_wont; }
+button.filter.invalid { color: @wb_invalid; }
+button.filter.duplicate { color: @wb_duplicate; }
+button.filter.dropped { color: @wb_dim; }
+button.filter.on { border-color: currentColor; background: alpha(@wb_fg, 0.1); font-weight: bold; }
+.chip.done { color: @wb_ok; background: alpha(@wb_ok, 0.14); }
+.chip.wont { color: @wb_wont; background: alpha(@wb_wont, 0.15); }
+.chip.invalid { color: @wb_invalid; background: alpha(@wb_invalid, 0.15); }
+.chip.duplicate { color: @wb_duplicate; background: alpha(@wb_duplicate, 0.15); }
+.chip.dropped { color: @wb_dim; background: transparent; box-shadow: inset 0 0 0 1px alpha(@wb_fg, 0.2); }
 .card-title { color: @wb_bright; font-size: 13.5px; }
 
 /* ---- desk ---- */
@@ -273,6 +305,15 @@ button.act.on, button.act:checked { background: @wb_accent; border-color: @wb_ac
 button.act.on .key { color: @wb_well; background: alpha(@wb_well, 0.18); }
 button.act.choice { border-color: alpha(@wb_violet, 0.55); color: @wb_bright; background: alpha(@wb_violet, 0.12); }
 button.act.choice:hover { background: alpha(@wb_violet, 0.26); }
+button.act.drop { color: @wb_wont; border-color: alpha(@wb_wont, 0.5); background: alpha(@wb_wont, 0.08); }
+button.act.drop:hover, button.act.drop.on { background: alpha(@wb_wont, 0.2); }
+button.act.wont { color: @wb_wont; border-color: @wb_wont; }
+button.act.invalid { color: @wb_invalid; border-color: @wb_invalid; }
+button.act.duplicate { color: @wb_duplicate; border-color: @wb_duplicate; }
+.stamp { border: 1px dashed @wb_dim; border-radius: 8px; padding: 10px 12px; }
+.stamp.wont { border-color: @wb_wont; background: alpha(@wb_wont, 0.07); }
+.stamp.invalid { border-color: @wb_invalid; background: alpha(@wb_invalid, 0.07); }
+.stamp.duplicate { border-color: @wb_duplicate; background: alpha(@wb_duplicate, 0.07); }
 button.act.small { padding: 1px 7px; border-radius: 6px; }
 .options { padding: 0 0 6px 78px; }
 checkbutton { color: @wb_fg; }

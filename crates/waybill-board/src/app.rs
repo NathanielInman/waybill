@@ -35,6 +35,7 @@ For screenshots and checking a layout without a desktop:
   --tab <board|desk|lines|log|pulse>
   --open <text>                 Open the first card whose title has <text>
   --do <words>                  Type <words> on the / line and press Enter
+  --press <keys>                Press the open card's keys, one by one
   --size <width>x<height>";
 
 thread_local! {
@@ -409,6 +410,7 @@ pub fn main() -> glib::ExitCode {
         let open = arg(&args, "--open");
         let card = arg(&args, "--card");
         let typed = arg(&args, "--do");
+        let pressed = arg(&args, "--press");
         let app = app.clone();
         match &face {
             Face::Board(shell) => shell.window.present(),
@@ -437,6 +439,11 @@ pub fn main() -> glib::ExitCode {
                         }
                         if let Some(text) = &typed {
                             shell.type_line(text);
+                        }
+                        if let Some(keys) = &pressed {
+                            for ch in keys.chars() {
+                                shell.press(ch);
+                            }
                         }
                         if let Some(out) = shot.clone() {
                             shell.shoot(out, size, app.clone());

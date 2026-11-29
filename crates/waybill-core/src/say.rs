@@ -7,7 +7,7 @@
 use crate::act::{self, Change, NewTask};
 use crate::agent::{self, Desk};
 use crate::claim;
-use crate::model::{Card, Lane};
+use crate::model::{Card, Lane, Outcome};
 use serde::Serialize;
 use std::path::Path;
 
@@ -70,6 +70,15 @@ pub enum Action {
     Stop(String),
     /// Finish, with an optional closing line.
     Done(String, String),
+    /// Close without doing it, for a reason, with an optional closing
+    /// line. A duplicate names the card that covers it (`of`, a uuid or
+    /// its start).
+    Drop {
+        uuid: String,
+        outcome: Outcome,
+        of: Option<String>,
+        text: String,
+    },
     Visit(String, String),
     Priority(String, char),
     /// Put the task on the user's desk, or hand it to the agents.
@@ -131,6 +140,30 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
                 0 => "Finished".into(),
                 1 => format!("Finished. That frees: {}", closed.freed[0].title),
                 n => format!("Finished. That frees {n} tasks"),
+            }
+        }
+        Action::Drop {
+            uuid,
+            outcome,
+            of,
+            text,
+        } => {
+            let d = agent::drop(
+                desk,
+                &uuid,
+                outcome,
+                of.as_deref(),
+                Some(&text)
+                    .filter(|t| !t.trim().is_empty())
+                    .map(|t| signed(desk, t))
+                    .as_deref(),
+                now,
+            )?;
+            let how = outcome.name().to_lowercase();
+            match d.freed.len() {
+                0 => format!("Dropped as {how}"),
+                1 => format!("Dropped as {how}. That frees: {}", d.freed[0].title),
+                n => format!("Dropped as {how}. That frees {n} tasks"),
             }
         }
         Action::Visit(uuid, text) => {
@@ -269,6 +302,9 @@ pub fn parse(text: &str, uuid: Option<&str>) -> Option<(Command, String)> {
         }
         _ => {}
     }
+    if let Some(found) = drop_words(text, &uuid) {
+        return Some(found);
+    }
     match word {
         "done" | "finish" => Some((
             Command::Do(Action::Done(uuid, rest.to_string())),
@@ -302,6 +338,58 @@ pub fn parse(text: &str, uuid: Option<&str>) -> Option<(Command, String)> {
         }
         _ => None,
     }
+}
+
+/// "drop wont <line>", "won't do <line>", "invalid <line>", "duplicate of
+/// <id> <line>" and the like: a drop needs its reason, and a duplicate the
+/// card that covers it.
+fn drop_words(text: &str, uuid: &str) -> Option<(Command, String)> {
+    let mut words: Vec<&str> = text.split_whitespace().collect();
+    let lower = |w: &str| {
+        w.to_lowercase()
+            .replace(['\u{2019}', '\''], "")
+            .trim_end_matches([':', ','])
+            .to_string()
+    };
+    if words.first().is_some_and(|w| lower(w) == "drop") {
+        words.remove(0);
+    }
+    let first = lower(words.first()?);
+    let (outcome, used) = match first.as_str() {
+        "wont" if words.get(1).is_some_and(|w| lower(w) == "do") => (Outcome::Wont, 2),
+        "wont" | "wontdo" => (Outcome::Wont, 1),
+        "invalid" => (Outcome::Invalid, 1),
+        "duplicate" | "dup" | "dupe" => (Outcome::Duplicate, 1),
+        _ => return None,
+    };
+    words.drain(..used);
+    let mut of = None;
+    if outcome == Outcome::Duplicate {
+        if words.first().is_some_and(|w| lower(w) == "of") {
+            words.remove(0);
+        }
+        let id = words.first().map(|w| lower(w))?;
+        if id.len() < 6 || !id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
+            return None;
+        }
+        of = Some(id);
+        words.remove(0);
+    }
+    let rest = words.join(" ");
+    let say = match (&of, rest.is_empty()) {
+        (Some(id), _) => format!("Drop it as a duplicate of {id}"),
+        (None, true) => format!("Drop it: {}", outcome.name().to_lowercase()),
+        (None, false) => format!("Drop it: {}, {rest}", outcome.name().to_lowercase()),
+    };
+    Some((
+        Command::Do(Action::Drop {
+            uuid: uuid.to_string(),
+            outcome,
+            of,
+            text: rest,
+        }),
+        say,
+    ))
 }
 
 /// How well `text` matches a card: lower is better, `None` is no match.
@@ -360,6 +448,10 @@ pub struct Offer {
     pub style: &'static str,
     /// Already true of the card, like its current priority.
     pub on: bool,
+    /// Offers that open under this one, like Drop's reasons. A button with
+    /// choices does nothing itself.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<Offer>,
 }
 
 impl Offer {
@@ -372,6 +464,7 @@ impl Offer {
             group,
             style: "",
             on: false,
+            choices: Vec::new(),
         }
     }
 
@@ -399,12 +492,33 @@ impl Offer {
     }
 }
 
+/// Drop, and the three reasons it opens. Their keys only work while it is
+/// open, so `w` there is "won't do" and not Park.
+pub fn drop_offer() -> Offer {
+    let mut o = Offer::new("act", "Drop", 'x', "drop").styled("drop");
+    o.choices = vec![
+        Offer::new("drop", "Won't do", 'w', "drop wont")
+            .asking("Why not, in a line, or just Enter")
+            .styled("wont"),
+        Offer::new("drop", "Invalid", 'i', "drop invalid")
+            .asking("What makes it invalid, or just Enter")
+            .styled("invalid"),
+        Offer::new("drop", "Duplicate of…", 'u', "drop duplicate of")
+            .asking("The id of the card that covers it, then why")
+            .styled("duplicate"),
+    ];
+    o
+}
+
 /// Every button an open card offers, in the order the card pane shows
 /// them. `options` are a decision's choices, from its note. A finished card
 /// offers nothing.
 pub fn offers(c: &Card, options: &[String]) -> Vec<Offer> {
-    if c.ended.is_some() {
-        return Vec::new();
+    match c.outcome {
+        // A finished card can still turn out to be a drop.
+        Some(Outcome::Done) => return vec![drop_offer()],
+        Some(_) => return Vec::new(),
+        None => {}
     }
     let mut out = vec![
         if c.lane == Lane::Doing {
@@ -415,6 +529,7 @@ pub fn offers(c: &Card, options: &[String]) -> Vec<Offer> {
         Offer::new("act", "Done", 'd', "done")
             .asking("A closing line, or just Enter")
             .styled("go"),
+        drop_offer(),
         Offer::new("act", "Visit", 'v', "visit").asking("What happened, and what is next"),
         if c.lane == Lane::Parked {
             Offer::new("act", "Unpark", 'w', "unpark")
@@ -490,6 +605,30 @@ mod tests {
             act("rule Keep 4 s"),
             Some(Action::Rule("u".into(), "Keep 4 s".into()))
         );
+        let drop = |o: Outcome, of: Option<&str>, text: &str| {
+            Some(Action::Drop {
+                uuid: "u".into(),
+                outcome: o,
+                of: of.map(String::from),
+                text: text.into(),
+            })
+        };
+        assert_eq!(act("drop wont"), drop(Outcome::Wont, None, ""));
+        assert_eq!(
+            act("Won\u{2019}t do: plans changed"),
+            drop(Outcome::Wont, None, "plans changed")
+        );
+        assert_eq!(
+            act("invalid fixed in a1b2c3d"),
+            drop(Outcome::Invalid, None, "fixed in a1b2c3d")
+        );
+        assert_eq!(
+            act("drop duplicate of 1A2B3C4D same work"),
+            drop(Outcome::Duplicate, Some("1a2b3c4d"), "same work")
+        );
+        assert_eq!(act("duplicate"), None, "a duplicate needs its card");
+        assert_eq!(act("duplicate of the cart"), None);
+        assert_eq!(act("drop"), None, "a drop needs its reason");
         assert_eq!(act("netplay"), None, "anything else is a search");
         assert_eq!(act("wait until"), None);
     }
@@ -579,8 +718,18 @@ mod tests {
             card(Lane::Parked, false, false),
             card(Lane::Yours, true, true),
         ] {
-            for o in offers(&c, &options) {
-                let line = if o.ask.is_some() { "friday" } else { "" };
+            for o in offers(&c, &options).iter().flat_map(|o| {
+                if o.choices.is_empty() {
+                    vec![o.clone()]
+                } else {
+                    o.choices.clone()
+                }
+            }) {
+                let line = match (&o.ask, o.style) {
+                    (Some(_), "duplicate") => "c5f00fc0 same work",
+                    (Some(_), _) => "friday",
+                    (None, _) => "",
+                };
                 assert!(o.action("u", line).is_some(), "{o:?} parses to nothing");
             }
         }
@@ -597,7 +746,9 @@ mod tests {
         let ready = labels(&card(Lane::Ready, false, false));
         assert_eq!(
             ready,
-            ["Start", "Done", "Visit", "Park", "H", "M", "L", "Take it"]
+            [
+                "Start", "Done", "Drop", "Visit", "Park", "H", "M", "L", "Take it"
+            ]
         );
         let doing = labels(&card(Lane::Doing, false, false));
         assert_eq!(doing[0], "Stop");
@@ -621,6 +772,13 @@ mod tests {
         assert!(m.on, "the card's own priority is lit");
         let mut done = c.clone();
         done.ended = Some(1);
+        done.outcome = Some(Outcome::Done);
+        let later = offers(&done, &[]);
+        assert_eq!(later.len(), 1, "a finished card can still be dropped");
+        assert_eq!(later[0].label, "Drop");
+        let keys: Vec<char> = later[0].choices.iter().filter_map(|o| o.key).collect();
+        assert_eq!(keys, ['w', 'i', 'u']);
+        done.outcome = Some(Outcome::Wont);
         assert!(offers(&done, &[]).is_empty());
     }
 }

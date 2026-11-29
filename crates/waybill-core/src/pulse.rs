@@ -2,7 +2,7 @@
 //! day, when the work happens, how long tasks live and who they wait on.
 
 use crate::clock::{DAY, HOUR, Zone, day_label, weekday};
-use crate::model::{Card, Lane, Rules};
+use crate::model::{Card, Lane, Outcome, Rules};
 use crate::task::{Status, Task};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -10,12 +10,51 @@ use std::collections::{BTreeMap, HashSet};
 /// How many days the charts cover.
 pub const SPAN: usize = 42;
 
+/// Cards closed without being done, by reason.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct Drops {
+    pub wont: u32,
+    pub invalid: u32,
+    pub duplicate: u32,
+    /// Deleted with no reason recorded.
+    pub dropped: u32,
+}
+
+impl Drops {
+    pub fn add(&mut self, o: Outcome) {
+        match o {
+            Outcome::Wont => self.wont += 1,
+            Outcome::Invalid => self.invalid += 1,
+            Outcome::Duplicate => self.duplicate += 1,
+            Outcome::Dropped => self.dropped += 1,
+            Outcome::Done => {}
+        }
+    }
+
+    pub fn get(&self, o: Outcome) -> u32 {
+        match o {
+            Outcome::Wont => self.wont,
+            Outcome::Invalid => self.invalid,
+            Outcome::Duplicate => self.duplicate,
+            Outcome::Dropped => self.dropped,
+            Outcome::Done => 0,
+        }
+    }
+
+    pub fn total(&self) -> u32 {
+        self.wont + self.invalid + self.duplicate + self.dropped
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct DayStat {
     pub label: String,
     /// 0 is Monday.
     pub weekday: usize,
+    /// Finished: closed as done. Drops are counted apart.
     pub done: u32,
+    #[serde(default)]
+    pub drops: Drops,
     pub added: u32,
     pub visits: u32,
     /// Open at the end of the day, split by who it waited on.
@@ -31,6 +70,9 @@ pub struct ProjectStat {
     pub doing: u32,
     pub done_week: u32,
     pub done_span: u32,
+    /// Dropped over the charts' six weeks.
+    #[serde(default)]
+    pub dropped_span: u32,
     /// Finished per day over the last two weeks, oldest first.
     pub spark: Vec<u32>,
 }
@@ -38,7 +80,11 @@ pub struct ProjectStat {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Bucket {
     pub label: String,
+    /// Finished tasks that lived this long.
     pub count: u32,
+    /// Dropped tasks that lived this long.
+    #[serde(default)]
+    pub drops: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
@@ -48,7 +94,11 @@ pub struct LaneCounts {
     pub yours: u32,
     pub held: u32,
     pub parked: u32,
+    /// Finished today.
     pub done: u32,
+    /// Dropped today.
+    #[serde(default)]
+    pub dropped: u32,
 }
 
 impl LaneCounts {
@@ -68,6 +118,9 @@ pub struct Pulse {
     pub cycle: Vec<Bucket>,
     pub lanes: LaneCounts,
     pub done_week: u32,
+    /// Dropped in the last seven days, by reason.
+    #[serde(default)]
+    pub dropped_week: Drops,
     pub added_week: u32,
     pub visits_week: u32,
     /// The share of visits that name a commit, 0 to 1.
@@ -75,6 +128,12 @@ pub struct Pulse {
     pub decisions_open: u32,
     /// Hours a decision stayed open, at the median.
     pub decision_hours: Option<f32>,
+    /// How the decisions closed over the six weeks: settled and done, or
+    /// dropped (a ruling to leave things as they are closes as won't do).
+    #[serde(default)]
+    pub decisions_done: u32,
+    #[serde(default)]
+    pub decisions_dropped: Drops,
     /// How many of the user's tasks hold others up, and how many they hold.
     pub holding: u32,
     pub held_up: u32,
@@ -109,6 +168,7 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
         .map(|(label, _)| Bucket {
             label: (*label).into(),
             count: 0,
+            drops: 0,
         })
         .collect();
     let mut projects: BTreeMap<String, ProjectStat> = BTreeMap::new();
@@ -116,6 +176,8 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
     let (mut visits_span, mut visits_with_commit) = (0u32, 0u32);
     let week = now - 7 * DAY;
     let (mut done_week, mut added_week, mut visits_week) = (0, 0, 0);
+    let mut dropped_week = Drops::default();
+    let (mut decisions_done, mut decisions_dropped) = (0, Drops::default());
 
     for t in tasks {
         if t.status == Status::Recurring {
@@ -143,28 +205,49 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
             p.yours += u32::from(rules.yours(t));
             p.doing += u32::from(t.start.is_some());
         }
-        if let (Status::Completed, Some(end)) = (t.status, t.end) {
+        if let (Some(o), Some(end)) = (Outcome::of(t), t.end) {
             if let Some(i) = slot(end) {
-                days[i].done += 1;
-                let p = projects.entry(name).or_default();
-                p.done_span += 1;
-                p.done_week += u32::from(end >= week);
-                if p.spark.is_empty() {
-                    p.spark = vec![0; 14];
-                }
-                let back = today - zone.day(end);
-                if (0..14).contains(&back) {
-                    p.spark[13 - back as usize] += 1;
-                }
                 let lived = end - t.entry;
-                if let Some(b) = CYCLE.iter().position(|(_, limit)| lived < *limit) {
-                    cycle[b].count += 1;
+                let bucket = CYCLE.iter().position(|(_, limit)| lived < *limit);
+                let decision = t.has_tag(&rules.decision);
+                let p = projects.entry(name).or_default();
+                if o.dropped() {
+                    days[i].drops.add(o);
+                    p.dropped_span += 1;
+                    if let Some(b) = bucket {
+                        cycle[b].drops += 1;
+                    }
+                    if decision {
+                        decisions_dropped.add(o);
+                    }
+                } else {
+                    days[i].done += 1;
+                    p.done_span += 1;
+                    p.done_week += u32::from(end >= week);
+                    if p.spark.is_empty() {
+                        p.spark = vec![0; 14];
+                    }
+                    let back = today - zone.day(end);
+                    if (0..14).contains(&back) {
+                        p.spark[13 - back as usize] += 1;
+                    }
+                    if let Some(b) = bucket {
+                        cycle[b].count += 1;
+                    }
+                    decisions_done += u32::from(decision);
                 }
-                if t.has_tag(&rules.decision) {
+                // A ruling to leave things be still settled the question.
+                if decision && matches!(o, Outcome::Done | Outcome::Wont) {
                     decision_hours.push(lived as f32 / HOUR as f32);
                 }
             }
-            done_week += u32::from(end >= week);
+            if end >= week {
+                if o.dropped() {
+                    dropped_week.add(o);
+                } else {
+                    done_week += 1;
+                }
+            }
         }
     }
 
@@ -193,6 +276,7 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
             Lane::Yours => lanes.yours += 1,
             Lane::Held => lanes.held += 1,
             Lane::Parked => lanes.parked += 1,
+            Lane::Done if c.outcome.is_some_and(Outcome::dropped) => lanes.dropped += 1,
             Lane::Done => lanes.done += 1,
             Lane::Past => {}
         }
@@ -211,7 +295,7 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
             }
             p
         })
-        .filter(|p| p.open > 0 || p.done_span > 0)
+        .filter(|p| p.open > 0 || p.done_span > 0 || p.dropped_span > 0)
         .collect();
     projects.sort_by(|a, b| {
         (b.done_week + b.open, b.done_span)
@@ -227,6 +311,7 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
         cycle,
         lanes,
         done_week,
+        dropped_week,
         added_week,
         visits_week,
         commit_share: if visits_span == 0 {
@@ -240,6 +325,8 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
             .count() as u32,
         decision_hours: (!decision_hours.is_empty())
             .then(|| decision_hours[decision_hours.len() / 2]),
+        decisions_done,
+        decisions_dropped,
         holding,
         held_up: held_up.len() as u32,
     }
@@ -299,5 +386,55 @@ mod tests {
             (2, 1, 1)
         );
         assert_eq!(p.projects[0].spark[12], 1);
+    }
+
+    #[test]
+    fn drops_are_counted_apart_from_finished_work() {
+        let zone = Zone::Fixed(0);
+        let closed = |uuid: &str, status: Status, resolution: Option<&str>, lived: i64| {
+            let mut t = task(uuid, uuid);
+            t.status = status;
+            t.end = Some(NOW - HOUR);
+            t.entry = NOW - HOUR - lived;
+            t.resolution = resolution.map(String::from);
+            t
+        };
+        let mut ruled = closed("ruled", Status::Deleted, Some("wont"), 2 * DAY);
+        ruled.tags = vec!["decision".into()];
+        let tasks = [
+            closed("done", Status::Completed, None, 2 * HOUR),
+            closed("wont", Status::Deleted, Some("wont"), 30 * DAY),
+            closed("bad", Status::Deleted, Some("invalid"), 2 * HOUR),
+            closed("twin", Status::Deleted, Some("duplicate"), 2 * HOUR),
+            closed("lost", Status::Deleted, None, 2 * HOUR),
+            ruled,
+        ];
+        let snap = crate::model::build(&tasks, &Default::default(), &Rules::default(), NOW, zone);
+        let p = &snap.pulse;
+        let today = &p.days[SPAN - 1];
+        assert_eq!(today.done, 1, "only the finished task counts as finished");
+        assert_eq!(
+            today.drops,
+            Drops {
+                wont: 2,
+                invalid: 1,
+                duplicate: 1,
+                dropped: 1
+            }
+        );
+        assert_eq!((p.done_week, p.dropped_week.total()), (1, 5));
+        assert_eq!((p.lanes.done, p.lanes.dropped), (1, 5));
+        assert_eq!((p.cycle[1].count, p.cycle[1].drops), (1, 3));
+        assert_eq!(p.cycle[5].drops, 1, "the stale drop lived over a week");
+        assert_eq!((p.decisions_done, p.decisions_dropped.wont), (0, 1));
+        assert_eq!(
+            p.decision_hours,
+            Some(48.0),
+            "a ruling to leave it still settles it"
+        );
+        assert_eq!(
+            (p.projects[0].done_span, p.projects[0].dropped_span),
+            (1, 5)
+        );
     }
 }

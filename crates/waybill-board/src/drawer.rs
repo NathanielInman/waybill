@@ -337,8 +337,12 @@ impl Drawer {
                 .collect(),
             pal.ok,
         ));
+        let dropped = match p.dropped_week.total() {
+            0 => String::new(),
+            n => format!(" {n} dropped."),
+        };
         self.today.set_label(&format!(
-            "{} finished today, {} this week. {} added.",
+            "{} finished today, {} this week.{dropped} {} added.",
             p.lanes.done, p.done_week, p.added_week
         ));
     }

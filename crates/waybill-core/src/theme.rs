@@ -5,6 +5,7 @@
 //! board looks like it belongs to the bar.
 
 use crate::config::Config;
+use crate::model::Outcome;
 use crate::waybar::BarTheme;
 use serde::Serialize;
 
@@ -229,6 +230,9 @@ impl Palette {
             ("wb_warn", self.warn),
             ("wb_bad", self.bad),
             ("wb_violet", self.violet),
+            ("wb_wont", self.outcome(Outcome::Wont)),
+            ("wb_invalid", self.outcome(Outcome::Invalid)),
+            ("wb_duplicate", self.outcome(Outcome::Duplicate)),
         ] {
             out.push_str(&format!("@define-color {name} {};\n", c.css()));
         }
@@ -237,6 +241,18 @@ impl Palette {
             self.font
         ));
         out
+    }
+
+    /// How each outcome is drawn everywhere: finished in the running color,
+    /// each drop reason in its own hue, a drop with no reason dim.
+    pub fn outcome(&self, o: Outcome) -> Rgba {
+        match o {
+            Outcome::Done => self.ok,
+            Outcome::Wont => self.blue,
+            Outcome::Invalid => self.orange,
+            Outcome::Duplicate => self.teal,
+            Outcome::Dropped => self.dim,
+        }
     }
 
     /// A project's color: the same one every time, shared by `plos.db` and

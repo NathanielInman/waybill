@@ -1,5 +1,5 @@
 //! The house rules for a tidy list: short titles, known tags, a project and
-//! a priority on every open task.
+//! a priority on every open task, and no drop closed as done.
 
 use crate::config::Config;
 use crate::task::Task;
@@ -11,7 +11,7 @@ pub struct Finding {
     pub title: String,
     pub project: String,
     /// `title-long`, `title-period`, `tag-unknown`, `no-project`,
-    /// `project-unknown` or `no-priority`.
+    /// `project-unknown`, `no-priority` or `done-as-drop`.
     pub rule: &'static str,
     pub message: String,
 }
@@ -120,6 +120,56 @@ pub fn new_task(new: &crate::act::NewTask, cfg: &Config) -> Vec<(&'static str, S
     )
 }
 
+/// Words in a closing line that say the work was not done.
+const DROP_WORDS: [&str; 18] = [
+    "won't do",
+    "wont do",
+    "not doing",
+    "dropped in",
+    "dropped as",
+    "superseded",
+    "duplicate of",
+    "dup of",
+    "already done",
+    "already fixed",
+    "already shipped",
+    "not wanted",
+    "no longer needed",
+    "obsolete",
+    "moot",
+    "can't reproduce",
+    "cannot reproduce",
+    "closed without",
+];
+
+/// How far back `done-as-drop` looks: long enough to catch a slip, short
+/// enough that the backfill's leftovers stay quiet.
+pub const DROP_LOOKBACK: i64 = 14 * crate::clock::DAY;
+
+/// Tasks closed as done in the last two weeks whose closing line reads like
+/// a drop. Fix one with `waybill drop`.
+pub fn closes(tasks: &[Task], now: i64) -> Vec<Finding> {
+    tasks
+        .iter()
+        .filter(|t| t.status == crate::task::Status::Completed)
+        .filter(|t| t.end.is_some_and(|e| e >= now - DROP_LOOKBACK))
+        .filter_map(|t| {
+            let line = t.annotations.last()?.description.to_lowercase().replace('\u{2019}', "'");
+            let word = DROP_WORDS.iter().find(|w| line.contains(*w))?;
+            Some(Finding {
+                uuid: t.uuid.clone(),
+                title: t.description.clone(),
+                project: t.project.clone().unwrap_or_default(),
+                rule: "done-as-drop",
+                message: format!(
+                    "closed as done, but its closing line says {word:?}; if it was not done, `waybill drop {} --wont|--invalid|--dup-of ID`",
+                    &t.uuid[..8.min(t.uuid.len())]
+                ),
+            })
+        })
+        .collect()
+}
+
 /// Checks every open task.
 pub fn check(tasks: &[Task], cfg: &Config) -> Vec<Finding> {
     let mut out = Vec::new();
@@ -147,7 +197,31 @@ pub fn check(tasks: &[Task], cfg: &Config) -> Vec<Finding> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::tests::task;
+    use crate::model::tests::{NOW, task};
+
+    #[test]
+    fn a_drop_closed_as_done_is_caught() {
+        use crate::task::{Annotation, Status};
+        let closed = |uuid: &str, line: &str, ago: i64| {
+            let mut t = task(uuid, uuid);
+            t.status = Status::Completed;
+            t.end = Some(NOW - ago);
+            t.annotations = vec![Annotation {
+                entry: NOW - ago,
+                description: line.into(),
+            }];
+            t
+        };
+        let day = crate::clock::DAY;
+        let tasks = [
+            closed("drop", "Superseded by the atlas ADR", day),
+            closed("smart", "Nate: won\u{2019}t do, keep it", day),
+            closed("real", "Shipped in a1b2c3d", day),
+            closed("old", "already done in 51c83b0", 30 * day),
+        ];
+        let uuids: Vec<String> = closes(&tasks, NOW).into_iter().map(|f| f.uuid).collect();
+        assert_eq!(uuids, ["drop", "smart"]);
+    }
 
     #[test]
     fn house_rules() {

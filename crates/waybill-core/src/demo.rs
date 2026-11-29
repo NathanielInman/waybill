@@ -197,8 +197,25 @@ fn blank(rng: &mut Rng, project: &str, title: &str, entry: i64) -> Task {
         due: None,
         urgency: 4.0 + rng.below(60) as f64 / 10.0,
         reference: None,
+        resolution: None,
+        dupof: None,
     }
 }
+
+/// Closing lines for cards dropped as won't do.
+const WONT: [&str; 4] = [
+    "Not worth it before launch; dropped",
+    "Plans changed: the new layout leaves no room for it",
+    "Me: skip it, nobody asked for this",
+    "Cut for scope; revisit if players ask",
+];
+
+/// Closing lines for cards dropped as invalid.
+const INVALID: [&str; 3] = [
+    "Already fixed upstream; can't reproduce",
+    "Filed against the old renderer, which is gone",
+    "The bug was in the test data, not the code",
+];
 
 /// Everything in the made-up list. `offset` is the zone's seconds east of
 /// UTC, so the work lands in that zone's working hours.
@@ -578,6 +595,93 @@ pub fn tasks(now: i64, offset: i64) -> Vec<Task> {
         let i = add(r, o, project, title, "L", &[], &[], 300);
         o[i].wait = Some(now + 400 * DAY);
     }
+
+    // Not every close was finished work. A stream of its own, so the rest
+    // of the world stays where it was.
+    let fate = &mut Rng(0x0d20_7a1e_5eed_0042);
+    let closed: Vec<usize> = (0..o.len())
+        .filter(|&i| o[i].status == Status::Completed && i != cart)
+        .collect();
+    for (n, &i) in closed.iter().enumerate() {
+        let roll = fate.below(100);
+        let decision = o[i].tags.iter().any(|t| t == "decision");
+        let (resolution, line) = match roll {
+            _ if decision && roll < 35 => ("wont", "Me: leave it as it is".to_string()),
+            0..=4 => ("wont", fate.pick(&WONT).to_string()),
+            5..=6 => ("invalid", fate.pick(&INVALID).to_string()),
+            7 if n > 0 => ("duplicate", "Same work as an earlier card".to_string()),
+            _ => continue,
+        };
+        o[i].status = Status::Deleted;
+        o[i].resolution = Some(resolution.into());
+        if resolution == "duplicate" {
+            o[i].dupof = Some(o[closed[n - 1]].uuid.clone());
+        }
+        if let Some(last) = o[i].annotations.last_mut() {
+            last.description = line;
+        }
+    }
+    // A tidy-up nine days ago: eight stale ideas dropped in ten minutes.
+    let mut tidy = today - 9;
+    while matches!(crate::clock::weekday(tidy), 5 | 6) {
+        tidy -= 1;
+    }
+    for k in 0..8i64 {
+        let (project, _, things) = PROJECTS[k as usize % PROJECTS.len()];
+        let title = format!("{} {}", fate.pick(&VERBS), fate.pick(things));
+        let end = tidy * DAY - offset + 16 * HOUR + k * 75;
+        let mut t = blank(fate, project, &title, end - (18 + 4 * k) * DAY);
+        t.status = Status::Deleted;
+        t.end = Some(end);
+        t.resolution = Some("wont".into());
+        t.annotations.push(Annotation {
+            entry: end,
+            description: "Me: tidying the list; not wanted now".into(),
+        });
+        o.push(t);
+    }
+    // Today's and yesterday's drops, by hand, for the board and the log.
+    let badges = o
+        .iter()
+        .find(|t| t.description == "Add stock badges to search results")
+        .map(|t| t.uuid.clone());
+    for (project, title, resolution, line, ago) in [
+        (
+            "storefront",
+            "Add a dark mode to the receipts",
+            "wont",
+            "Me: not before launch; email clients ignore it anyway",
+            2 * HOUR,
+        ),
+        (
+            "atlas",
+            "Fix the flicker on zoom out",
+            "invalid",
+            "Already fixed by the tile cache rework (b41e2c9); can't reproduce",
+            4 * HOUR,
+        ),
+        (
+            "storefront",
+            "Show stock on the product grid",
+            "duplicate",
+            "Same work as the search badges card",
+            26 * HOUR,
+        ),
+    ] {
+        let end = now - ago;
+        let mut t = blank(fate, project, title, end - 6 * DAY);
+        t.status = Status::Deleted;
+        t.end = Some(end);
+        t.resolution = Some(resolution.into());
+        if resolution == "duplicate" {
+            t.dupof = badges.clone();
+        }
+        t.annotations.push(Annotation {
+            entry: end,
+            description: line.into(),
+        });
+        o.push(t);
+    }
     out
 }
 
@@ -673,6 +777,27 @@ mod tests {
         assert!(s.pulse.days.iter().all(|d| d.done > 0 || d.weekday >= 5));
         assert!(s.pulse.commit_share > 0.4);
         assert!(s.pulse.decision_hours.is_some());
+        // Some closes were drops: today, across the weeks, and one tidy-up.
+        let dropped_today = s
+            .lane(Lane::Done)
+            .iter()
+            .filter(|c| c.outcome.is_some_and(crate::model::Outcome::dropped))
+            .count();
+        assert_eq!(dropped_today, 2);
+        let drops = &s.pulse.dropped_week;
+        assert!(drops.wont > 0 && drops.invalid > 0 && drops.duplicate > 0);
+        assert!(
+            s.pulse.days.iter().any(|d| d.drops.wont >= 8),
+            "the tidy-up"
+        );
+        assert!(s.pulse.decisions_dropped.wont > 0);
+        let twin = s
+            .cards
+            .iter()
+            .find(|c| c.title == "Show stock on the product grid")
+            .unwrap();
+        let badges = s.card(twin.dup_of.as_deref().unwrap()).unwrap();
+        assert_eq!(badges.title, "Add stock badges to search results");
         assert!(note(&lantern.title).contains("- [ ] Is the bell fair"));
         let json = serde_json::to_string(&s).unwrap();
         assert_eq!(serde_json::from_str::<Snapshot>(&json).unwrap(), s);

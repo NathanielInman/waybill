@@ -61,7 +61,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "00ba2080-ffad-4ebe-a13f-78c9c6b915fa": {
     "uuid": "00ba2080-ffad-4ebe-a13f-78c9c6b915fa",
@@ -125,7 +164,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "01e4ddf2-5366-489d-aaed-97d6d22fd237": {
     "uuid": "01e4ddf2-5366-489d-aaed-97d6d22fd237",
@@ -207,6 +285,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -346,6 +462,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -481,6 +635,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -620,6 +812,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -757,6 +987,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -874,7 +1142,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "0c1422f2-dcb3-43b7-a5a0-0b2c3b0a7903": {
     "uuid": "0c1422f2-dcb3-43b7-a5a0-0b2c3b0a7903",
@@ -938,7 +1245,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "0d5da036-4479-4cf1-adea-eeffc5c2f6ea": {
     "uuid": "0d5da036-4479-4cf1-adea-eeffc5c2f6ea",
@@ -1020,6 +1366,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -1139,7 +1523,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "125ef9bf-6f54-4ead-ad5c-3aa9e1f6b834": {
     "uuid": "125ef9bf-6f54-4ead-ad5c-3aa9e1f6b834",
@@ -1203,7 +1626,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "140e1d11-c943-41fb-aaff-299820e6b2c6": {
     "uuid": "140e1d11-c943-41fb-aaff-299820e6b2c6",
@@ -1267,7 +1729,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "1624c6eb-dab6-474d-afd0-672bd54ed22a": {
     "uuid": "1624c6eb-dab6-474d-afd0-672bd54ed22a",
@@ -1331,7 +1832,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "1865ab4b-9992-43ba-ab1d-3b02477d58e4": {
     "uuid": "1865ab4b-9992-43ba-ab1d-3b02477d58e4",
@@ -1459,7 +1999,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "18ee09bb-df25-4ca8-ad82-42b45eea0baa": {
     "uuid": "18ee09bb-df25-4ca8-ad82-42b45eea0baa",
@@ -1523,7 +2102,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "1c36fc7b-0133-4d2c-a6d2-0766daf94427": {
     "uuid": "1c36fc7b-0133-4d2c-a6d2-0766daf94427",
@@ -1587,7 +2205,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "220cecf6-687c-4e57-a14a-4b621a478869": {
     "uuid": "220cecf6-687c-4e57-a14a-4b621a478869",
@@ -1651,7 +2308,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "2254d58a-e075-4a56-aba3-f8311fcb6c47": {
     "uuid": "2254d58a-e075-4a56-aba3-f8311fcb6c47",
@@ -1715,7 +2411,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "23cf876b-ec04-4557-a9f9-d81936f7f4f0": {
     "uuid": "23cf876b-ec04-4557-a9f9-d81936f7f4f0",
@@ -1779,7 +2514,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "24ed2573-c283-49e5-aa40-613652412df2": {
     "uuid": "24ed2573-c283-49e5-aa40-613652412df2",
@@ -1861,6 +2635,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -2000,6 +2812,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -2117,7 +2967,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "349735d6-2c67-4791-ae14-448c5da6781e": {
     "uuid": "349735d6-2c67-4791-ae14-448c5da6781e",
@@ -2181,7 +3070,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "3584d4d0-a49e-4d04-af5f-9a97493d988b": {
     "uuid": "3584d4d0-a49e-4d04-af5f-9a97493d988b",
@@ -2245,7 +3173,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "3666f835-fc22-4bd6-a2c3-b7a2c5e78d26": {
     "uuid": "3666f835-fc22-4bd6-a2c3-b7a2c5e78d26",
@@ -2309,7 +3276,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "36f5602a-5757-4396-abe7-9e9588f3778a": {
     "uuid": "36f5602a-5757-4396-abe7-9e9588f3778a",
@@ -2391,6 +3397,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -2594,6 +3638,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -2711,7 +3793,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "3a7685a2-0064-491b-acc6-bb46f15a3ed7": {
     "uuid": "3a7685a2-0064-491b-acc6-bb46f15a3ed7",
@@ -2793,6 +3914,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -2912,7 +4071,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "3c563937-93da-4bc4-a15d-b03aa8920377": {
     "uuid": "3c563937-93da-4bc4-a15d-b03aa8920377",
@@ -2976,7 +4174,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "3c9e1fb2-18ef-4353-a181-19cd8daedc62": {
     "uuid": "3c9e1fb2-18ef-4353-a181-19cd8daedc62",
@@ -2988,6 +4225,109 @@
         "spans": [
           {
             "text": "Record the zoom ramp",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "What this is for, where the code lives and what done looks like. A note carries whatever the card title cannot.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Start in ",
+            "code": false,
+            "bold": false
+          },
+          {
+            "text": "src/",
+            "code": true,
+            "bold": false
+          },
+          {
+            "text": " and follow the marker.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Done when the tests pass and the change is pushed.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      }
+    ],
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
+  },
+  "3d4e691e-f443-4328-a105-2ccee0e4b799": {
+    "uuid": "3d4e691e-f443-4328-a105-2ccee0e4b799",
+    "note": [
+      {
+        "kind": "heading",
+        "level": 1,
+        "check": null,
+        "spans": [
+          {
+            "text": "Fix the flicker on zoom out",
             "code": false,
             "bold": false
           }
@@ -3104,7 +4444,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "431cc942-9c74-4001-a416-8f9713be51ca": {
     "uuid": "431cc942-9c74-4001-a416-8f9713be51ca",
@@ -3168,7 +4547,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "453b6824-7dc3-4893-a19b-13deff18f494": {
     "uuid": "453b6824-7dc3-4893-a19b-13deff18f494",
@@ -3250,6 +4668,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -3369,7 +4825,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "4954f0fc-717e-4840-a9c8-238ca700c891": {
     "uuid": "4954f0fc-717e-4840-a9c8-238ca700c891",
@@ -3497,7 +4992,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "4aa0bde3-bf70-4a82-aaf6-80c3f4a272b6": {
     "uuid": "4aa0bde3-bf70-4a82-aaf6-80c3f4a272b6",
@@ -3561,7 +5095,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "4ab97921-db5e-4be0-a29b-c3ecc7b9192d": {
     "uuid": "4ab97921-db5e-4be0-a29b-c3ecc7b9192d",
@@ -3625,7 +5198,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "4b206309-af29-4a06-aa0f-ce1fbd07166a": {
     "uuid": "4b206309-af29-4a06-aa0f-ce1fbd07166a",
@@ -3689,7 +5301,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "4bf7ebe6-014a-4f83-a58f-900b98eae0d4": {
     "uuid": "4bf7ebe6-014a-4f83-a58f-900b98eae0d4",
@@ -3753,7 +5404,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "4edb1fd2-919d-43a7-a09d-3d5862020bc8": {
     "uuid": "4edb1fd2-919d-43a7-a09d-3d5862020bc8",
@@ -3817,7 +5507,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "5033887e-f65e-4789-abbd-a77b4ec1c8aa": {
     "uuid": "5033887e-f65e-4789-abbd-a77b4ec1c8aa",
@@ -3899,6 +5628,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -4038,6 +5805,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -4173,6 +5978,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -4376,6 +6219,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -4493,7 +6374,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "5db21dfe-6c3c-4c56-a329-84ecb361eb80": {
     "uuid": "5db21dfe-6c3c-4c56-a329-84ecb361eb80",
@@ -4557,7 +6477,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "5f6a6b7e-0fa5-4ab9-a59c-ad1f4f8985fe": {
     "uuid": "5f6a6b7e-0fa5-4ab9-a59c-ad1f4f8985fe",
@@ -4639,6 +6598,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -4758,7 +6755,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "60e54f82-5193-49c6-a966-01bc01b617cd": {
     "uuid": "60e54f82-5193-49c6-a966-01bc01b617cd",
@@ -4906,6 +6942,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -5023,6 +7097,109 @@
         ]
       }
     ],
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
+  },
+  "6751a7ed-6382-49d9-a44e-a8ac58c26190": {
+    "uuid": "6751a7ed-6382-49d9-a44e-a8ac58c26190",
+    "note": [
+      {
+        "kind": "heading",
+        "level": 1,
+        "check": null,
+        "spans": [
+          {
+            "text": "Add a dark mode to the receipts",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "What this is for, where the code lives and what done looks like. A note carries whatever the card title cannot.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Start in ",
+            "code": false,
+            "bold": false
+          },
+          {
+            "text": "src/",
+            "code": true,
+            "bold": false
+          },
+          {
+            "text": " and follow the marker.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Done when the tests pass and the change is pushed.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      }
+    ],
     "offers": []
   },
   "69b800b1-5913-4b6c-af33-7bc05feefdc7": {
@@ -5087,7 +7264,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "6c4ae69c-242f-4c6d-aba4-eb1d0c92a7ae": {
     "uuid": "6c4ae69c-242f-4c6d-aba4-eb1d0c92a7ae",
@@ -5151,7 +7367,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "6c6f4829-b440-4ed8-a40f-f775333db8a3": {
     "uuid": "6c6f4829-b440-4ed8-a40f-f775333db8a3",
@@ -5215,7 +7470,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "6e52fa69-f17e-4f34-afca-09b432320459": {
     "uuid": "6e52fa69-f17e-4f34-afca-09b432320459",
@@ -5343,7 +7637,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "70f22654-2038-44d6-a848-8520785f5264": {
     "uuid": "70f22654-2038-44d6-a848-8520785f5264",
@@ -5425,6 +7758,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -5562,6 +7933,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -5809,7 +8218,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "793f8e50-e29a-4660-abed-52f28202aacb": {
     "uuid": "793f8e50-e29a-4660-abed-52f28202aacb",
@@ -5873,7 +8321,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "7997b2f4-cf2c-45b4-af76-7738789a0770": {
     "uuid": "7997b2f4-cf2c-45b4-af76-7738789a0770",
@@ -5937,7 +8424,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "7ab3dde5-d67a-4485-a539-7acb1f1e9dfe": {
     "uuid": "7ab3dde5-d67a-4485-a539-7acb1f1e9dfe",
@@ -6019,6 +8545,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -6138,7 +8702,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "8093f327-3569-4230-a6b7-a2ce7c45f52c": {
     "uuid": "8093f327-3569-4230-a6b7-a2ce7c45f52c",
@@ -6220,6 +8823,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -6359,6 +9000,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -6476,7 +9155,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "8726047e-151e-406a-abfe-21e0f74ebb19": {
     "uuid": "8726047e-151e-406a-abfe-21e0f74ebb19",
@@ -6540,7 +9258,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "876afc4b-7d7a-422c-a773-3dce0b078632": {
     "uuid": "876afc4b-7d7a-422c-a773-3dce0b078632",
@@ -6622,6 +9379,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -6761,6 +9556,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -6896,6 +9729,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -7079,7 +9950,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "8c800c11-e543-407f-ad55-49995cf2c3ed": {
     "uuid": "8c800c11-e543-407f-ad55-49995cf2c3ed",
@@ -7143,7 +10053,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "90959413-eb11-41b2-ad35-68ed7de0e9e9": {
     "uuid": "90959413-eb11-41b2-ad35-68ed7de0e9e9",
@@ -7207,7 +10156,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "90fca650-d580-4798-a7b3-e82f088a6da1": {
     "uuid": "90fca650-d580-4798-a7b3-e82f088a6da1",
@@ -7271,7 +10259,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "92f3a3ea-e6ea-4eba-ac66-9fa522c00d15": {
     "uuid": "92f3a3ea-e6ea-4eba-ac66-9fa522c00d15",
@@ -7335,7 +10362,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "96362517-d2bc-4697-a88c-7f0fa337ff9d": {
     "uuid": "96362517-d2bc-4697-a88c-7f0fa337ff9d",
@@ -7399,7 +10465,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "98d0d124-51f0-4a29-a2f1-ab3114c6dab5": {
     "uuid": "98d0d124-51f0-4a29-a2f1-ab3114c6dab5",
@@ -7463,7 +10568,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "99241953-6693-4e42-af75-2ec879c64e3a": {
     "uuid": "99241953-6693-4e42-af75-2ec879c64e3a",
@@ -7527,7 +10671,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "9974ad9c-e933-4ebb-a33f-c0d640c1e511": {
     "uuid": "9974ad9c-e933-4ebb-a33f-c0d640c1e511",
@@ -7591,7 +10774,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "9bd5396a-d172-45b7-a4bf-0044cfca1269": {
     "uuid": "9bd5396a-d172-45b7-a4bf-0044cfca1269",
@@ -7655,7 +10877,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "9c370508-a099-4df3-ad68-6f8f0fc02b71": {
     "uuid": "9c370508-a099-4df3-ad68-6f8f0fc02b71",
@@ -7719,7 +10980,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "9c746214-3f97-42de-ac4a-c82b2c478557": {
     "uuid": "9c746214-3f97-42de-ac4a-c82b2c478557",
@@ -7815,6 +11115,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -8054,6 +11392,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -8171,7 +11547,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "a32ac0ec-772c-4a8e-a85d-df22ede0b0ae": {
     "uuid": "a32ac0ec-772c-4a8e-a85d-df22ede0b0ae",
@@ -8235,7 +11650,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "a58f49fa-b7c0-426f-a089-a00efd3e519b": {
     "uuid": "a58f49fa-b7c0-426f-a089-a00efd3e519b",
@@ -8299,7 +11753,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "a69a899c-ed00-49a6-a164-38eb569e1977": {
     "uuid": "a69a899c-ed00-49a6-a164-38eb569e1977",
@@ -8363,7 +11856,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "a7789f4e-8738-4828-a934-8ec3aa63864d": {
     "uuid": "a7789f4e-8738-4828-a934-8ec3aa63864d",
@@ -8445,6 +11977,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -8564,7 +12134,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "a98912a9-6cce-4f03-a375-24ae20247a04": {
     "uuid": "a98912a9-6cce-4f03-a375-24ae20247a04",
@@ -8658,6 +12267,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -8804,7 +12451,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "ab0b1f20-dfd3-4aff-ad7d-aef3fe104df8": {
     "uuid": "ab0b1f20-dfd3-4aff-ad7d-aef3fe104df8",
@@ -8868,7 +12554,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "ad18e802-0c16-4f4a-a142-ea7aadedba67": {
     "uuid": "ad18e802-0c16-4f4a-a142-ea7aadedba67",
@@ -8996,7 +12721,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "afea2eb9-be01-4c4a-a775-595cb208c76d": {
     "uuid": "afea2eb9-be01-4c4a-a775-595cb208c76d",
@@ -9060,7 +12824,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b0b8cd03-843c-4cab-aa39-bc4a0d627209": {
     "uuid": "b0b8cd03-843c-4cab-aa39-bc4a0d627209",
@@ -9124,7 +12927,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b5e71077-c06b-47f3-aa3b-1971534976c2": {
     "uuid": "b5e71077-c06b-47f3-aa3b-1971534976c2",
@@ -9188,7 +13030,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b650db2a-78be-4cea-a9ad-c5bf5b6f3d1b": {
     "uuid": "b650db2a-78be-4cea-a9ad-c5bf5b6f3d1b",
@@ -9252,7 +13133,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b799440a-2718-4373-aa66-550735b2d791": {
     "uuid": "b799440a-2718-4373-aa66-550735b2d791",
@@ -9316,7 +13236,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b7b5c866-5368-4baf-ac86-818669666302": {
     "uuid": "b7b5c866-5368-4baf-ac86-818669666302",
@@ -9380,7 +13339,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b8512378-dd20-4086-a6a5-1f5876b1b842": {
     "uuid": "b8512378-dd20-4086-a6a5-1f5876b1b842",
@@ -9462,6 +13460,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -9581,7 +13617,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "b96c02e0-2049-4821-af2a-fb8439ce62dc": {
     "uuid": "b96c02e0-2049-4821-af2a-fb8439ce62dc",
@@ -9645,7 +13720,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "bb853ad8-9a78-4400-acc7-7a5cb7226697": {
     "uuid": "bb853ad8-9a78-4400-acc7-7a5cb7226697",
@@ -9709,7 +13823,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "c061b0af-c8d0-4d07-a03a-5a8b9d46b00e": {
     "uuid": "c061b0af-c8d0-4d07-a03a-5a8b9d46b00e",
@@ -9773,7 +13926,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "c63e778f-e46a-46eb-aae3-8b85da3d968c": {
     "uuid": "c63e778f-e46a-46eb-aae3-8b85da3d968c",
@@ -9837,7 +14029,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "c753c2c2-0a2d-410a-a173-00e320367867": {
     "uuid": "c753c2c2-0a2d-410a-a173-00e320367867",
@@ -9965,7 +14196,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "c8405fc6-deb6-423f-af9c-f4ceec9fc505": {
     "uuid": "c8405fc6-deb6-423f-af9c-f4ceec9fc505",
@@ -10029,7 +14299,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "c8efb980-e98e-4d9f-aec9-132573ff13aa": {
     "uuid": "c8efb980-e98e-4d9f-aec9-132573ff13aa",
@@ -10205,6 +14514,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -10342,6 +14689,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -10459,7 +14844,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "ca8d40ac-9838-432b-af90-b149fd120619": {
     "uuid": "ca8d40ac-9838-432b-af90-b149fd120619",
@@ -10523,7 +14947,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "cb0b955b-7062-4783-ac9d-65594b5d0ed7": {
     "uuid": "cb0b955b-7062-4783-ac9d-65594b5d0ed7",
@@ -10587,7 +15050,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "cc00af02-47de-48f7-a377-02157f7f45b2": {
     "uuid": "cc00af02-47de-48f7-a377-02157f7f45b2",
@@ -10651,7 +15153,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "cd9cff5c-e7c3-4e4b-a9fb-f51b6466b6a1": {
     "uuid": "cd9cff5c-e7c3-4e4b-a9fb-f51b6466b6a1",
@@ -10715,7 +15256,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "ce9298dc-c32e-4e74-aca3-77e3b5a80d94": {
     "uuid": "ce9298dc-c32e-4e74-aca3-77e3b5a80d94",
@@ -10779,7 +15359,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "d04a578a-69d0-40b3-a0cc-567ed4d560c8": {
     "uuid": "d04a578a-69d0-40b3-a0cc-567ed4d560c8",
@@ -10791,6 +15410,109 @@
         "spans": [
           {
             "text": "Wire currency rounding",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "What this is for, where the code lives and what done looks like. A note carries whatever the card title cannot.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Start in ",
+            "code": false,
+            "bold": false
+          },
+          {
+            "text": "src/",
+            "code": true,
+            "bold": false
+          },
+          {
+            "text": " and follow the marker.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Done when the tests pass and the change is pushed.",
+            "code": false,
+            "bold": false
+          }
+        ]
+      }
+    ],
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
+  },
+  "d3648279-683a-41b9-a01e-58ea2463789b": {
+    "uuid": "d3648279-683a-41b9-a01e-58ea2463789b",
+    "note": [
+      {
+        "kind": "heading",
+        "level": 1,
+        "check": null,
+        "spans": [
+          {
+            "text": "Show stock on the product grid",
             "code": false,
             "bold": false
           }
@@ -10927,6 +15649,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -11044,7 +15804,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "dace4833-b4a4-4fe3-a2ab-d679741efa0d": {
     "uuid": "dace4833-b4a4-4fe3-a2ab-d679741efa0d",
@@ -11108,7 +15907,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "dad29646-84a2-4a80-ae38-22daeb3d9a18": {
     "uuid": "dad29646-84a2-4a80-ae38-22daeb3d9a18",
@@ -11172,7 +16010,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "dbf23f60-da15-42ef-a783-d7f11d3a6b8e": {
     "uuid": "dbf23f60-da15-42ef-a783-d7f11d3a6b8e",
@@ -11254,6 +16131,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -11393,6 +16308,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -11510,7 +16463,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "df835670-4029-447f-af62-35efa3a9ba63": {
     "uuid": "df835670-4029-447f-af62-35efa3a9ba63",
@@ -11574,7 +16566,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "dfdb34e5-6ec0-4a86-a199-a540d4fd6530": {
     "uuid": "dfdb34e5-6ec0-4a86-a199-a540d4fd6530",
@@ -11638,7 +16669,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "e40f971d-2c00-4222-a5ac-3e8f8029d9c4": {
     "uuid": "e40f971d-2c00-4222-a5ac-3e8f8029d9c4",
@@ -11702,7 +16772,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "e4c6272a-01cd-47a4-ab32-0ca0d380e78f": {
     "uuid": "e4c6272a-01cd-47a4-ab32-0ca0d380e78f",
@@ -11766,7 +16875,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "e8c3afe2-4239-446a-addc-807b72203710": {
     "uuid": "e8c3afe2-4239-446a-addc-807b72203710",
@@ -11830,7 +16978,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "e9c9d755-a388-4188-a760-1a239c2019d0": {
     "uuid": "e9c9d755-a388-4188-a760-1a239c2019d0",
@@ -11894,7 +17081,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "ea8d5969-2a5a-41b6-a067-cb21c0af56de": {
     "uuid": "ea8d5969-2a5a-41b6-a067-cb21c0af56de",
@@ -11976,6 +17202,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -12095,7 +17359,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "edf2a0fd-bdcc-4a03-a1f8-6ba5e562c120": {
     "uuid": "edf2a0fd-bdcc-4a03-a1f8-6ba5e562c120",
@@ -12159,7 +17462,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "eef5b27d-8640-4e79-a030-2f4bd09f1dab": {
     "uuid": "eef5b27d-8640-4e79-a030-2f4bd09f1dab",
@@ -12223,7 +17565,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "f1a99d6d-fb7f-4c5d-ab35-1389ef8fa15d": {
     "uuid": "f1a99d6d-fb7f-4c5d-ab35-1389ef8fa15d",
@@ -12305,6 +17686,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -12424,7 +17843,46 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   },
   "f47ba3d4-fb50-4d84-adbe-e6ec89770849": {
     "uuid": "f47ba3d4-fb50-4d84-adbe-e6ec89770849",
@@ -12506,6 +17964,44 @@
         "group": "act",
         "style": "go",
         "on": false
+      },
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
       },
       {
         "label": "Visit",
@@ -12645,6 +18141,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -12782,6 +18316,44 @@
         "on": false
       },
       {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      },
+      {
         "label": "Visit",
         "key": "v",
         "words": "visit",
@@ -12899,6 +18471,45 @@
         ]
       }
     ],
-    "offers": []
+    "offers": [
+      {
+        "label": "Drop",
+        "key": "x",
+        "words": "drop",
+        "ask": null,
+        "group": "act",
+        "style": "drop",
+        "on": false,
+        "choices": [
+          {
+            "label": "Won't do",
+            "key": "w",
+            "words": "drop wont",
+            "ask": "Why not, in a line, or just Enter",
+            "group": "drop",
+            "style": "wont",
+            "on": false
+          },
+          {
+            "label": "Invalid",
+            "key": "i",
+            "words": "drop invalid",
+            "ask": "What makes it invalid, or just Enter",
+            "group": "drop",
+            "style": "invalid",
+            "on": false
+          },
+          {
+            "label": "Duplicate of…",
+            "key": "u",
+            "words": "drop duplicate of",
+            "ask": "The id of the card that covers it, then why",
+            "group": "drop",
+            "style": "duplicate",
+            "on": false
+          }
+        ]
+      }
+    ]
   }
 }

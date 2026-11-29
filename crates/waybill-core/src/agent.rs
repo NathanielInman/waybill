@@ -7,7 +7,8 @@ use crate::act::{self, Change, NewTask};
 use crate::claim::{self, Hold, HoldState};
 use crate::clock::{HOUR, Zone, civil_from_days};
 use crate::config::Config;
-use crate::model::{Card, Lane, Snapshot, Visit};
+use crate::model::{Card, Lane, Outcome, Snapshot, Visit};
+use crate::task::Task;
 use anyhow::{Context, bail};
 use serde::Serialize;
 use std::path::PathBuf;
@@ -47,6 +48,10 @@ pub struct Brief {
     pub yours: bool,
     pub decision: bool,
     pub lane: Lane,
+    /// How it closed, once it has.
+    pub outcome: Option<Outcome>,
+    /// The card a duplicate gave way to.
+    pub dup_of: Option<Named>,
     /// The inline marker in code or docs that points at this task.
     pub reference: Option<String>,
     /// The note's path. Read it before touching code.
@@ -88,6 +93,20 @@ pub struct Next {
 pub struct Closed {
     pub task: Named,
     /// Tasks that waited only on this one and can start now.
+    pub freed: Vec<Named>,
+}
+
+/// A task closed without being done.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Dropped {
+    pub task: Named,
+    pub outcome: Outcome,
+    /// The task a duplicate gives way to.
+    pub dup_of: Option<Named>,
+    /// How it had closed before, when this reclassifies a closed task.
+    pub was: Option<Outcome>,
+    /// Tasks that waited only on this one. Each gets a visit saying what
+    /// was dropped, so nobody builds on a plan that changed.
     pub freed: Vec<Named>,
 }
 
@@ -149,6 +168,15 @@ impl Desk {
             yours: c.yours,
             decision: c.decision,
             lane: c.lane,
+            outcome: c.outcome,
+            dup_of: c.dup_of.as_deref().map(|u| match snap.card(u) {
+                Some(d) => Named::from(d),
+                None => Named {
+                    uuid: u.to_string(),
+                    title: String::new(),
+                    project: String::new(),
+                },
+            }),
             reference: c.reference.clone(),
             note: self
                 .notes
@@ -173,6 +201,31 @@ pub fn resolve<'a>(snap: &'a Snapshot, id: &str) -> anyhow::Result<&'a Card> {
     match (found.next(), found.next()) {
         (Some(c), None) => Ok(c),
         (None, _) => bail!("no open or recent task starts with {id}"),
+        (Some(_), Some(_)) => bail!("more than one task starts with {id}; give more of the uuid"),
+    }
+}
+
+impl From<&Task> for Named {
+    fn from(t: &Task) -> Named {
+        Named {
+            uuid: t.uuid.clone(),
+            title: t.description.clone(),
+            project: t.project.clone().unwrap_or_default(),
+        }
+    }
+}
+
+/// Finds the one task `id` names anywhere in the list, closed long ago
+/// included: a full uuid, or the start of one.
+pub fn resolve_task<'a>(tasks: &'a [Task], id: &str) -> anyhow::Result<&'a Task> {
+    let id = id.trim().to_ascii_lowercase();
+    if id.len() < 6 || !id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
+        bail!("{id:?} is not a task uuid; give the uuid or its first 8 characters");
+    }
+    let mut found = tasks.iter().filter(|t| t.uuid.starts_with(&id));
+    match (found.next(), found.next()) {
+        (Some(t), None) => Ok(t),
+        (None, _) => bail!("no task starts with {id}"),
         (Some(_), Some(_)) => bail!("more than one task starts with {id}; give more of the uuid"),
     }
 }
@@ -490,8 +543,12 @@ pub fn note(desk: &Desk, id: &str, edit: NoteEdit, now: i64) -> anyhow::Result<N
 pub fn done(desk: &Desk, id: &str, text: Option<&str>, now: i64) -> anyhow::Result<Closed> {
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
-    if card.ended.is_some() {
-        bail!("{:?} is already finished", card.title);
+    if let Some(o) = card.outcome {
+        bail!(
+            "{:?} is already closed as {}",
+            card.title,
+            o.name().to_lowercase()
+        );
     }
     if let Some(text) = text.filter(|t| !t.trim().is_empty()) {
         act::annotate(&desk.cfg, &card.uuid, text)?;
@@ -507,6 +564,75 @@ pub fn done(desk: &Desk, id: &str, text: Option<&str>, now: i64) -> anyhow::Resu
     Ok(Closed {
         task: Named::from(card),
         freed,
+    })
+}
+
+/// Closes a task without doing it, for one of [`Outcome::REASONS`], with an
+/// optional closing line. It works on a task closed long ago too: a done
+/// becomes a drop and keeps the day it closed, and a drop changes reason.
+pub fn drop(
+    desk: &Desk,
+    id: &str,
+    outcome: Outcome,
+    dup_of: Option<&str>,
+    text: Option<&str>,
+    _now: i64,
+) -> anyhow::Result<Dropped> {
+    let tasks = crate::load::export(&desk.cfg)?;
+    let t = resolve_task(&tasks, id)?;
+    let was = Outcome::of(t);
+    let other = dup_of.map(|d| resolve_task(&tasks, d)).transpose()?;
+    if outcome == Outcome::Duplicate && other.is_none() {
+        bail!("a duplicate needs the task it duplicates: --dup-of ID");
+    }
+    if was == Some(outcome)
+        && (outcome != Outcome::Duplicate || t.dupof == other.map(|o| o.uuid.clone()))
+    {
+        bail!(
+            "{:?} is already closed as {}",
+            t.description,
+            outcome.name().to_lowercase()
+        );
+    }
+    // Refuse before the closing line is written, not halfway through.
+    act::drop_fields_ready(&desk.cfg)?;
+    if let Some(text) = text.filter(|t| !t.trim().is_empty()) {
+        act::annotate(&desk.cfg, &t.uuid, text)?;
+    }
+    act::drop_task(
+        &desk.cfg,
+        &t.uuid,
+        outcome,
+        other.map(|o| o.uuid.as_str()),
+        t.status == crate::task::Status::Deleted,
+    )?;
+    claim::remove(&t.uuid);
+
+    let open = |u: &str| tasks.iter().any(|x| x.uuid == u && x.open());
+    let freed: Vec<&Task> = if t.open() {
+        tasks
+            .iter()
+            .filter(|x| x.open() && x.depends.contains(&t.uuid))
+            .filter(|x| x.depends.iter().all(|d| *d == t.uuid || !open(d)))
+            .collect()
+    } else {
+        vec![]
+    };
+    for f in &freed {
+        let line = format!(
+            "What this waited on was dropped as {}: {} {}",
+            outcome.name().to_lowercase(),
+            &t.uuid[..8.min(t.uuid.len())],
+            t.description
+        );
+        act::annotate(&desk.cfg, &f.uuid, &line)?;
+    }
+    Ok(Dropped {
+        task: Named::from(t),
+        outcome,
+        dup_of: other.map(Named::from),
+        was,
+        freed: freed.into_iter().map(Named::from).collect(),
     })
 }
 

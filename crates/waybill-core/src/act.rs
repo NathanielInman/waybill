@@ -4,6 +4,7 @@
 //! could change more than one task.
 
 use crate::config::Config;
+use crate::model::Outcome;
 use anyhow::{Context, bail};
 use std::path::{Path, PathBuf};
 
@@ -41,6 +42,60 @@ pub fn stop(cfg: &Config, uuid: &str) -> anyhow::Result<()> {
 
 pub fn done(cfg: &Config, uuid: &str) -> anyhow::Result<()> {
     on(cfg, uuid, &["done"]).map(drop)
+}
+
+/// The taskrc lines a drop needs. Without them Taskwarrior reads
+/// `resolution:wont` as the new title and overwrites the old one.
+pub const DROP_FIELDS: [&str; 2] = ["uda.resolution.type=string", "uda.dupof.type=string"];
+
+/// Whether the taskrc defines the fields a drop writes.
+pub fn drop_fields_ready(cfg: &Config) -> anyhow::Result<()> {
+    for line in DROP_FIELDS {
+        let (key, want) = line.split_once('=').unwrap_or((line, ""));
+        let mut c = crate::load::command(cfg)?;
+        c.args(["_get", &format!("rc.{key}")]);
+        if crate::load::run(c)?.trim() != want {
+            bail!(
+                "the taskrc does not define the fields a drop writes; add {} (waybill doctor checks them)",
+                DROP_FIELDS.join(" and ")
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Closes a task without doing it: `resolution` says why, `dupof` names
+/// the task a duplicate gives way to, and Taskwarrior deletes it. A task
+/// already closed keeps its close time, so a done reclassified as a drop
+/// stays on the day it closed; `deleted` says it is closed as a drop
+/// already, and only the reason changes.
+pub fn drop_task(
+    cfg: &Config,
+    uuid: &str,
+    outcome: Outcome,
+    dup_of: Option<&str>,
+    deleted: bool,
+) -> anyhow::Result<()> {
+    if !Outcome::REASONS.contains(&outcome) {
+        bail!("{} is not a reason to drop a task", outcome.name());
+    }
+    let dupof = match (outcome, dup_of) {
+        (Outcome::Duplicate, Some(u)) if is_uuid(u) && u != uuid => u.to_string(),
+        (Outcome::Duplicate, Some(u)) if u == uuid => bail!("a task cannot duplicate itself"),
+        (Outcome::Duplicate, Some(u)) => bail!("{u:?} is not a task uuid"),
+        (Outcome::Duplicate, None) => bail!("a duplicate needs the task it duplicates"),
+        _ => String::new(),
+    };
+    drop_fields_ready(cfg)?;
+    let fields = [
+        format!("resolution:{}", outcome.id()),
+        format!("dupof:{dupof}"),
+    ];
+    on(cfg, uuid, &["modify", &fields[0], &fields[1]])?;
+    if !deleted {
+        on(cfg, uuid, &["delete"])?;
+    }
+    Ok(())
 }
 
 /// Logs a visit. The text goes after `--`, so nothing in it is read as an

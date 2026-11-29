@@ -7,7 +7,7 @@ use waybill_core::agent::{self, Desk};
 use waybill_core::claim::{self, Claim, HoldState};
 use waybill_core::clock::{self, Zone};
 use waybill_core::config::Config;
-use waybill_core::model::{Kind, Lane};
+use waybill_core::model::{Kind, Lane, Outcome};
 
 fn desk(dir: &Path) -> Desk {
     std::fs::create_dir_all(dir.join("data")).unwrap();
@@ -317,6 +317,95 @@ fn an_agent_and_a_person_work_a_list() {
         )
     );
     assert!(desk.snapshot(now).unwrap().card(&build).unwrap().has_note);
+
+    // A drop needs its fields in the taskrc, or Taskwarrior would write
+    // `resolution:wont` over the title. Without them it refuses, untouched.
+    let ship = add("Ship the receipt", &[], &[&build], 'M');
+    let refused = agent::drop(
+        &desk,
+        &build[..8],
+        Outcome::Wont,
+        None,
+        Some("not now"),
+        now,
+    );
+    assert!(
+        refused
+            .unwrap_err()
+            .to_string()
+            .contains("uda.resolution.type")
+    );
+    let snap = desk.snapshot(now).unwrap();
+    let card = snap.card(&build).unwrap();
+    assert!(card.outcome.is_none() && card.title.starts_with("Build the receipt"));
+    assert!(
+        card.visits.iter().all(|v| v.text != "not now"),
+        "nothing half done"
+    );
+    let rc = dir.join("taskrc");
+    let mut text = std::fs::read_to_string(&rc).unwrap();
+    text.push_str("uda.resolution.type=string\nuda.dupof.type=string\n");
+    std::fs::write(&rc, text).unwrap();
+
+    // Dropping an open task frees what waits on it and tells it why.
+    let dropped = agent::drop(
+        &desk,
+        &build[..8],
+        Outcome::Wont,
+        None,
+        Some("not now"),
+        now,
+    )
+    .unwrap();
+    assert_eq!((dropped.was, dropped.freed.len()), (None, 1));
+    assert_eq!(dropped.freed[0].uuid, ship);
+    let snap = desk.snapshot(now).unwrap();
+    let card = snap.card(&build).unwrap();
+    assert_eq!((card.lane, card.outcome), (Lane::Done, Some(Outcome::Wont)));
+    assert_eq!(card.visits.last().unwrap().text, "not now");
+    assert_eq!(snap.pulse.lanes.dropped, 1);
+    let ship_card = snap.card(&ship).unwrap();
+    assert_eq!(ship_card.lane, Lane::Ready);
+    assert!(ship_card.visits[0].text.contains("dropped as won't do"));
+    assert!(
+        snap.log.iter().any(|e| e.uuid == build
+            && e.kind == Kind::Dropped
+            && e.outcome == Some(Outcome::Wont))
+    );
+
+    // A task closed as done can turn out to be a drop: it keeps its close
+    // time. A duplicate names the card that covers it.
+    let before = desk.snapshot(now).unwrap().card(&free).unwrap().ended;
+    let d = agent::drop(
+        &desk,
+        &free[..8],
+        Outcome::Duplicate,
+        Some(&ship[..8]),
+        None,
+        now,
+    )
+    .unwrap();
+    assert_eq!(d.was, Some(Outcome::Done));
+    assert_eq!(
+        d.dup_of.as_ref().map(|n| n.uuid.as_str()),
+        Some(ship.as_str())
+    );
+    let snap = desk.snapshot(now).unwrap();
+    let card = snap.card(&free).unwrap();
+    assert_eq!(card.outcome, Some(Outcome::Duplicate));
+    assert_eq!(card.dup_of.as_deref(), Some(ship.as_str()));
+    assert_eq!(card.ended, before, "reclassifying keeps the day it closed");
+    // A drop can change reason, but not to the one it has.
+    assert!(agent::drop(&desk, &build, Outcome::Wont, None, None, now).is_err());
+    agent::drop(&desk, &build, Outcome::Invalid, None, None, now).unwrap();
+    assert_eq!(
+        desk.snapshot(now).unwrap().card(&build).unwrap().outcome,
+        Some(Outcome::Invalid)
+    );
+    assert!(
+        agent::done(&desk, &build, None, now).is_err(),
+        "a drop is closed"
+    );
 
     let _ = std::fs::remove_dir_all(&dir);
 }

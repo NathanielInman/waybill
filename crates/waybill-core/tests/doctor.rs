@@ -47,11 +47,17 @@ fn taskwarrior_checks() {
     // A list set up the way Waybill wants it.
     let good = config(
         &root.join("good"),
-        "uda.ref.type=string\nuda.ref.label=Ref\n",
+        "uda.ref.type=string\nuda.ref.label=Ref\nuda.resolution.type=string\nuda.dupof.type=string\n",
     );
     let checks = doctor::taskwarrior(&good);
     assert!(!doctor::failed(&checks), "{checks:#?}");
-    for what in ["taskwarrior", "data location", "task list", "ref field"] {
+    for what in [
+        "taskwarrior",
+        "data location",
+        "task list",
+        "ref field",
+        "drop fields",
+    ] {
         assert_eq!(status(&checks, what), Status::Ok, "{what}");
     }
     // No note has been written, so the folder is not there yet.
@@ -61,6 +67,11 @@ fn taskwarrior_checks() {
     let bare = config(&root.join("bare"), "");
     let checks = doctor::taskwarrior(&bare);
     assert_eq!(status(&checks, "ref field"), Status::Fail);
+    assert_eq!(
+        status(&checks, "drop fields"),
+        Status::Fail,
+        "a drop would overwrite the title"
+    );
     assert_eq!(status(&checks, "task list"), Status::Ok);
 
     let _ = std::fs::remove_dir_all(&root);

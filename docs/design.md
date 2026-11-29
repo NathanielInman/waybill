@@ -40,7 +40,9 @@ tour; this is the spec.
 | Term | Meaning |
 |---|---|
 | Card | One task as the board shows it. |
-| Lane | Where an open card stands: ready, doing, yours, held or parked. Finished cards are done (today) or past (this week). |
+| Lane | Where an open card stands: ready, doing, yours, held or parked. Closed cards are done (today) or past (this week). |
+| Outcome | How a closed card ended: done, or dropped as won't do, invalid or duplicate. A drop with no reason recorded is plain dropped. |
+| Drop | Closing a task without doing it: Taskwarrior's delete, with a `resolution` saying why. |
 | Hands tag | A tag that means the task needs a person: `tags.hands` in the config. |
 | Yours | A task with a hands tag or the decision tag. |
 | Visit | An annotation: one line an agent or the user logged while working the task. |
@@ -131,10 +133,33 @@ that fits:
 | Held | One of its `depends` is still open. |
 | Ready | None of the above: an agent can pick it up. |
 
-A finished task is **done** if it closed since local midnight and **past**
-if it closed in the last seven days. Past cards are not on the board; they
-exist so the log and the card pane can open them. Deleted and older
-finished tasks have no card.
+A closed task, finished or dropped, is **done** if it closed since local
+midnight and **past** if it closed in the last seven days. Past cards are
+not on the board; they exist so the log and the card pane can open them.
+Older closed tasks have no card.
+
+### Outcomes
+
+Every closed card has an **outcome**, read from Taskwarrior:
+
+| Outcome | Taskwarrior | Means |
+|---|---|---|
+| Done | `status:completed` | Finished. Only this counts as finished work. |
+| Won't do | `status:deleted resolution:wont` | Real, and the user chose not to do it. |
+| Invalid | `status:deleted resolution:invalid` | Wrong from the start: already done, can't be reproduced, filed by mistake. |
+| Duplicate | `status:deleted resolution:duplicate dupof:<uuid>` | Another task covers it. |
+| Dropped | `status:deleted`, no reason | Deleted by hand, or before outcomes existed. |
+
+Each one has a color (done the running color, won't do blue, invalid
+orange, duplicate teal, a plain drop dim) and a mark (`●` `⊘` `✕` `⧉` `?`),
+so the outcomes read apart without color too. A dropped card is drawn
+dashed, its title struck through in its reason's color, with its closing
+line under it.
+
+`resolution` and `dupof` are UDAs: the taskrc needs
+`uda.resolution.type=string` and `uda.dupof.type=string`. Without them
+Taskwarrior would read `resolution:wont` as a new title, so a drop refuses
+to run until they are there, and `waybill doctor` checks for them.
 
 A card of yours that is also blocked stays in Yours, with `blocked` set, so
 the desk shows everything that will need the user and says which of it
@@ -148,7 +173,7 @@ urgency; the others by Taskwarrior's urgency.
 
 `frees` is the transitive closure of open dependents: everything that waits
 on this task directly or through other open tasks. `waits_on` is the direct
-open dependencies. A finished dependency holds nothing.
+open dependencies. A closed dependency holds nothing, finished or dropped.
 
 The header lamp is red while an alarm is open or when the list could not be
 read, and amber when a task of the user's frees anything or a decision is
@@ -176,8 +201,9 @@ starts ("From: ...").
 
 ### The log
 
-Every visit, finish and add from the last seven days, newest first, capped
-at 2,000 entries. Commit ids are pulled out of visit text: lowercase hex
+Every visit, close and add from the last seven days, newest first, capped
+at 2,000 entries. A close is `done` or `dropped`, with its outcome; a
+duplicate's entry carries the title of the task that covers it. Commit ids are pulled out of visit text: lowercase hex
 words of 7 to 12 characters, where a word of digits only counts unless it
 is longer than 8 or reads as a date (`20261118`).
 
@@ -185,14 +211,22 @@ is longer than 8 or reads as a date (`20261118`).
 
 Counted over 42 local days ending today:
 
-- per day: finished, added, visits, and the open tasks at the end of the
-  day split into yours and agents' (using each task's tags as they are now);
+- per day: finished, dropped by reason, added, visits, and the open tasks
+  at the end of the day split into yours and agents' (using each task's tags
+  as they are now);
 - visits by weekday and hour over the last four weeks;
-- per project: open, yours, started, finished this week and a two-week
-  sparkline of finished per day;
-- how long finished tasks lived from added to done, in six buckets;
+- per project: open, yours, started, finished this week, finished and
+  dropped over the six weeks, and a two-week sparkline of finished per day;
+- how long closed tasks lived from added to closed, in six buckets, finished
+  and dropped apart;
 - the share of visits that name a commit, the median hours a decision stayed
-  open, and how many of the user's tasks hold others up.
+  open (settled as done or won't do), how the six weeks' decisions closed,
+  and how many of the user's tasks hold others up.
+
+"Finished" means done everywhere: a drop never counts as finished work. The
+Flow chart draws drops as bars hanging below its base line, stacked by
+reason; the cycle chart draws them as dashed outlines beside the finished
+bars; each project row shows its share dropped.
 
 Days are counted in the user's zone, daylight saving included: a task
 finished at 03:00 UTC belongs to the evening before in Chicago.
@@ -288,7 +322,7 @@ not parse is ignored with a message and the defaults are used.
 | `lint.title` | `50` | The longest a card title may be. |
 | `lint.tags` | `["research", "bug", "verify"]` | Tags allowed besides the hands and decision tags. |
 | `lint.projects` | `[]` | Known projects; empty allows any. |
-| `bar.format` | `"● {holding}"` | The bar module's text when something waits on the user. |
+| `bar.format` | `"● {holding}"` | The bar module's text when something waits on the user. Fields: `{lamp}` `{holding}` `{you}` `{ready}` `{doing}` `{done}` `{dropped}` `{alarms}`. |
 | `bar.format_calm` | `"●"` | The same, when nothing does. |
 | `bar.format_alarm` | `"● {alarms}"` | The same, while an alarm is open. |
 | `board.fullscreen` | `false` | Open the window fullscreen. |
@@ -305,7 +339,8 @@ claims and the drawer's socket.
 ## Changing the list
 
 Every change is a `task` command, built in `act.rs`: `start`, `stop`, `done`,
-`annotate`, `modify` and `add`. Taskwarrior stays in charge of urgency, hooks
+`annotate`, `modify`, `add`, and for a drop `modify resolution:<why>
+dupof:<uuid>` followed by `delete`. Taskwarrior stays in charge of urgency, hooks
 and its sync format, and `task` and vit see exactly what Waybill did.
 
 Three rules keep a write from touching more than it should:
@@ -385,6 +420,16 @@ look at its repo first.
 closing line, finishes the task, drops the claim and returns the tasks that
 waited only on it. **`stop`** logs why, stops it and drops the claim.
 
+**`drop`** closes a task without doing it: `waybill drop ID --wont`,
+`--invalid` or `--dup-of ID`, with an optional closing line. It checks the
+taskrc's fields first, then logs the line, records the reason and deletes
+the task, and drops the claim. Each task that waited only on it is freed and
+gets a visit naming what was dropped and why, so nobody builds on a plan
+that changed. It finds the task anywhere in the list, closed long ago
+included: a task closed as done becomes a drop and keeps the time it closed,
+and a drop can change reason. Agents close work that was not done this way,
+never with `done`.
+
 ### Decisions
 
 `waybill ask` files a decision for the user: a task with the first hands tag
@@ -422,8 +467,8 @@ no visit: the note is the state, visits are the history.
 `waybill find [--project P] [--all] WORDS...` searches before adding. Every
 word must appear, case aside, in the title, the ref, the project, a visit or
 the note; the result names where they turned up. Open tasks come first by
-urgency, then with `--all` finished ones, latest first. Deleted tasks never
-match. One export feeds the search and the lane each hit reports.
+urgency, then with `--all` closed ones, finished and dropped, latest first,
+each with its outcome. One export feeds the search and the lane each hit reports.
 
 ### Lint
 
@@ -431,7 +476,10 @@ match. One export feeds the search and the lane each hit reports.
 characters), `title-period`, `tag-unknown` (not a hands tag, the decision
 tag or one of `lint.tags`), `no-project`, `project-unknown` (when
 `lint.projects` is set; a dotted project passes if its family is listed) and
-`no-priority`. `waybill add` and `waybill ask` hold a new task to the same
+`no-priority`. It also reads the closing line of every task closed as done in
+the last 14 days and flags `done-as-drop` when it reads like a drop
+("superseded", "won't do", "already fixed", "duplicate of" and the like),
+naming the `waybill drop` that fixes it. `waybill add` and `waybill ask` hold a new task to the same
 rules (`lint::new_task`) and refuse it unless `--force` is given. The board's
 own add form does not: the person typing there decides.
 
@@ -444,6 +492,7 @@ it; the keys work while the pane is open and nothing is being typed.
 |---|---|
 | `s` | Start (claimed as "Nate, at the board") or stop |
 | `d` | Finish, after an optional closing line |
+| `x` | Drop: opens the three reasons, then asks for a closing line. `w` won't do, `i` invalid, `u` duplicate of (the other card's id, then why). While the reasons are open their keys win, so `w` is "won't do" there and not Park |
 | `v` | Log a visit |
 | `w` | Park until a date, or unpark |
 | `h` `m` `l` | Priority |
@@ -461,11 +510,18 @@ it; the keys work while the pane is open and nothing is being typed.
 | Ready | Stop a started card, unpark a parked one, hand off one of yours |
 | Held | Refused: a task is held by what it waits on |
 
+A finished card in the pane still offers Drop, for a close that turns out
+not to have been work; a dropped card offers nothing and shows a stamp with
+its reason, its closing line and, for a duplicate, the card that covers it.
+The Log has a row of filters to read one outcome at a time.
+
 The `/` line at the bottom finds cards as you type (every word must match
 the title, project, a tag or the start of the uuid) and, with a card open,
 reads a few plain words as actions: `start`, `stop`, `done [line]`,
 `visit <line>`, `rule <line>`, `high`, `medium`, `low`, `mine`,
-`hand to agent`, `park`, `unpark`, `wait until <date>`. A view's name goes
+`hand to agent`, `park`, `unpark`, `wait until <date>`, and the drops:
+`won't do [line]`, `invalid [line]`, `duplicate of <id> [line]` (each may
+start with `drop`). A view's name goes
 to it and `new <title>` opens the form.
 
 The buttons, the words and the drops all live in `say.rs` in the core:
@@ -532,16 +588,19 @@ Three things moved into the core so every screen shares them:
   `/` line), `dropped` (what a drop on a lane means) and `perform`.
 - **`plan.rs`**: where each view puts its cards: the lanes in board order,
   the Desk's three sections, what fits in the drawer, the headline.
-- **`theme.rs`**: the palette, including colors borrowed from waybar, and
-  each project's color.
+- **`theme.rs`**: the palette, including colors borrowed from waybar, each
+  project's color and each outcome's.
 
 `wire.rs` builds what goes over the wire from those:
 
 | Payload | Holds |
 |---|---|
-| `Screen` | The snapshot, the lamp, the headline, the columns, the Desk, the drawer, the views, every open decision's options, the palette and each project's color. |
-| `Glance` | The drawer's cards in full, the lamp, the lane counts and two weeks of finished tasks: what the widget, the tile and notifications need. |
-| `Page` | One card's note, laid out by `note.rs` into blocks of spans, and the buttons it offers. |
+| `Screen` | The snapshot, the lamp, the headline, the columns, the Desk, the drawer, the views, every open decision's options, the palette, each project's color and each outcome's name, mark and color. |
+| `Glance` | The drawer's cards in full, the lamp, the lane counts, the week's finished and dropped and two weeks of finished tasks: what the widget, the tile and notifications need. |
+| `Page` | One card's note, laid out by `note.rs` into blocks of spans, and the buttons it offers (Drop with its three reasons as `choices`). |
+
+Every field the outcomes added is optional on the phone's side, so an older
+phone reads a newer server; the `wire` number did not move.
 
 A `wire` number in each payload goes up when a change would break an
 older phone.
@@ -583,7 +642,7 @@ and exits 1.
 
 `waybill doctor` checks the setup, one `ok`, `fail` or `info` line each:
 the config, `task _version` (3 or newer), `data.location`, an export, the
-`ref` UDA, the notes folder, the waybar config and the `waybill bar` process
+`ref` UDA, the drop fields (`resolution`, `dupof`), the notes folder, the waybar config and the `waybill bar` process
 under waybar, the compositor, `waybill-board` beside `waybill`, GTK 4 and
 gtk4-layer-shell, the launcher entry, and the phone (paired or not, and
 whether the HTTPS certificate loads). It only reads, and exits 1 when a
@@ -592,7 +651,8 @@ check fails.
 `waybill-board` takes `--demo`, `--card <uuid>`, `--fullscreen`, `--windowed`
 and `--drawer`, and for
 screenshots `--snapshot <file>`, `--shot <png>`, `--tab <view>`,
-`--open <title text>`, `--do <words>` (type on the `/` line and press Enter)
-and `--size <w>x<h>`. `--shot` draws every chart fully grown, forces the
+`--open <title text>`, `--do <words>` (type on the `/` line and press Enter),
+`--press <keys>` (press the open card's keys one by one, as `--press xu`
+opens Drop's reasons and the duplicate's prompt) and `--size <w>x<h>`. `--shot` draws every chart fully grown, forces the
 size on the page (a headless display may be smaller than the window) and
 exits after one frame.

@@ -12,7 +12,7 @@ use waybill_core::act::{self, Change, NewTask};
 use waybill_core::agent::{self, Brief, Desk};
 use waybill_core::clock::{self, Zone};
 use waybill_core::config::Config;
-use waybill_core::model::{Lane, Snapshot};
+use waybill_core::model::{Lane, Outcome, Snapshot};
 
 const HELP: &str = "\
 waybill: a board for Taskwarrior
@@ -23,6 +23,9 @@ Working a task (add --json to any of these for JSON):
   waybill start ID [--take]             Start a named task under a claim
   waybill visit ID TEXT...              Log what happened and what is next
   waybill done ID [TEXT...]             Finish it; prints what that freed
+  waybill drop ID --wont|--invalid|--dup-of ID [TEXT...]
+                                        Close it without doing it, saying why;
+                                        works on a task closed as done too
   waybill stop ID [WHY...]              Put it back, unfinished
   waybill show ID                       A task in full: note path, visits, ties
   waybill find [--project P] [--all] WORDS...
@@ -45,7 +48,8 @@ Changing the list:
 
 Looking:
   waybill lanes                         Each lane's count and its first cards
-  waybill lint [--strict]               Open tasks that break the house rules
+  waybill lint [--strict]               Open tasks that break the house rules,
+                                        and recent drops closed as done
   waybill snapshot                      Everything the board draws, as JSON
   waybill whoami                        Who a claim made here would name
   waybill doctor                        Check Taskwarrior, the config, waybar,
@@ -66,7 +70,8 @@ ID is a task's uuid or its first 8 characters. --demo reads a made-up list.
 The board itself is `waybill-board`.";
 
 /// Flags that take a value. Everything else starting with `--` is a switch.
-const VALUED: [&str; 16] = [
+const VALUED: [&str; 17] = [
+    "--dup-of",
     "--listen",
     "--url",
     "--set",
@@ -176,6 +181,13 @@ fn show_brief(b: &Brief) {
     }
     if !tags.is_empty() {
         println!("  tags      {}", tags.join(", "));
+    }
+    if let Some(o) = b.outcome {
+        let of = match &b.dup_of {
+            Some(d) => format!(" of {} {}", &d.uuid[..8.min(d.uuid.len())], d.title),
+            None => String::new(),
+        };
+        println!("  closed    {} {}{of}", o.glyph(), o.name().to_lowercase());
     }
     if let Some(note) = &b.note {
         println!(
@@ -306,9 +318,10 @@ fn run() -> anyhow::Result<()> {
                     println!("Nothing matches");
                 }
                 for f in &found {
-                    let lane = match (f.status, f.lane) {
-                        ("done", _) => "done".to_string(),
-                        (_, Some(l)) => format!("{l:?}").to_lowercase(),
+                    let lane = match (f.outcome, f.lane) {
+                        (Some(Outcome::Done), _) => "done".to_string(),
+                        (Some(o), _) => format!("{} {}", o.glyph(), o.id()),
+                        (None, Some(l)) => format!("{l:?}").to_lowercase(),
                         _ => "open".to_string(),
                     };
                     println!(
@@ -343,6 +356,44 @@ fn run() -> anyhow::Result<()> {
                 println!("Finished {} {}", &c.task.uuid[..8], c.task.title);
                 for f in &c.freed {
                     println!("  freed {} {}", &f.uuid[..8], f.title);
+                }
+            })
+        }
+        "drop" => {
+            let (id, text) = a.id_and_text("drop")?;
+            let of = a.one("--dup-of");
+            let reasons = [
+                (a.has("--wont"), Outcome::Wont),
+                (a.has("--invalid"), Outcome::Invalid),
+                (of.is_some(), Outcome::Duplicate),
+            ];
+            let outcome = match reasons.iter().filter(|(on, _)| *on).collect::<Vec<_>>()[..] {
+                [(_, o)] => *o,
+                [] => bail!("say why: --wont, --invalid or --dup-of ID"),
+                _ => bail!("one reason: --wont, --invalid or --dup-of ID"),
+            };
+            let d = agent::drop(&desk(), id, outcome, of, Some(&text), now)?;
+            print(json, &d, || {
+                let was = match d.was {
+                    Some(w) => format!(" (was {})", w.name().to_lowercase()),
+                    None => String::new(),
+                };
+                println!(
+                    "{} {:<10} {} {}{was}",
+                    outcome.glyph(),
+                    outcome.name(),
+                    &d.task.uuid[..8],
+                    d.task.title
+                );
+                if let Some(o) = &d.dup_of {
+                    println!("  of {} {}", &o.uuid[..8], o.title);
+                }
+                for f in &d.freed {
+                    println!(
+                        "  freed {} {} (a visit says what was dropped)",
+                        &f.uuid[..8],
+                        f.title
+                    );
                 }
             })
         }
@@ -508,7 +559,8 @@ fn run() -> anyhow::Result<()> {
         "lint" => {
             let desk = desk();
             let tasks = waybill_core::load::export(&desk.cfg)?;
-            let found = waybill_core::lint::check(&tasks, &desk.cfg);
+            let mut found = waybill_core::lint::check(&tasks, &desk.cfg);
+            found.extend(waybill_core::lint::closes(&tasks, now));
             print(json, &found, || {
                 for f in &found {
                     println!(
@@ -558,7 +610,13 @@ fn run() -> anyhow::Result<()> {
                         0 => String::new(),
                         n => format!("  frees {n}"),
                     };
-                    println!("  {} {:<12} {}{frees}", c.short(), c.project, c.title);
+                    let mark = match c.outcome {
+                        Some(o) if o.dropped() => {
+                            format!("  {} {}", o.glyph(), o.name().to_lowercase())
+                        }
+                        _ => String::new(),
+                    };
+                    println!("  {} {:<12} {}{frees}{mark}", c.short(), c.project, c.title);
                 }
             }
             Ok(())

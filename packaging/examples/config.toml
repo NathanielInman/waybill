@@ -29,7 +29,7 @@ projects = []                           # known projects; empty allows any
 [bar]
 # What the waybar module shows when something waits on you, and when
 # nothing does, and while an alarm is open.
-# {lamp} {holding} {you} {ready} {doing} {done} {alarms}
+# {lamp} {holding} {you} {ready} {doing} {done} {dropped} {alarms}
 format = "● {holding}"
 format_calm = "●"
 format_alarm = "● {alarms}"

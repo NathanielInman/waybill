@@ -135,6 +135,47 @@ impl Detail {
         b
     }
 
+    /// A button that opens a row of choices, like Drop's reasons. The
+    /// choices' keys work only while the row is open, and win over the
+    /// card's own keys then (`w` is "won't do" there, not Park).
+    fn chooser(
+        self: &Rc<Self>,
+        offer: &Offer,
+        uuid: &str,
+        slot: &gtk::Box,
+        row: &gtk::Box,
+    ) -> gtk::Button {
+        let before = self.keys.borrow().len();
+        for choice in &offer.choices {
+            row.append(&self.offer(choice, uuid, slot));
+        }
+        let bound: Vec<(char, Run)> = self.keys.borrow_mut().drain(before..).collect();
+        let shown: Rc<RefCell<Option<gtk::Button>>> = Rc::new(RefCell::new(None));
+        let (me, r, sh) = (Rc::downgrade(self), row.clone(), shown.clone());
+        let run: Run = Rc::new(move || {
+            let Some(d) = me.upgrade() else { return };
+            let open = !r.is_visible();
+            r.set_visible(open);
+            if let Some(b) = sh.borrow().as_ref() {
+                if open {
+                    b.add_css_class("on");
+                } else {
+                    b.remove_css_class("on");
+                }
+            }
+            let mut keys = d.keys.borrow_mut();
+            keys.retain(|(k, run)| !bound.iter().any(|(bk, br)| bk == k && Rc::ptr_eq(br, run)));
+            if open {
+                for (k, run) in bound.iter().rev() {
+                    keys.insert(0, (*k, run.clone()));
+                }
+            }
+        });
+        let b = self.button(&offer.label, offer.key, offer.style, run);
+        *shown.borrow_mut() = Some(b.clone());
+        b
+    }
+
     fn doing(self: &Rc<Self>, action: Action) -> Run {
         let me = Rc::downgrade(self);
         Rc::new(move || {
@@ -224,22 +265,69 @@ impl Detail {
         chips.extend(c.tags.iter().map(|t| chip(t, ui::tag_class(t))));
         self.top(&chips);
 
-        let title = ui::wrapped(&c.title, &["detail-title"], 6);
+        let gone = c.outcome.filter(|o| o.dropped());
+        let title = match gone {
+            Some(o) => ui::struck(&c.title, o, &["detail-title", "struck"], 6),
+            None => ui::wrapped(&c.title, &["detail-title"], 6),
+        };
         title.set_selectable(true);
         self.body.append(&title);
+
+        // How a drop ended, in its own words, and the card it gave way to.
+        if let Some(o) = gone {
+            let stamp = vbox(6);
+            stamp.add_css_class("stamp");
+            stamp.add_css_class(o.id());
+            let head = hbox(8);
+            head.append(&ui::outcome(o));
+            if let Some(end) = c.ended {
+                head.append(&label(&ui::when(s, end), &["num", "dim", "small"]));
+            }
+            stamp.append(&head);
+            if let Some(why) = c.visits.last() {
+                let w = ui::wrapped(&why.text, &["why"], 6);
+                w.set_selectable(true);
+                stamp.append(&w);
+            }
+            if let Some(other) = c.dup_of.as_deref() {
+                let line = hbox(6);
+                line.append(&label("Covered by", &["dim", "small"]));
+                match s.card(other) {
+                    Some(d) => {
+                        let (tx, u) = (self.tx.clone(), d.uuid.clone());
+                        let b = gtk::Button::with_label(&d.title);
+                        b.add_css_class("act");
+                        b.add_css_class("duplicate");
+                        b.connect_clicked(move |_| {
+                            let _ = tx.send_blocking(Msg::Open(u.clone()));
+                        });
+                        line.append(&b);
+                    }
+                    None => line.append(&label(other.get(..8).unwrap_or(other), &["num", "mono"])),
+                }
+                stamp.append(&line);
+            }
+            self.body.append(&stamp);
+        }
 
         let open = c.ended.is_none();
         let uuid = c.uuid.clone();
         let slot = vbox(0);
-        if open {
-            let options = if c.decision {
+        let reasons = hbox(6);
+        reasons.set_visible(false);
+        {
+            let options = if c.decision && open {
                 note_text.as_deref().map(note::options).unwrap_or_default()
             } else {
                 Vec::new()
             };
             let mut row: Option<(&str, gtk::Box)> = None;
             for offer in say::offers(c, &options) {
-                let b = self.offer(&offer, &uuid, &slot);
+                let b = if offer.choices.is_empty() {
+                    self.offer(&offer, &uuid, &slot)
+                } else {
+                    self.chooser(&offer, &uuid, &slot, &reasons)
+                };
                 if offer.on {
                     b.add_css_class("on");
                 }
@@ -260,10 +348,16 @@ impl Detail {
                     }
                 }
             }
+            self.body.append(&reasons);
             self.body.append(&slot);
         }
 
+        let dropped_as = gone.map(|o| format!("dropped: {}", o.name().to_lowercase()));
         let (state, class) = match c.lane {
+            Lane::Done | Lane::Past if dropped_as.is_some() => (
+                dropped_as.as_deref().unwrap_or(""),
+                gone.map(|o| o.id()).unwrap_or("plain"),
+            ),
             Lane::Ready => ("ready for an agent", "accent"),
             Lane::Doing => ("started", "ok"),
             Lane::Yours if c.blocked => ("yours, once the line reaches it", "warn"),
@@ -312,7 +406,10 @@ impl Detail {
             fact("held by", ui::wrapped(&text, &[class], 2).upcast());
         }
         if let Some(end) = c.ended {
-            fact("finished", label(&ui::when(s, end), &["num"]).upcast());
+            fact(
+                if gone.is_some() { "closed" } else { "finished" },
+                label(&ui::when(s, end), &["num"]).upcast(),
+            );
         }
         fact("added", label(&ui::ago(s.now - c.entry), &["num"]).upcast());
         let short = label(c.short(), &["num", "mono"]);

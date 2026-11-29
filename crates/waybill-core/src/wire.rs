@@ -6,7 +6,7 @@
 //! work on the phone.
 
 use crate::lamp;
-use crate::model::{Card, Snapshot};
+use crate::model::{Card, Outcome, Snapshot};
 use crate::note::{self, Block, Span};
 use crate::plan::{self, Column, Headline};
 use crate::pulse::LaneCounts;
@@ -32,6 +32,30 @@ fn lamp_line(s: &Snapshot) -> LampLine {
         state: l.state.class(),
         why: l.why,
     }
+}
+
+/// How the screens draw one outcome: its name, its mark and its color.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OutcomeLine {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub glyph: &'static str,
+    pub color: Rgba,
+    /// Closed without being done.
+    pub dropped: bool,
+}
+
+pub fn outcomes(palette: &Palette) -> Vec<OutcomeLine> {
+    Outcome::ALL
+        .iter()
+        .map(|&o| OutcomeLine {
+            id: o.id(),
+            name: o.name(),
+            glyph: o.glyph(),
+            color: palette.outcome(o),
+            dropped: o.dropped(),
+        })
+        .collect()
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -62,6 +86,8 @@ pub struct Screen<'a> {
     pub palette: &'a Palette,
     /// Each project's color, by name.
     pub projects: BTreeMap<String, Rgba>,
+    /// How each way a card can close is drawn, in legend order.
+    pub outcomes: Vec<OutcomeLine>,
 }
 
 /// The choices of every open decision, read from their notes by `note_of`.
@@ -114,6 +140,7 @@ pub fn screen<'a>(
         options,
         palette,
         projects,
+        outcomes: outcomes(palette),
     }
 }
 
@@ -127,6 +154,8 @@ pub struct Glance<'a> {
     pub headline: Headline,
     pub counts: LaneCounts,
     pub done_week: u32,
+    /// Dropped in the last seven days.
+    pub dropped_week: u32,
     pub added_week: u32,
     /// Finished per day over the last two weeks, oldest first.
     pub spark: Vec<u32>,
@@ -148,6 +177,7 @@ pub fn glance<'a>(s: &'a Snapshot, options: &BTreeMap<String, Vec<String>>) -> G
         headline: plan::headline(s),
         counts: p.lanes,
         done_week: p.done_week,
+        dropped_week: p.dropped_week.total(),
         added_week: p.added_week,
         spark: p
             .days

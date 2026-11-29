@@ -21,6 +21,8 @@
         "entry": 1794228456,
         "started": null,
         "ended": 1794413699,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.5,
         "reference": null,
         "has_note": false,
@@ -69,6 +71,8 @@
         "entry": 1794314673,
         "started": null,
         "ended": 1794415858,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.6,
         "reference": null,
         "has_note": false,
@@ -115,6 +119,8 @@
         "entry": 1794409286,
         "started": null,
         "ended": 1794419046,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.8,
         "reference": null,
         "has_note": false,
@@ -180,6 +186,8 @@
         "entry": 1794447770,
         "started": null,
         "ended": 1794451942,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.2,
         "reference": null,
         "has_note": false,
@@ -224,6 +232,8 @@
         "entry": 1794410300,
         "started": null,
         "ended": 1794429078,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.0,
         "reference": null,
         "has_note": false,
@@ -291,6 +301,8 @@
         "entry": 1794417813,
         "started": null,
         "ended": 1794450469,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.0,
         "reference": null,
         "has_note": false,
@@ -335,6 +347,8 @@
         "entry": 1794440814,
         "started": null,
         "ended": 1794450897,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.7,
         "reference": null,
         "has_note": false,
@@ -388,6 +402,8 @@
         "entry": 1794349759,
         "started": null,
         "ended": 1794426373,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.7,
         "reference": null,
         "has_note": false,
@@ -434,6 +450,8 @@
         "entry": 1794413115,
         "started": null,
         "ended": 1794419233,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.7,
         "reference": null,
         "has_note": false,
@@ -487,6 +505,8 @@
         "entry": 1794423823,
         "started": null,
         "ended": 1794425380,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.7,
         "reference": null,
         "has_note": false,
@@ -533,6 +553,8 @@
         "entry": 1794316060,
         "started": null,
         "ended": 1794419909,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.3,
         "reference": null,
         "has_note": false,
@@ -586,6 +608,8 @@
         "entry": 1794438793,
         "started": null,
         "ended": 1794447442,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.3,
         "reference": null,
         "has_note": false,
@@ -641,6 +665,8 @@
         "entry": 1794348502,
         "started": null,
         "ended": 1794423313,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.6,
         "reference": null,
         "has_note": false,
@@ -685,6 +711,8 @@
         "entry": 1794412304,
         "started": null,
         "ended": 1794415548,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.9,
         "reference": null,
         "has_note": false,
@@ -752,6 +780,8 @@
         "entry": 1794343820,
         "started": null,
         "ended": 1794412721,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.0,
         "reference": null,
         "has_note": false,
@@ -808,13 +838,15 @@
         "entry": 1794343288,
         "started": null,
         "ended": 1794422390,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 5.5,
         "reference": null,
         "has_note": false,
         "visits": [
           {
             "at": 1794422390,
-            "text": "Me: the simple version; revisit after launch",
+            "text": "Me: leave it as it is",
             "shas": []
           }
         ],
@@ -852,6 +884,8 @@
         "entry": 1794364496,
         "started": null,
         "ended": 1794437290,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.1,
         "reference": null,
         "has_note": false,
@@ -913,6 +947,8 @@
         "entry": 1794391532,
         "started": null,
         "ended": 1794413018,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.9,
         "reference": null,
         "has_note": false,
@@ -982,6 +1018,8 @@
         "entry": 1794402919,
         "started": null,
         "ended": 1794409534,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.3,
         "reference": null,
         "has_note": false,
@@ -1035,6 +1073,8 @@
         "entry": 1794310234,
         "started": null,
         "ended": 1794426969,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.0,
         "reference": null,
         "has_note": false,
@@ -1095,6 +1135,8 @@
         "entry": 1794528168,
         "started": null,
         "ended": 1794537332,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.9,
         "reference": null,
         "has_note": false,
@@ -1148,6 +1190,8 @@
         "entry": 1794248551,
         "started": null,
         "ended": 1794495033,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -1201,6 +1245,8 @@
         "entry": 1794424928,
         "started": null,
         "ended": 1794537893,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -1221,10 +1267,8 @@
           },
           {
             "at": 1794537893,
-            "text": "first pass in a79494b; the empty state next",
-            "shas": [
-              "a79494b"
-            ]
+            "text": "Plans changed: the new layout leaves no room for it",
+            "shas": []
           }
         ],
         "frees": [],
@@ -1263,6 +1307,8 @@
         "entry": 1794506912,
         "started": null,
         "ended": 1794517274,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.0,
         "reference": null,
         "has_note": false,
@@ -1323,6 +1369,8 @@
         "entry": 1794536707,
         "started": null,
         "ended": 1794537500,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.8,
         "reference": null,
         "has_note": false,
@@ -1376,6 +1424,8 @@
         "entry": 1794525160,
         "started": null,
         "ended": 1794532562,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.8,
         "reference": null,
         "has_note": false,
@@ -1436,6 +1486,8 @@
         "entry": 1794521779,
         "started": null,
         "ended": 1794532969,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.6,
         "reference": null,
         "has_note": false,
@@ -1503,6 +1555,8 @@
         "entry": 1794436657,
         "started": null,
         "ended": 1794498026,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.6,
         "reference": null,
         "has_note": false,
@@ -1554,6 +1608,8 @@
         "entry": 1794467345,
         "started": null,
         "ended": 1794512921,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.2,
         "reference": null,
         "has_note": false,
@@ -1605,6 +1661,8 @@
         "entry": 1794512695,
         "started": null,
         "ended": 1794515779,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.9,
         "reference": null,
         "has_note": false,
@@ -1670,13 +1728,15 @@
         "entry": 1794389461,
         "started": null,
         "ended": 1794510874,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 9.3,
         "reference": null,
         "has_note": false,
         "visits": [
           {
             "at": 1794510874,
-            "text": "found the cause: a stale cache key",
+            "text": "Not worth it before launch; dropped",
             "shas": []
           }
         ],
@@ -1714,6 +1774,8 @@
         "entry": 1794286395,
         "started": null,
         "ended": 1794499525,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.3,
         "reference": null,
         "has_note": false,
@@ -1774,6 +1836,8 @@
         "entry": 1794456942,
         "started": null,
         "ended": 1794532798,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.1,
         "reference": null,
         "has_note": false,
@@ -1841,6 +1905,8 @@
         "entry": 1794424229,
         "started": null,
         "ended": 1794500849,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.4,
         "reference": null,
         "has_note": false,
@@ -1906,6 +1972,8 @@
         "entry": 1794467213,
         "started": null,
         "ended": 1794588622,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": false,
@@ -1961,6 +2029,8 @@
         "entry": 1794438572,
         "started": null,
         "ended": 1794623604,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.5,
         "reference": null,
         "has_note": false,
@@ -2021,6 +2091,8 @@
         "entry": 1794449318,
         "started": null,
         "ended": 1794598989,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": false,
@@ -2079,6 +2151,8 @@
         "entry": 1793902063,
         "started": null,
         "ended": 1794607337,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.5,
         "reference": null,
         "has_note": false,
@@ -2137,6 +2211,8 @@
         "entry": 1794621480,
         "started": null,
         "ended": 1794627252,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.2,
         "reference": null,
         "has_note": false,
@@ -2202,6 +2278,8 @@
         "entry": 1794567383,
         "started": null,
         "ended": 1794584539,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.3,
         "reference": null,
         "has_note": false,
@@ -2248,6 +2326,8 @@
         "entry": 1794573322,
         "started": null,
         "ended": 1794623192,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.6,
         "reference": null,
         "has_note": false,
@@ -2292,6 +2372,8 @@
         "entry": 1794579660,
         "started": null,
         "ended": 1794584660,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.3,
         "reference": null,
         "has_note": false,
@@ -2350,6 +2432,8 @@
         "entry": 1794457740,
         "started": null,
         "ended": 1794623338,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.9,
         "reference": null,
         "has_note": false,
@@ -2401,6 +2485,8 @@
         "entry": 1794436550,
         "started": null,
         "ended": 1794606471,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.9,
         "reference": null,
         "has_note": false,
@@ -2456,6 +2542,8 @@
         "entry": 1794388506,
         "started": null,
         "ended": 1794605072,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.0,
         "reference": null,
         "has_note": false,
@@ -2516,6 +2604,8 @@
         "entry": 1794549215,
         "started": null,
         "ended": 1794618078,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.9,
         "reference": null,
         "has_note": false,
@@ -2583,6 +2673,8 @@
         "entry": 1794478982,
         "started": null,
         "ended": 1794601117,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 9.1,
         "reference": null,
         "has_note": false,
@@ -2596,10 +2688,8 @@
           },
           {
             "at": 1794601117,
-            "text": "measured before and after: 23% faster (a919374)",
-            "shas": [
-              "a919374"
-            ]
+            "text": "Me: skip it, nobody asked for this",
+            "shas": []
           }
         ],
         "frees": [],
@@ -2636,6 +2726,8 @@
         "entry": 1794549684,
         "started": null,
         "ended": 1794625564,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.3,
         "reference": null,
         "has_note": false,
@@ -2680,6 +2772,8 @@
         "entry": 1793879191,
         "started": null,
         "ended": 1794608780,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.6,
         "reference": null,
         "has_note": false,
@@ -2745,6 +2839,8 @@
         "entry": 1794596208,
         "started": null,
         "ended": 1794603603,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -2799,6 +2895,8 @@
         "entry": 1794439028,
         "started": null,
         "ended": 1794621527,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.1,
         "reference": null,
         "has_note": false,
@@ -2864,6 +2962,8 @@
         "entry": 1794586006,
         "started": null,
         "ended": 1794589612,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.0,
         "reference": null,
         "has_note": false,
@@ -2917,6 +3017,8 @@
         "entry": 1794588089,
         "started": null,
         "ended": 1794599273,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.2,
         "reference": null,
         "has_note": false,
@@ -2963,6 +3065,8 @@
         "entry": 1794430854,
         "started": null,
         "ended": 1794598163,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.3,
         "reference": null,
         "has_note": false,
@@ -3012,6 +3116,8 @@
         "entry": 1794545739,
         "started": null,
         "ended": 1794589069,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.9,
         "reference": null,
         "has_note": false,
@@ -3072,6 +3178,8 @@
         "entry": 1794581900,
         "started": null,
         "ended": 1794586044,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.0,
         "reference": null,
         "has_note": false,
@@ -3135,6 +3243,8 @@
         "entry": 1794497811,
         "started": null,
         "ended": 1794592830,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.5,
         "reference": null,
         "has_note": false,
@@ -3200,6 +3310,8 @@
         "entry": 1794579517,
         "started": null,
         "ended": 1794589417,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.8,
         "reference": null,
         "has_note": false,
@@ -3246,6 +3358,8 @@
         "entry": 1794504289,
         "started": null,
         "ended": 1794579820,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.0,
         "reference": null,
         "has_note": false,
@@ -3313,6 +3427,8 @@
         "entry": 1794656246,
         "started": null,
         "ended": 1794689552,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.6,
         "reference": null,
         "has_note": false,
@@ -3380,6 +3496,8 @@
         "entry": 1794477494,
         "started": null,
         "ended": 1794682237,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.7,
         "reference": null,
         "has_note": false,
@@ -3443,6 +3561,8 @@
         "entry": 1794627926,
         "started": null,
         "ended": 1794693232,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.2,
         "reference": null,
         "has_note": false,
@@ -3510,6 +3630,8 @@
         "entry": 1794646768,
         "started": null,
         "ended": 1794669411,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 4.2,
         "reference": null,
         "has_note": false,
@@ -3530,7 +3652,7 @@
           },
           {
             "at": 1794669411,
-            "text": "Me: the simple version; revisit after launch",
+            "text": "Me: leave it as it is",
             "shas": []
           }
         ],
@@ -3568,6 +3690,8 @@
         "entry": 1794614769,
         "started": null,
         "ended": 1794669530,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.3,
         "reference": null,
         "has_note": false,
@@ -3635,6 +3759,8 @@
         "entry": 1794658258,
         "started": null,
         "ended": 1794666638,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.7,
         "reference": null,
         "has_note": false,
@@ -3700,6 +3826,8 @@
         "entry": 1794711439,
         "started": null,
         "ended": 1794764688,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.5,
         "reference": null,
         "has_note": false,
@@ -3751,6 +3879,8 @@
         "entry": 1794728591,
         "started": null,
         "ended": 1794759212,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.0,
         "reference": null,
         "has_note": false,
@@ -3804,6 +3934,8 @@
         "entry": 1793949829,
         "started": null,
         "ended": 1794775132,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.1,
         "reference": null,
         "has_note": false,
@@ -3848,6 +3980,8 @@
         "entry": 1794580095,
         "started": null,
         "ended": 1794775539,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.2,
         "reference": null,
         "has_note": false,
@@ -3913,6 +4047,8 @@
         "entry": 1794711327,
         "started": null,
         "ended": 1794755414,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.4,
         "reference": null,
         "has_note": false,
@@ -3959,6 +4095,8 @@
         "entry": 1794858751,
         "started": null,
         "ended": 1794882047,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -4017,6 +4155,8 @@
         "entry": 1794609297,
         "started": null,
         "ended": 1794849052,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.8,
         "reference": null,
         "has_note": false,
@@ -4071,16 +4211,16 @@
         "entry": 1794855074,
         "started": null,
         "ended": 1794857976,
+        "outcome": "invalid",
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": false,
         "visits": [
           {
             "at": 1794857976,
-            "text": "tests pass, 587 of them (a1fa811)",
-            "shas": [
-              "a1fa811"
-            ]
+            "text": "The bug was in the test data, not the code",
+            "shas": []
           }
         ],
         "frees": [],
@@ -4117,6 +4257,8 @@
         "entry": 1794840231,
         "started": null,
         "ended": 1794844200,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.3,
         "reference": null,
         "has_note": false,
@@ -4170,6 +4312,8 @@
         "entry": 1794647411,
         "started": null,
         "ended": 1794839299,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.9,
         "reference": null,
         "has_note": false,
@@ -4216,6 +4360,8 @@
         "entry": 1794840078,
         "started": null,
         "ended": 1794842702,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.1,
         "reference": null,
         "has_note": false,
@@ -4274,6 +4420,8 @@
         "entry": 1794843333,
         "started": null,
         "ended": 1794849967,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.4,
         "reference": null,
         "has_note": false,
@@ -4325,6 +4473,8 @@
         "entry": 1794688082,
         "started": null,
         "ended": 1794860752,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -4378,6 +4528,8 @@
         "entry": 1794589001,
         "started": null,
         "ended": 1794841688,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.2,
         "reference": null,
         "has_note": false,
@@ -4424,6 +4576,8 @@
         "entry": 1794851354,
         "started": null,
         "ended": 1794857089,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.2,
         "reference": null,
         "has_note": false,
@@ -4491,6 +4645,8 @@
         "entry": 1794806666,
         "started": null,
         "ended": 1794846933,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.9,
         "reference": null,
         "has_note": false,
@@ -4537,6 +4693,8 @@
         "entry": 1794802457,
         "started": null,
         "ended": 1794862655,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.1,
         "reference": null,
         "has_note": false,
@@ -4588,6 +4746,8 @@
         "entry": 1794834738,
         "started": null,
         "ended": 1794843188,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.1,
         "reference": null,
         "has_note": false,
@@ -4636,6 +4796,8 @@
         "entry": 1794409148,
         "started": null,
         "ended": 1794847239,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.7,
         "reference": null,
         "has_note": false,
@@ -4703,6 +4865,8 @@
         "entry": 1794956708,
         "started": null,
         "ended": 1794974250,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 6.7,
         "reference": null,
         "has_note": false,
@@ -4728,10 +4892,8 @@
           },
           {
             "at": 1794974250,
-            "text": "split the work; the migration next (b245add)",
-            "shas": [
-              "b245add"
-            ]
+            "text": "Plans changed: the new layout leaves no room for it",
+            "shas": []
           }
         ],
         "frees": [],
@@ -4768,6 +4930,8 @@
         "entry": 1794953818,
         "started": null,
         "ended": 1794954870,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.9,
         "reference": null,
         "has_note": false,
@@ -4831,6 +4995,8 @@
         "entry": 1794739453,
         "started": null,
         "ended": 1794950328,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 4.0,
         "reference": null,
         "has_note": false,
@@ -4844,7 +5010,7 @@
           },
           {
             "at": 1794950328,
-            "text": "found the cause: a stale cache key",
+            "text": "Me: skip it, nobody asked for this",
             "shas": []
           }
         ],
@@ -4882,6 +5048,8 @@
         "entry": 1794882381,
         "started": null,
         "ended": 1794972923,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.4,
         "reference": null,
         "has_note": false,
@@ -4942,6 +5110,8 @@
         "entry": 1794927931,
         "started": null,
         "ended": 1794932966,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.3,
         "reference": null,
         "has_note": false,
@@ -5004,6 +5174,8 @@
         "entry": 1794703382,
         "started": null,
         "ended": 1794950208,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.4,
         "reference": null,
         "has_note": false,
@@ -5050,6 +5222,8 @@
         "entry": 1794852356,
         "started": null,
         "ended": 1794945645,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.0,
         "reference": null,
         "has_note": false,
@@ -5113,6 +5287,8 @@
         "entry": 1794930675,
         "started": null,
         "ended": 1794941114,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.2,
         "reference": null,
         "has_note": false,
@@ -5168,6 +5344,8 @@
         "entry": 1794679841,
         "started": null,
         "ended": 1794927154,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.0,
         "reference": null,
         "has_note": false,
@@ -5231,6 +5409,8 @@
         "entry": 1794879723,
         "started": null,
         "ended": 1794944022,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.6,
         "reference": null,
         "has_note": false,
@@ -5291,6 +5471,8 @@
         "entry": 1794870489,
         "started": null,
         "ended": 1794931427,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.1,
         "reference": null,
         "has_note": false,
@@ -5340,6 +5522,8 @@
         "entry": 1794877583,
         "started": null,
         "ended": 1794925536,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.1,
         "reference": null,
         "has_note": false,
@@ -5407,6 +5591,8 @@
         "entry": 1794945739,
         "started": null,
         "ended": 1794952301,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 8.9,
         "reference": null,
         "has_note": false,
@@ -5434,7 +5620,7 @@
           },
           {
             "at": 1794952301,
-            "text": "Me: the simple version; revisit after launch",
+            "text": "Me: leave it as it is",
             "shas": []
           }
         ],
@@ -5472,6 +5658,8 @@
         "entry": 1794940386,
         "started": null,
         "ended": 1794943469,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.0,
         "reference": null,
         "has_note": false,
@@ -5530,6 +5718,8 @@
         "entry": 1794963956,
         "started": null,
         "ended": 1794970551,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 9.3,
         "reference": null,
         "has_note": false,
@@ -5574,6 +5764,8 @@
         "entry": 1794294704,
         "started": null,
         "ended": 1794926542,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.2,
         "reference": null,
         "has_note": false,
@@ -5618,13 +5810,15 @@
         "entry": 1794943747,
         "started": null,
         "ended": 1794968158,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 5.7,
         "reference": null,
         "has_note": false,
         "visits": [
           {
             "at": 1794968158,
-            "text": "found the cause: a stale cache key",
+            "text": "Me: skip it, nobody asked for this",
             "shas": []
           }
         ],
@@ -5662,6 +5856,8 @@
         "entry": 1794965500,
         "started": null,
         "ended": 1794972256,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 4.0,
         "reference": null,
         "has_note": false,
@@ -5713,6 +5909,8 @@
         "entry": 1794766374,
         "started": null,
         "ended": 1794951779,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.3,
         "reference": null,
         "has_note": false,
@@ -5759,6 +5957,8 @@
         "entry": 1794943968,
         "started": null,
         "ended": 1794947340,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -5805,6 +6005,8 @@
         "entry": 1794924169,
         "started": null,
         "ended": 1794930080,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 5.0,
         "reference": null,
         "has_note": false,
@@ -5851,6 +6053,8 @@
         "entry": 1794911075,
         "started": null,
         "ended": 1794931289,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 7.9,
         "reference": null,
         "has_note": false,
@@ -5876,7 +6080,7 @@
           },
           {
             "at": 1794931289,
-            "text": "Me: the simple version; revisit after launch",
+            "text": "Me: leave it as it is",
             "shas": []
           }
         ],
@@ -5914,6 +6118,8 @@
         "entry": 1794822537,
         "started": null,
         "ended": 1794965589,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": false,
@@ -5981,6 +6187,8 @@
         "entry": 1794960988,
         "started": null,
         "ended": 1794967458,
+        "outcome": "wont",
+        "dup_of": null,
         "urgency": 8.4,
         "reference": null,
         "has_note": false,
@@ -5999,10 +6207,8 @@
           },
           {
             "at": 1794967458,
-            "text": "tests pass, 425 of them (eb8a518)",
-            "shas": [
-              "eb8a518"
-            ]
+            "text": "Cut for scope; revisit if players ask",
+            "shas": []
           }
         ],
         "frees": [],
@@ -6039,6 +6245,8 @@
         "entry": 1794937701,
         "started": null,
         "ended": 1794938724,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.6,
         "reference": null,
         "has_note": false,
@@ -6083,6 +6291,8 @@
         "entry": 1795009305,
         "started": null,
         "ended": 1795012362,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 8.3,
         "reference": null,
         "has_note": false,
@@ -6136,6 +6346,8 @@
         "entry": 1794690000,
         "started": null,
         "ended": 1795003200,
+        "outcome": "done",
+        "dup_of": null,
         "urgency": 7.0,
         "reference": null,
         "has_note": false,
@@ -6174,6 +6386,8 @@
         "entry": 1794726000,
         "started": 1795011180,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 9.9,
         "reference": null,
         "has_note": true,
@@ -6218,6 +6432,8 @@
         "entry": 1794726000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": true,
@@ -6277,6 +6493,8 @@
         "entry": 1794762000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.0,
         "reference": null,
         "has_note": true,
@@ -6320,6 +6538,8 @@
         "entry": 1794762000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 10.7,
         "reference": null,
         "has_note": true,
@@ -6378,6 +6598,8 @@
         "entry": 1794798000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.7,
         "reference": null,
         "has_note": true,
@@ -6429,6 +6651,8 @@
         "entry": 1794798000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 3.4,
         "reference": null,
         "has_note": true,
@@ -6477,6 +6701,8 @@
         "entry": 1794294000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 9.0,
         "reference": null,
         "has_note": true,
@@ -6519,6 +6745,8 @@
         "entry": 1794474000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.7,
         "reference": null,
         "has_note": true,
@@ -6570,6 +6798,8 @@
         "entry": 1794474000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.2,
         "reference": null,
         "has_note": true,
@@ -6623,6 +6853,8 @@
         "entry": 1794510000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 3.0,
         "reference": null,
         "has_note": true,
@@ -6678,6 +6910,8 @@
         "entry": 1794834000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 9.6,
         "reference": null,
         "has_note": true,
@@ -6727,6 +6961,8 @@
         "entry": 1794841200,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.9,
         "reference": null,
         "has_note": true,
@@ -6782,6 +7018,8 @@
         "entry": 1794841200,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": true,
@@ -6835,6 +7073,8 @@
         "entry": 1794582000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.6,
         "reference": null,
         "has_note": true,
@@ -6890,6 +7130,8 @@
         "entry": 1794618000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.1,
         "reference": null,
         "has_note": true,
@@ -6930,6 +7172,8 @@
         "entry": 1794906000,
         "started": 1795013280,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.1,
         "reference": null,
         "has_note": true,
@@ -6983,6 +7227,8 @@
         "entry": 1794906000,
         "started": 1795008300,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 10.4,
         "reference": null,
         "has_note": true,
@@ -7029,6 +7275,8 @@
         "entry": 1794906000,
         "started": 1795012140,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.7,
         "reference": null,
         "has_note": true,
@@ -7080,6 +7328,8 @@
         "entry": 1794679200,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.8,
         "reference": null,
         "has_note": true,
@@ -7118,6 +7368,8 @@
         "entry": 1794502800,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.5,
         "reference": null,
         "has_note": true,
@@ -7164,6 +7416,8 @@
         "entry": 1794852000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 10.0,
         "reference": null,
         "has_note": true,
@@ -7202,6 +7456,8 @@
         "entry": 1794754800,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.7,
         "reference": null,
         "has_note": true,
@@ -7253,6 +7509,8 @@
         "entry": 1794780000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 10.7,
         "reference": null,
         "has_note": true,
@@ -7297,6 +7555,8 @@
         "entry": 1794564000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.7,
         "reference": null,
         "has_note": true,
@@ -7335,6 +7595,8 @@
         "entry": 1794258000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.2,
         "reference": null,
         "has_note": true,
@@ -7388,6 +7650,8 @@
         "entry": 1794621600,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 10.1,
         "reference": null,
         "has_note": true,
@@ -7434,6 +7698,8 @@
         "entry": 1794798000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 10.1,
         "reference": null,
         "has_note": true,
@@ -7480,6 +7746,8 @@
         "entry": 1794610800,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.7,
         "reference": null,
         "has_note": true,
@@ -7524,6 +7792,8 @@
         "entry": 1794697200,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.7,
         "reference": null,
         "has_note": true,
@@ -7562,6 +7832,8 @@
         "entry": 1794481200,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.4,
         "reference": null,
         "has_note": true,
@@ -7602,6 +7874,8 @@
         "entry": 1794603600,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.1,
         "reference": null,
         "has_note": true,
@@ -7655,6 +7929,8 @@
         "entry": 1794790800,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 7.5,
         "reference": null,
         "has_note": true,
@@ -7701,6 +7977,8 @@
         "entry": 1794628800,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.7,
         "reference": null,
         "has_note": true,
@@ -7750,6 +8028,8 @@
         "entry": 1794492000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 6.8,
         "reference": null,
         "has_note": true,
@@ -7798,6 +8078,8 @@
         "entry": 1794474000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.1,
         "reference": null,
         "has_note": true,
@@ -7836,6 +8118,8 @@
         "entry": 1794981600,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.8,
         "reference": null,
         "has_note": true,
@@ -7874,6 +8158,8 @@
         "entry": 1794452400,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 3.0,
         "reference": null,
         "has_note": true,
@@ -7918,6 +8204,8 @@
         "entry": 1794747600,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 3.7,
         "reference": null,
         "has_note": true,
@@ -7956,6 +8244,8 @@
         "entry": 1793934000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.0,
         "reference": null,
         "has_note": true,
@@ -8002,6 +8292,8 @@
         "entry": 1793934000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.6,
         "reference": null,
         "has_note": true,
@@ -8053,6 +8345,8 @@
         "entry": 1793934000,
         "started": null,
         "ended": null,
+        "outcome": null,
+        "dup_of": null,
         "urgency": 4.2,
         "reference": null,
         "has_note": true,
@@ -8086,6 +8380,146 @@
           0,
           0,
           0,
+          0
+        ],
+        "hold": null
+      },
+      {
+        "uuid": "6751a7ed-6382-49d9-a44e-a8ac58c26190",
+        "title": "Add a dark mode to the receipts",
+        "project": "storefront",
+        "priority": "M",
+        "tags": [],
+        "yours": false,
+        "decision": false,
+        "alarm": false,
+        "blocked": false,
+        "lane": "done",
+        "entry": 1794488400,
+        "started": null,
+        "ended": 1795006800,
+        "outcome": "wont",
+        "dup_of": null,
+        "urgency": 4.4,
+        "reference": null,
+        "has_note": false,
+        "visits": [
+          {
+            "at": 1795006800,
+            "text": "Me: not before launch; email clients ignore it anyway",
+            "shas": []
+          }
+        ],
+        "frees": [],
+        "waits_on": [],
+        "activity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "hold": null
+      },
+      {
+        "uuid": "3d4e691e-f443-4328-a105-2ccee0e4b799",
+        "title": "Fix the flicker on zoom out",
+        "project": "atlas",
+        "priority": "M",
+        "tags": [],
+        "yours": false,
+        "decision": false,
+        "alarm": false,
+        "blocked": false,
+        "lane": "done",
+        "entry": 1794481200,
+        "started": null,
+        "ended": 1794999600,
+        "outcome": "invalid",
+        "dup_of": null,
+        "urgency": 6.5,
+        "reference": null,
+        "has_note": false,
+        "visits": [
+          {
+            "at": 1794999600,
+            "text": "Already fixed by the tile cache rework (b41e2c9); can't reproduce",
+            "shas": [
+              "b41e2c9"
+            ]
+          }
+        ],
+        "frees": [],
+        "waits_on": [],
+        "activity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "hold": null
+      },
+      {
+        "uuid": "d3648279-683a-41b9-a01e-58ea2463789b",
+        "title": "Show stock on the product grid",
+        "project": "storefront",
+        "priority": "M",
+        "tags": [],
+        "yours": false,
+        "decision": false,
+        "alarm": false,
+        "blocked": false,
+        "lane": "past",
+        "entry": 1794402000,
+        "started": null,
+        "ended": 1794920400,
+        "outcome": "duplicate",
+        "dup_of": "38e65111-a377-4b7c-a81e-1f63cf593e9d",
+        "urgency": 5.0,
+        "reference": null,
+        "has_note": false,
+        "visits": [
+          {
+            "at": 1794920400,
+            "text": "Same work as the search badges card",
+            "shas": []
+          }
+        ],
+        "frees": [],
+        "waits_on": [],
+        "activity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
           0
         ],
         "hold": null
@@ -8325,7 +8759,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1795012362,
@@ -8336,7 +8771,8 @@
         "text": "split the work; the migration next (e0cd144)",
         "shas": [
           "e0cd144"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1795012362,
@@ -8347,7 +8783,8 @@
         "text": "split the work; error paths next (f5ba543)",
         "shas": [
           "f5ba543"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1795009305,
@@ -8356,7 +8793,28 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
+      },
+      {
+        "at": 1795006800,
+        "uuid": "6751a7ed-6382-49d9-a44e-a8ac58c26190",
+        "title": "Add a dark mode to the receipts",
+        "project": "storefront",
+        "kind": "dropped",
+        "text": "",
+        "shas": [],
+        "outcome": "wont"
+      },
+      {
+        "at": 1795006800,
+        "uuid": "6751a7ed-6382-49d9-a44e-a8ac58c26190",
+        "title": "Add a dark mode to the receipts",
+        "project": "storefront",
+        "kind": "ruling",
+        "text": "Me: not before launch; email clients ignore it anyway",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1795003200,
@@ -8365,7 +8823,30 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
+      },
+      {
+        "at": 1794999600,
+        "uuid": "3d4e691e-f443-4328-a105-2ccee0e4b799",
+        "title": "Fix the flicker on zoom out",
+        "project": "atlas",
+        "kind": "dropped",
+        "text": "",
+        "shas": [],
+        "outcome": "invalid"
+      },
+      {
+        "at": 1794999600,
+        "uuid": "3d4e691e-f443-4328-a105-2ccee0e4b799",
+        "title": "Fix the flicker on zoom out",
+        "project": "atlas",
+        "kind": "visit",
+        "text": "Already fixed by the tile cache rework (b41e2c9); can't reproduce",
+        "shas": [
+          "b41e2c9"
+        ],
+        "outcome": null
       },
       {
         "at": 1794981600,
@@ -8374,7 +8855,8 @@
         "project": "homelab",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794978000,
@@ -8385,7 +8867,8 @@
         "text": "tests pass, 431 of them (ae81f02)",
         "shas": [
           "ae81f02"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794978000,
@@ -8394,16 +8877,18 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794974250,
         "uuid": "c753c2c2-0a2d-410a-a173-00e320367867",
         "title": "Batch the wishlist",
         "project": "storefront",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794974250,
@@ -8411,10 +8896,9 @@
         "title": "Batch the wishlist",
         "project": "storefront",
         "kind": "visit",
-        "text": "split the work; the migration next (b245add)",
-        "shas": [
-          "b245add"
-        ]
+        "text": "Plans changed: the new layout leaves no room for it",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794972923,
@@ -8423,7 +8907,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794972923,
@@ -8434,7 +8919,8 @@
         "text": "first pass in a01c94b; parser next",
         "shas": [
           "a01c94b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794972387,
@@ -8445,7 +8931,8 @@
         "text": "first pass in e31128d; review next",
         "shas": [
           "e31128d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794972256,
@@ -8454,7 +8941,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794972256,
@@ -8465,7 +8953,8 @@
         "text": "review notes addressed (f165111)",
         "shas": [
           "f165111"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794970551,
@@ -8474,7 +8963,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794970551,
@@ -8483,34 +8973,38 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794968158,
         "uuid": "6e52fa69-f17e-4f34-afca-09b432320459",
         "title": "Draw offline mode",
         "project": "android",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794968158,
         "uuid": "6e52fa69-f17e-4f34-afca-09b432320459",
         "title": "Draw offline mode",
         "project": "android",
-        "kind": "visit",
-        "text": "found the cause: a stale cache key",
-        "shas": []
+        "kind": "ruling",
+        "text": "Me: skip it, nobody asked for this",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794967458,
         "uuid": "9fbb4d08-f333-4ccc-a0fa-9dc93b571ca9",
         "title": "Add search ranking",
         "project": "docs-site",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794967458,
@@ -8518,10 +9012,9 @@
         "title": "Add search ranking",
         "project": "docs-site",
         "kind": "visit",
-        "text": "tests pass, 425 of them (eb8a518)",
-        "shas": [
-          "eb8a518"
-        ]
+        "text": "Cut for scope; revisit if players ask",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794965835,
@@ -8532,7 +9025,8 @@
         "text": "tests pass, 600 of them (f250fd0)",
         "shas": [
           "f250fd0"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794965589,
@@ -8541,7 +9035,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794965589,
@@ -8552,7 +9047,8 @@
         "text": "measured before and after: 23% faster (e654d57)",
         "shas": [
           "e654d57"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794965589,
@@ -8563,7 +9059,8 @@
         "text": "measured before and after: 23% faster (f654965)",
         "shas": [
           "f654965"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794965500,
@@ -8572,7 +9069,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794963956,
@@ -8581,7 +9079,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794960988,
@@ -8590,7 +9089,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794960000,
@@ -8601,7 +9101,8 @@
         "text": "review notes addressed (e6752ee)",
         "shas": [
           "e6752ee"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794956708,
@@ -8610,7 +9111,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794956400,
@@ -8619,7 +9121,8 @@
         "project": "atlas",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794956400,
@@ -8630,7 +9133,8 @@
         "text": "done and pushed (f8f65c2)",
         "shas": [
           "f8f65c2"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794954895,
@@ -8641,7 +9145,8 @@
         "text": "split the work; tests next (fbad77b)",
         "shas": [
           "fbad77b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794954870,
@@ -8650,7 +9155,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794954870,
@@ -8659,7 +9165,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794954870,
@@ -8670,7 +9177,8 @@
         "text": "tests pass, 57 of them (e9df2ac)",
         "shas": [
           "e9df2ac"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794953818,
@@ -8679,16 +9187,18 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794952301,
         "uuid": "4954f0fc-717e-4840-a9c8-238ca700c891",
         "title": "Decide the order page",
         "project": "storefront",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794952301,
@@ -8699,7 +9209,8 @@
         "text": "split the work; the empty state next (b225107)",
         "shas": [
           "b225107"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794952301,
@@ -8710,7 +9221,8 @@
         "text": "done and pushed (a4fea73)",
         "shas": [
           "a4fea73"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794952301,
@@ -8718,8 +9230,9 @@
         "title": "Decide the order page",
         "project": "storefront",
         "kind": "ruling",
-        "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "text": "Me: leave it as it is",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794951779,
@@ -8728,7 +9241,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794951779,
@@ -8739,25 +9253,28 @@
         "text": "first pass in f5d67e8; error paths next",
         "shas": [
           "f5d67e8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794950328,
         "uuid": "544ac74a-d44e-4853-ae43-b29eeb375f89",
         "title": "Guard idempotency keys",
         "project": "ledger-api",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794950328,
         "uuid": "544ac74a-d44e-4853-ae43-b29eeb375f89",
         "title": "Guard idempotency keys",
         "project": "ledger-api",
-        "kind": "visit",
-        "text": "found the cause: a stale cache key",
-        "shas": []
+        "kind": "ruling",
+        "text": "Me: skip it, nobody asked for this",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794950208,
@@ -8766,7 +9283,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794950208,
@@ -8777,7 +9295,8 @@
         "text": "tests pass, 190 of them (a27b5ad)",
         "shas": [
           "a27b5ad"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794947340,
@@ -8786,7 +9305,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794947340,
@@ -8797,7 +9317,8 @@
         "text": "review notes addressed (a06d485)",
         "shas": [
           "a06d485"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794945739,
@@ -8806,7 +9327,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794945645,
@@ -8815,7 +9337,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794945645,
@@ -8826,7 +9349,8 @@
         "text": "measured before and after: 23% faster (e9f896f)",
         "shas": [
           "e9f896f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794945645,
@@ -8837,7 +9361,8 @@
         "text": "review notes addressed (bbe269c)",
         "shas": [
           "bbe269c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794945645,
@@ -8846,7 +9371,8 @@
         "project": "docs-site",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794944259,
@@ -8855,7 +9381,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794944022,
@@ -8864,7 +9391,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794944022,
@@ -8875,7 +9403,8 @@
         "text": "first pass in ff0c1f6; cleanup next",
         "shas": [
           "ff0c1f6"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794944022,
@@ -8886,7 +9415,8 @@
         "text": "first pass in e300586; tests next",
         "shas": [
           "e300586"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794943968,
@@ -8895,7 +9425,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794943747,
@@ -8904,7 +9435,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794943671,
@@ -8915,7 +9447,8 @@
         "text": "first pass in bbfd367; tests next",
         "shas": [
           "bbfd367"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794943639,
@@ -8926,7 +9459,8 @@
         "text": "done and pushed (e0cfbae)",
         "shas": [
           "e0cfbae"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794943469,
@@ -8935,7 +9469,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794943469,
@@ -8944,7 +9479,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794943469,
@@ -8955,7 +9491,8 @@
         "text": "split the work; docs next (a6cde21)",
         "shas": [
           "a6cde21"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794943469,
@@ -8966,7 +9503,8 @@
         "text": "tests pass, 847 of them (fc1f1b4)",
         "shas": [
           "fc1f1b4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794942377,
@@ -8977,7 +9515,8 @@
         "text": "first pass in fc90f22; parser next",
         "shas": [
           "fc90f22"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794942000,
@@ -8988,7 +9527,8 @@
         "text": "tests pass, 929 of them (e980e9c)",
         "shas": [
           "e980e9c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794942000,
@@ -8999,7 +9539,8 @@
         "text": "first pass in ab3e33a; error paths next",
         "shas": [
           "ab3e33a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794941929,
@@ -9008,7 +9549,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794941114,
@@ -9017,7 +9559,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794941114,
@@ -9028,7 +9571,8 @@
         "text": "measured before and after: 23% faster (a72ef40)",
         "shas": [
           "a72ef40"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794940386,
@@ -9037,7 +9581,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794938724,
@@ -9046,7 +9591,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794938724,
@@ -9055,7 +9601,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794937701,
@@ -9064,7 +9611,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794937181,
@@ -9075,7 +9623,8 @@
         "text": "measured before and after: 23% faster (f745884)",
         "shas": [
           "f745884"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794935816,
@@ -9086,7 +9635,8 @@
         "text": "review notes addressed (a20ae05)",
         "shas": [
           "a20ae05"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794934053,
@@ -9097,7 +9647,8 @@
         "text": "tests pass, 787 of them (eeb2ea3)",
         "shas": [
           "eeb2ea3"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794933826,
@@ -9108,7 +9659,8 @@
         "text": "split the work; the empty state next (a301f12)",
         "shas": [
           "a301f12"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794932966,
@@ -9117,7 +9669,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794932966,
@@ -9128,7 +9681,8 @@
         "text": "measured before and after: 23% faster (bb318ab)",
         "shas": [
           "bb318ab"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794932966,
@@ -9139,7 +9693,8 @@
         "text": "tests pass, 867 of them (fe2f1bc)",
         "shas": [
           "fe2f1bc"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794932966,
@@ -9150,7 +9705,8 @@
         "text": "measured before and after: 23% faster (be4cbd9)",
         "shas": [
           "be4cbd9"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794932565,
@@ -9159,7 +9715,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794931880,
@@ -9170,7 +9727,8 @@
         "text": "tests pass, 652 of them (a6a7226)",
         "shas": [
           "a6a7226"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794931427,
@@ -9179,7 +9737,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794931427,
@@ -9188,7 +9747,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794931427,
@@ -9197,16 +9757,18 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794931289,
         "uuid": "60e54f82-5193-49c6-a966-01bc01b617cd",
         "title": "Decide search ranking",
         "project": "docs-site",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794931289,
@@ -9215,7 +9777,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794931289,
@@ -9226,7 +9789,8 @@
         "text": "first pass in ba9da0f; parser next",
         "shas": [
           "ba9da0f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794931289,
@@ -9234,8 +9798,9 @@
         "title": "Decide search ranking",
         "project": "docs-site",
         "kind": "ruling",
-        "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "text": "Me: leave it as it is",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794930675,
@@ -9244,7 +9809,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794930080,
@@ -9253,7 +9819,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794930080,
@@ -9264,7 +9831,8 @@
         "text": "first pass in b2ecf18; tests next",
         "shas": [
           "b2ecf18"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794930000,
@@ -9275,7 +9843,8 @@
         "text": "split the work; review next (af83a23)",
         "shas": [
           "af83a23"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794929076,
@@ -9284,7 +9853,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794927931,
@@ -9293,7 +9863,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794927600,
@@ -9304,7 +9875,8 @@
         "text": "measured before and after: 23% faster (ef27857)",
         "shas": [
           "ef27857"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794927447,
@@ -9315,7 +9887,8 @@
         "text": "measured before and after: 23% faster (a11b522)",
         "shas": [
           "a11b522"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794927154,
@@ -9324,7 +9897,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794927154,
@@ -9333,7 +9907,8 @@
         "project": "android",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794927154,
@@ -9342,7 +9917,8 @@
         "project": "android",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794926542,
@@ -9351,7 +9927,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794926542,
@@ -9360,7 +9937,8 @@
         "project": "atlas",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794925878,
@@ -9369,7 +9947,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794925788,
@@ -9380,7 +9959,8 @@
         "text": "tests pass, 764 of them (fae756a)",
         "shas": [
           "fae756a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794925536,
@@ -9389,7 +9969,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794925536,
@@ -9400,7 +9981,8 @@
         "text": "review notes addressed (e618d0a)",
         "shas": [
           "e618d0a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794925536,
@@ -9411,7 +9993,8 @@
         "text": "measured before and after: 23% faster (f7be0cd)",
         "shas": [
           "f7be0cd"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794925536,
@@ -9422,7 +10005,8 @@
         "text": "review notes addressed (b3fb819)",
         "shas": [
           "b3fb819"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794924169,
@@ -9431,7 +10015,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794924160,
@@ -9442,7 +10027,8 @@
         "text": "tests pass, 563 of them (f7ae603)",
         "shas": [
           "f7ae603"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794924000,
@@ -9453,7 +10039,28 @@
         "text": "review notes addressed (aee583a)",
         "shas": [
           "aee583a"
-        ]
+        ],
+        "outcome": null
+      },
+      {
+        "at": 1794920400,
+        "uuid": "d3648279-683a-41b9-a01e-58ea2463789b",
+        "title": "Show stock on the product grid",
+        "project": "storefront",
+        "kind": "dropped",
+        "text": "Add stock badges to search results",
+        "shas": [],
+        "outcome": "duplicate"
+      },
+      {
+        "at": 1794920400,
+        "uuid": "d3648279-683a-41b9-a01e-58ea2463789b",
+        "title": "Show stock on the product grid",
+        "project": "storefront",
+        "kind": "visit",
+        "text": "Same work as the search badges card",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794918000,
@@ -9464,7 +10071,8 @@
         "text": "split the work; review next (bea4b1c)",
         "shas": [
           "bea4b1c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794911075,
@@ -9473,7 +10081,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794906000,
@@ -9484,7 +10093,8 @@
         "text": "split the work; cleanup next (f6d0b23)",
         "shas": [
           "f6d0b23"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794906000,
@@ -9495,7 +10105,8 @@
         "text": "measured before and after: 23% faster (eb4698f)",
         "shas": [
           "eb4698f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794906000,
@@ -9504,7 +10115,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794906000,
@@ -9513,7 +10125,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794906000,
@@ -9522,7 +10135,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794906000,
@@ -9533,7 +10147,8 @@
         "text": "done and pushed (f00a75d)",
         "shas": [
           "f00a75d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794902400,
@@ -9544,7 +10159,8 @@
         "text": "measured before and after: 23% faster (bec1095)",
         "shas": [
           "bec1095"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794898800,
@@ -9555,7 +10171,8 @@
         "text": "tests pass, 622 of them (f390e4e)",
         "shas": [
           "f390e4e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794898800,
@@ -9564,7 +10181,8 @@
         "project": "atlas",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794897000,
@@ -9573,7 +10191,8 @@
         "project": "homelab",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794885600,
@@ -9582,7 +10201,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794882381,
@@ -9591,7 +10211,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794882047,
@@ -9600,7 +10221,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794882047,
@@ -9609,7 +10231,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794879723,
@@ -9618,7 +10241,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794877583,
@@ -9627,7 +10251,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794877200,
@@ -9638,7 +10263,8 @@
         "text": "tests pass, 352 of them (b6c7550)",
         "shas": [
           "b6c7550"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794870489,
@@ -9647,7 +10273,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794870000,
@@ -9658,7 +10285,8 @@
         "text": "review notes addressed (f2abed4)",
         "shas": [
           "f2abed4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794867378,
@@ -9669,7 +10297,8 @@
         "text": "split the work; parser next (a69e3b8)",
         "shas": [
           "a69e3b8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794862655,
@@ -9678,7 +10307,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794862655,
@@ -9687,7 +10317,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794860752,
@@ -9696,7 +10327,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794860752,
@@ -9707,7 +10339,8 @@
         "text": "split the work; parser next (f890ed7)",
         "shas": [
           "f890ed7"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794860752,
@@ -9718,7 +10351,8 @@
         "text": "tests pass, 246 of them (bf4d282)",
         "shas": [
           "bf4d282"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794858751,
@@ -9727,16 +10361,18 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794857976,
         "uuid": "73b57e9e-4c78-48d3-afa6-abc2fc93110d",
         "title": "Fix the balance cache",
         "project": "ledger-api",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "invalid"
       },
       {
         "at": 1794857976,
@@ -9744,10 +10380,9 @@
         "title": "Fix the balance cache",
         "project": "ledger-api",
         "kind": "visit",
-        "text": "tests pass, 587 of them (a1fa811)",
-        "shas": [
-          "a1fa811"
-        ]
+        "text": "The bug was in the test data, not the code",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794857089,
@@ -9756,7 +10391,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794857089,
@@ -9767,7 +10403,8 @@
         "text": "done and pushed (acbea99)",
         "shas": [
           "acbea99"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794855944,
@@ -9778,7 +10415,8 @@
         "text": "review notes addressed (fb65a38)",
         "shas": [
           "fb65a38"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794855074,
@@ -9787,7 +10425,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794852663,
@@ -9798,7 +10437,8 @@
         "text": "split the work; docs next (e0914c3)",
         "shas": [
           "e0914c3"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794852356,
@@ -9807,7 +10447,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794852000,
@@ -9816,7 +10457,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794851354,
@@ -9825,7 +10467,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794849967,
@@ -9834,7 +10477,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794849967,
@@ -9843,7 +10487,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794849967,
@@ -9854,7 +10499,8 @@
         "text": "tests pass, 884 of them (ea5001b)",
         "shas": [
           "ea5001b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794849052,
@@ -9863,7 +10509,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794849052,
@@ -9872,7 +10519,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794849052,
@@ -9881,7 +10529,8 @@
         "project": "ledger-api",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794847548,
@@ -9892,7 +10541,8 @@
         "text": "split the work; review next (e70fef5)",
         "shas": [
           "e70fef5"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794847239,
@@ -9901,7 +10551,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794847239,
@@ -9912,7 +10563,8 @@
         "text": "done and pushed (ee16b3e)",
         "shas": [
           "ee16b3e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794846933,
@@ -9921,7 +10573,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794846933,
@@ -9932,7 +10585,8 @@
         "text": "tests pass, 879 of them (b2911bb)",
         "shas": [
           "b2911bb"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794846144,
@@ -9943,7 +10597,8 @@
         "text": "done and pushed (e2957a5)",
         "shas": [
           "e2957a5"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794846000,
@@ -9954,7 +10609,8 @@
         "text": "measured before and after: 23% faster (b3e1154)",
         "shas": [
           "b3e1154"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794846000,
@@ -9965,7 +10621,8 @@
         "text": "first pass in e305604; the empty state next",
         "shas": [
           "e305604"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794844200,
@@ -9974,7 +10631,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794844200,
@@ -9985,7 +10643,8 @@
         "text": "first pass in bf25936; docs next",
         "shas": [
           "bf25936"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794844200,
@@ -9996,7 +10655,8 @@
         "text": "review notes addressed (a8426dc)",
         "shas": [
           "a8426dc"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794843333,
@@ -10005,7 +10665,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794843188,
@@ -10014,7 +10675,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794843188,
@@ -10025,7 +10687,8 @@
         "text": "done and pushed (ac64535)",
         "shas": [
           "ac64535"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794842913,
@@ -10036,7 +10699,8 @@
         "text": "tests pass, 225 of them (b9f6589)",
         "shas": [
           "b9f6589"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794842702,
@@ -10045,7 +10709,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794842702,
@@ -10054,7 +10719,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794842702,
@@ -10065,7 +10731,8 @@
         "text": "tests pass, 687 of them (beb689a)",
         "shas": [
           "beb689a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794842702,
@@ -10076,7 +10743,8 @@
         "text": "review notes addressed (bc1f061)",
         "shas": [
           "bc1f061"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794841688,
@@ -10085,7 +10753,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794841688,
@@ -10096,7 +10765,8 @@
         "text": "measured before and after: 23% faster (e51db1d)",
         "shas": [
           "e51db1d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794841200,
@@ -10105,7 +10775,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794841200,
@@ -10114,7 +10785,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794841200,
@@ -10123,7 +10795,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794840933,
@@ -10134,7 +10807,8 @@
         "text": "done and pushed (bd5801d)",
         "shas": [
           "bd5801d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794840231,
@@ -10143,7 +10817,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794840078,
@@ -10152,7 +10827,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794839299,
@@ -10161,7 +10837,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794839299,
@@ -10172,7 +10849,8 @@
         "text": "review notes addressed (f602deb)",
         "shas": [
           "f602deb"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794837616,
@@ -10183,7 +10861,8 @@
         "text": "done and pushed (a9e4a9f)",
         "shas": [
           "a9e4a9f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794834738,
@@ -10192,7 +10871,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794834000,
@@ -10201,7 +10881,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794834000,
@@ -10210,7 +10891,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794834000,
@@ -10219,7 +10901,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794822537,
@@ -10228,7 +10911,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794822000,
@@ -10239,7 +10923,8 @@
         "text": "split the work; docs next (f19db20)",
         "shas": [
           "f19db20"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794817800,
@@ -10248,7 +10933,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794812400,
@@ -10257,7 +10943,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794806666,
@@ -10266,7 +10953,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794802457,
@@ -10275,7 +10963,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794798000,
@@ -10284,7 +10973,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794798000,
@@ -10293,7 +10983,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794798000,
@@ -10302,7 +10993,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794790800,
@@ -10311,7 +11003,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794782725,
@@ -10320,7 +11013,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794780000,
@@ -10329,7 +11023,8 @@
         "project": "homelab",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794775539,
@@ -10338,7 +11033,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794775539,
@@ -10347,7 +11043,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794775132,
@@ -10356,7 +11053,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794775132,
@@ -10365,7 +11063,8 @@
         "project": "storefront",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794773201,
@@ -10376,7 +11075,8 @@
         "text": "split the work; parser next (f0ede31)",
         "shas": [
           "f0ede31"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794767496,
@@ -10387,7 +11087,8 @@
         "text": "done and pushed (af274ee)",
         "shas": [
           "af274ee"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794766374,
@@ -10396,7 +11097,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794764688,
@@ -10405,7 +11107,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794764688,
@@ -10416,7 +11119,8 @@
         "text": "done and pushed (a20e86a)",
         "shas": [
           "a20e86a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794764688,
@@ -10425,7 +11129,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794763521,
@@ -10436,7 +11141,8 @@
         "text": "review notes addressed (fd5fe15)",
         "shas": [
           "fd5fe15"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794762000,
@@ -10445,7 +11151,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794762000,
@@ -10454,7 +11161,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794762000,
@@ -10465,7 +11173,8 @@
         "text": "measured before and after: 23% faster (fd37778)",
         "shas": [
           "fd37778"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794759212,
@@ -10474,7 +11183,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794759212,
@@ -10485,7 +11195,8 @@
         "text": "done and pushed (e5f86dc)",
         "shas": [
           "e5f86dc"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794759212,
@@ -10496,7 +11207,8 @@
         "text": "tests pass, 608 of them (a29649a)",
         "shas": [
           "a29649a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794758400,
@@ -10507,7 +11219,8 @@
         "text": "split the work; review next (fbbc1cf)",
         "shas": [
           "fbbc1cf"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794757667,
@@ -10518,7 +11231,8 @@
         "text": "first pass in bfd0ba8; parser next",
         "shas": [
           "bfd0ba8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794757200,
@@ -10527,7 +11241,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794755414,
@@ -10536,7 +11251,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794755414,
@@ -10547,7 +11263,8 @@
         "text": "review notes addressed (ee3053e)",
         "shas": [
           "ee3053e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794754800,
@@ -10556,7 +11273,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794753000,
@@ -10567,7 +11285,8 @@
         "text": "measured before and after: 23% faster (e976801)",
         "shas": [
           "e976801"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794747600,
@@ -10576,7 +11295,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794740400,
@@ -10587,7 +11307,8 @@
         "text": "review notes addressed (b22e5b1)",
         "shas": [
           "b22e5b1"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794739453,
@@ -10596,7 +11317,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794733200,
@@ -10605,7 +11327,8 @@
         "project": "android",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794728591,
@@ -10614,7 +11337,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794726000,
@@ -10623,7 +11347,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794726000,
@@ -10632,7 +11357,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794726000,
@@ -10643,7 +11369,8 @@
         "text": "split the work; review next (bd844b9)",
         "shas": [
           "bd844b9"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794711439,
@@ -10652,7 +11379,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794711327,
@@ -10661,7 +11389,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794703382,
@@ -10670,7 +11399,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794697200,
@@ -10679,7 +11409,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794693232,
@@ -10688,7 +11419,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794693232,
@@ -10699,7 +11431,8 @@
         "text": "review notes addressed (e89efe7)",
         "shas": [
           "e89efe7"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794693232,
@@ -10710,7 +11443,8 @@
         "text": "first pass in a6266c9; the migration next",
         "shas": [
           "a6266c9"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794692056,
@@ -10721,7 +11455,8 @@
         "text": "split the work; tests next (fd6c601)",
         "shas": [
           "fd6c601"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794690000,
@@ -10730,7 +11465,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794689552,
@@ -10739,7 +11475,8 @@
         "project": "homelab",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794689552,
@@ -10750,7 +11487,8 @@
         "text": "review notes addressed (f852b4f)",
         "shas": [
           "f852b4f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794689552,
@@ -10761,7 +11499,8 @@
         "text": "done and pushed (f011b59)",
         "shas": [
           "f011b59"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794688082,
@@ -10770,7 +11509,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794682237,
@@ -10779,7 +11519,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794682237,
@@ -10788,7 +11529,8 @@
         "project": "ledger-api",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794680458,
@@ -10799,7 +11541,8 @@
         "text": "done and pushed (e9f407e)",
         "shas": [
           "e9f407e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794679841,
@@ -10808,7 +11551,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794679200,
@@ -10817,7 +11561,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794678000,
@@ -10828,7 +11573,8 @@
         "text": "split the work; parser next (bc6a4a4)",
         "shas": [
           "bc6a4a4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794672792,
@@ -10839,7 +11585,8 @@
         "text": "first pass in ff972a8; error paths next",
         "shas": [
           "ff972a8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794671447,
@@ -10850,7 +11597,8 @@
         "text": "measured before and after: 23% faster (ef64396)",
         "shas": [
           "ef64396"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794671404,
@@ -10861,7 +11609,8 @@
         "text": "done and pushed (a0c8da2)",
         "shas": [
           "a0c8da2"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669530,
@@ -10870,7 +11619,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794669530,
@@ -10881,7 +11631,8 @@
         "text": "tests pass, 647 of them (a44843b)",
         "shas": [
           "a44843b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669530,
@@ -10892,7 +11643,8 @@
         "text": "tests pass, 187 of them (f0f24cd)",
         "shas": [
           "f0f24cd"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669530,
@@ -10903,7 +11655,8 @@
         "text": "measured before and after: 23% faster (a510414)",
         "shas": [
           "a510414"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669530,
@@ -10914,16 +11667,18 @@
         "text": "done and pushed (b27d0f5)",
         "shas": [
           "b27d0f5"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669411,
         "uuid": "72f9f462-0d22-4f5c-a08f-0c02282514e7",
         "title": "Decide the audit trail",
         "project": "ledger-api",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794669411,
@@ -10934,7 +11689,8 @@
         "text": "done and pushed (a5e0ebb)",
         "shas": [
           "a5e0ebb"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669411,
@@ -10945,7 +11701,8 @@
         "text": "done and pushed (f10c853)",
         "shas": [
           "f10c853"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794669411,
@@ -10953,8 +11710,9 @@
         "title": "Decide the audit trail",
         "project": "ledger-api",
         "kind": "ruling",
-        "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "text": "Me: leave it as it is",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794668103,
@@ -10965,7 +11723,8 @@
         "text": "review notes addressed (bae4ba6)",
         "shas": [
           "bae4ba6"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794666638,
@@ -10974,7 +11733,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794666638,
@@ -10985,7 +11745,8 @@
         "text": "tests pass, 602 of them (a1d2df4)",
         "shas": [
           "a1d2df4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794666638,
@@ -10996,7 +11757,8 @@
         "text": "measured before and after: 23% faster (eef9523)",
         "shas": [
           "eef9523"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794666638,
@@ -11007,7 +11769,8 @@
         "text": "done and pushed (fdb3554)",
         "shas": [
           "fdb3554"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794666638,
@@ -11016,7 +11779,8 @@
         "project": "atlas",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794665671,
@@ -11027,7 +11791,8 @@
         "text": "split the work; tests next (e78a694)",
         "shas": [
           "e78a694"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794658258,
@@ -11036,7 +11801,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794656246,
@@ -11045,7 +11811,8 @@
         "project": "homelab",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794654000,
@@ -11054,7 +11821,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794654000,
@@ -11065,7 +11833,8 @@
         "text": "review notes addressed (f8426f4)",
         "shas": [
           "f8426f4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794654000,
@@ -11076,7 +11845,8 @@
         "text": "tests pass, 591 of them (b67b1e1)",
         "shas": [
           "b67b1e1"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794654000,
@@ -11087,7 +11857,8 @@
         "text": "done and pushed (ee5cdbb)",
         "shas": [
           "ee5cdbb"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794647411,
@@ -11096,7 +11867,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794646768,
@@ -11105,7 +11877,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794628800,
@@ -11114,7 +11887,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794627926,
@@ -11123,7 +11897,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794627517,
@@ -11134,7 +11909,8 @@
         "text": "measured before and after: 23% faster (f5abd2f)",
         "shas": [
           "f5abd2f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794627252,
@@ -11143,7 +11919,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794627252,
@@ -11154,7 +11931,8 @@
         "text": "done and pushed (ef321c4)",
         "shas": [
           "ef321c4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794625637,
@@ -11165,7 +11943,8 @@
         "text": "done and pushed (eb97ad5)",
         "shas": [
           "eb97ad5"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794625564,
@@ -11174,7 +11953,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794625564,
@@ -11183,7 +11963,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794623604,
@@ -11192,7 +11973,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794623604,
@@ -11203,7 +11985,8 @@
         "text": "split the work; parser next (addea5b)",
         "shas": [
           "addea5b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794623338,
@@ -11212,7 +11995,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794623338,
@@ -11221,7 +12005,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794623192,
@@ -11230,7 +12015,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794623192,
@@ -11239,7 +12025,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794622826,
@@ -11250,7 +12037,8 @@
         "text": "review notes addressed (b74469c)",
         "shas": [
           "b74469c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794621600,
@@ -11259,7 +12047,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794621527,
@@ -11268,7 +12057,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794621527,
@@ -11277,7 +12067,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794621480,
@@ -11286,7 +12077,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794618529,
@@ -11297,7 +12089,8 @@
         "text": "measured before and after: 23% faster (fc1fc48)",
         "shas": [
           "fc1fc48"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794618078,
@@ -11306,7 +12099,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794618078,
@@ -11317,7 +12111,8 @@
         "text": "tests pass, 464 of them (f88b42f)",
         "shas": [
           "f88b42f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794618078,
@@ -11328,7 +12123,8 @@
         "text": "review notes addressed (ec7584e)",
         "shas": [
           "ec7584e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794618000,
@@ -11337,7 +12133,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794614769,
@@ -11346,7 +12143,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794610800,
@@ -11355,7 +12153,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794610446,
@@ -11366,7 +12165,8 @@
         "text": "split the work; cleanup next (b4e30e2)",
         "shas": [
           "b4e30e2"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794609297,
@@ -11375,7 +12175,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794608780,
@@ -11384,7 +12185,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794608780,
@@ -11395,7 +12197,8 @@
         "text": "done and pushed (ff426ca)",
         "shas": [
           "ff426ca"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794607337,
@@ -11404,7 +12207,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794607337,
@@ -11415,7 +12219,8 @@
         "text": "measured before and after: 23% faster (fbecdf8)",
         "shas": [
           "fbecdf8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794607295,
@@ -11424,7 +12229,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794607099,
@@ -11435,7 +12241,8 @@
         "text": "first pass in b856df8; docs next",
         "shas": [
           "b856df8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794606471,
@@ -11444,7 +12251,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794606471,
@@ -11455,7 +12263,8 @@
         "text": "tests pass, 443 of them (bc84c92)",
         "shas": [
           "bc84c92"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794605072,
@@ -11464,7 +12273,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794605072,
@@ -11475,7 +12285,8 @@
         "text": "review notes addressed (a451f42)",
         "shas": [
           "a451f42"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794603603,
@@ -11484,7 +12295,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794603603,
@@ -11493,7 +12305,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794603600,
@@ -11502,7 +12315,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794603243,
@@ -11513,7 +12327,8 @@
         "text": "review notes addressed (b39b9e7)",
         "shas": [
           "b39b9e7"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794603168,
@@ -11522,27 +12337,28 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794601117,
         "uuid": "8b91c59f-46e6-4e75-aa57-5b297ae8f8cc",
         "title": "Port back gestures",
         "project": "android",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794601117,
         "uuid": "8b91c59f-46e6-4e75-aa57-5b297ae8f8cc",
         "title": "Port back gestures",
         "project": "android",
-        "kind": "visit",
-        "text": "measured before and after: 23% faster (a919374)",
-        "shas": [
-          "a919374"
-        ]
+        "kind": "ruling",
+        "text": "Me: skip it, nobody asked for this",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794601040,
@@ -11551,7 +12367,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794600327,
@@ -11560,7 +12377,8 @@
         "project": "atlas",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794599273,
@@ -11569,7 +12387,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794599273,
@@ -11580,7 +12399,8 @@
         "text": "tests pass, 923 of them (b67441c)",
         "shas": [
           "b67441c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794598989,
@@ -11589,7 +12409,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794598989,
@@ -11600,7 +12421,8 @@
         "text": "review notes addressed (e2f3b95)",
         "shas": [
           "e2f3b95"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794598989,
@@ -11609,7 +12431,8 @@
         "project": "ledger-api",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794598163,
@@ -11618,7 +12441,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794598163,
@@ -11627,7 +12451,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794598163,
@@ -11636,7 +12461,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794597054,
@@ -11647,7 +12473,8 @@
         "text": "first pass in e68e82f; tests next",
         "shas": [
           "e68e82f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794596208,
@@ -11656,7 +12483,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794596058,
@@ -11667,7 +12495,8 @@
         "text": "done and pushed (b1f8543)",
         "shas": [
           "b1f8543"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794593573,
@@ -11678,7 +12507,8 @@
         "text": "done and pushed (b308ecc)",
         "shas": [
           "b308ecc"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794592830,
@@ -11687,7 +12517,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794592830,
@@ -11696,7 +12527,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794592830,
@@ -11707,7 +12539,8 @@
         "text": "split the work; parser next (e6f451d)",
         "shas": [
           "e6f451d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794589612,
@@ -11716,7 +12549,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794589612,
@@ -11727,7 +12561,8 @@
         "text": "split the work; parser next (a732e75)",
         "shas": [
           "a732e75"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794589612,
@@ -11736,7 +12571,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794589417,
@@ -11745,7 +12581,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794589417,
@@ -11756,7 +12593,8 @@
         "text": "review notes addressed (b8a481d)",
         "shas": [
           "b8a481d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794589069,
@@ -11765,7 +12603,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794589069,
@@ -11776,7 +12615,8 @@
         "text": "first pass in ef26709; error paths next",
         "shas": [
           "ef26709"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794589069,
@@ -11787,7 +12627,8 @@
         "text": "split the work; the migration next (a8e34e1)",
         "shas": [
           "a8e34e1"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794589069,
@@ -11798,7 +12639,8 @@
         "text": "measured before and after: 23% faster (a3b5bed)",
         "shas": [
           "a3b5bed"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794589001,
@@ -11807,7 +12649,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794588622,
@@ -11816,7 +12659,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794588622,
@@ -11827,7 +12671,8 @@
         "text": "split the work; tests next (a776849)",
         "shas": [
           "a776849"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794588622,
@@ -11838,7 +12683,8 @@
         "text": "review notes addressed (e7abf66)",
         "shas": [
           "e7abf66"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794588089,
@@ -11847,7 +12693,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794586044,
@@ -11856,7 +12703,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794586044,
@@ -11865,7 +12713,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794586044,
@@ -11876,7 +12725,8 @@
         "text": "tests pass, 474 of them (f4124ac)",
         "shas": [
           "f4124ac"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794586044,
@@ -11887,7 +12737,8 @@
         "text": "review notes addressed (aa966d8)",
         "shas": [
           "aa966d8"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794586044,
@@ -11896,7 +12747,8 @@
         "project": "moonlight",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794586006,
@@ -11905,7 +12757,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794584660,
@@ -11914,7 +12767,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794584660,
@@ -11925,7 +12779,8 @@
         "text": "split the work; review next (ecca4fc)",
         "shas": [
           "ecca4fc"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794584660,
@@ -11936,7 +12791,8 @@
         "text": "tests pass, 848 of them (a535acf)",
         "shas": [
           "a535acf"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794584660,
@@ -11945,7 +12801,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794584539,
@@ -11954,7 +12811,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794584539,
@@ -11965,7 +12823,8 @@
         "text": "measured before and after: 23% faster (ea62873)",
         "shas": [
           "ea62873"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794582402,
@@ -11976,7 +12835,8 @@
         "text": "done and pushed (ada586c)",
         "shas": [
           "ada586c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794582000,
@@ -11985,7 +12845,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794581900,
@@ -11994,7 +12855,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794581664,
@@ -12005,7 +12867,8 @@
         "text": "split the work; docs next (e985a32)",
         "shas": [
           "e985a32"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794580704,
@@ -12014,7 +12877,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794580673,
@@ -12025,7 +12889,8 @@
         "text": "review notes addressed (edf220a)",
         "shas": [
           "edf220a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794580095,
@@ -12034,7 +12899,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794579820,
@@ -12043,7 +12909,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794579820,
@@ -12054,7 +12921,8 @@
         "text": "first pass in b57b939; tests next",
         "shas": [
           "b57b939"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794579820,
@@ -12065,7 +12933,8 @@
         "text": "done and pushed (af1281f)",
         "shas": [
           "af1281f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794579820,
@@ -12076,7 +12945,8 @@
         "text": "tests pass, 504 of them (f4ec9e9)",
         "shas": [
           "f4ec9e9"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794579820,
@@ -12087,7 +12957,8 @@
         "text": "review notes addressed (bee7808)",
         "shas": [
           "bee7808"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794579754,
@@ -12098,7 +12969,8 @@
         "text": "measured before and after: 23% faster (b1c7515)",
         "shas": [
           "b1c7515"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794579660,
@@ -12107,7 +12979,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794579517,
@@ -12116,7 +12989,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794578863,
@@ -12127,7 +13001,8 @@
         "text": "review notes addressed (a58a5fa)",
         "shas": [
           "a58a5fa"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794573322,
@@ -12136,7 +13011,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794567383,
@@ -12145,7 +13021,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794564000,
@@ -12154,7 +13031,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794549684,
@@ -12163,7 +13041,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794549215,
@@ -12172,7 +13051,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794545739,
@@ -12181,16 +13061,18 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794537893,
         "uuid": "ad18e802-0c16-4f4a-a142-ea7aadedba67",
         "title": "Draw the lantern glow",
         "project": "moonlight",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794537893,
@@ -12198,10 +13080,9 @@
         "title": "Draw the lantern glow",
         "project": "moonlight",
         "kind": "visit",
-        "text": "first pass in a79494b; the empty state next",
-        "shas": [
-          "a79494b"
-        ]
+        "text": "Plans changed: the new layout leaves no room for it",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794537500,
@@ -12210,7 +13091,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794537500,
@@ -12221,7 +13103,8 @@
         "text": "review notes addressed (f8db098)",
         "shas": [
           "f8db098"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794537332,
@@ -12230,7 +13113,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794537332,
@@ -12241,7 +13125,8 @@
         "text": "done and pushed (b37cc7f)",
         "shas": [
           "b37cc7f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794536707,
@@ -12250,7 +13135,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794534786,
@@ -12261,7 +13147,8 @@
         "text": "measured before and after: 23% faster (b8fff03)",
         "shas": [
           "b8fff03"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794534762,
@@ -12272,7 +13159,8 @@
         "text": "review notes addressed (fbb15e7)",
         "shas": [
           "fbb15e7"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794532969,
@@ -12281,7 +13169,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794532969,
@@ -12292,7 +13181,8 @@
         "text": "done and pushed (fa98a7d)",
         "shas": [
           "fa98a7d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794532798,
@@ -12301,7 +13191,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794532798,
@@ -12312,7 +13203,8 @@
         "text": "done and pushed (b57451b)",
         "shas": [
           "b57451b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794532609,
@@ -12321,7 +13213,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794532562,
@@ -12330,7 +13223,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794532562,
@@ -12341,7 +13235,8 @@
         "text": "measured before and after: 23% faster (ff1f40a)",
         "shas": [
           "ff1f40a"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794528168,
@@ -12350,7 +13245,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794525160,
@@ -12359,7 +13255,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794524333,
@@ -12370,7 +13267,8 @@
         "text": "done and pushed (e00f715)",
         "shas": [
           "e00f715"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794521779,
@@ -12379,7 +13277,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794520257,
@@ -12390,7 +13289,8 @@
         "text": "first pass in ab777a7; the migration next",
         "shas": [
           "ab777a7"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794520097,
@@ -12401,7 +13301,8 @@
         "text": "split the work; the empty state next (f64fb95)",
         "shas": [
           "f64fb95"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794519550,
@@ -12412,7 +13313,8 @@
         "text": "tests pass, 339 of them (bbbaf94)",
         "shas": [
           "bbbaf94"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794519393,
@@ -12423,7 +13325,8 @@
         "text": "tests pass, 742 of them (f5fff16)",
         "shas": [
           "f5fff16"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794517274,
@@ -12432,7 +13335,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794517274,
@@ -12443,7 +13347,8 @@
         "text": "done and pushed (e496990)",
         "shas": [
           "e496990"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794517274,
@@ -12454,7 +13359,8 @@
         "text": "done and pushed (a64cabe)",
         "shas": [
           "a64cabe"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794517274,
@@ -12465,7 +13371,8 @@
         "text": "review notes addressed (e26861b)",
         "shas": [
           "e26861b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794515966,
@@ -12476,7 +13383,8 @@
         "text": "measured before and after: 23% faster (fba044d)",
         "shas": [
           "fba044d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794515779,
@@ -12485,7 +13393,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794515779,
@@ -12496,7 +13405,8 @@
         "text": "done and pushed (e5a2bd4)",
         "shas": [
           "e5a2bd4"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794515757,
@@ -12507,7 +13417,8 @@
         "text": "measured before and after: 23% faster (b6cdfeb)",
         "shas": [
           "b6cdfeb"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794512921,
@@ -12516,7 +13427,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794512921,
@@ -12527,7 +13439,8 @@
         "text": "split the work; cleanup next (ec4d4e3)",
         "shas": [
           "ec4d4e3"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794512921,
@@ -12536,7 +13449,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794512695,
@@ -12545,7 +13459,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794511284,
@@ -12556,16 +13471,18 @@
         "text": "first pass in f46276d; cleanup next",
         "shas": [
           "f46276d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794510874,
         "uuid": "38ddd9da-5ca0-490b-a12b-2a7dda83af6c",
         "title": "Guard rate limits",
         "project": "ledger-api",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794510874,
@@ -12573,8 +13490,9 @@
         "title": "Guard rate limits",
         "project": "ledger-api",
         "kind": "visit",
-        "text": "found the cause: a stale cache key",
-        "shas": []
+        "text": "Not worth it before launch; dropped",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794510281,
@@ -12585,7 +13503,8 @@
         "text": "measured before and after: 23% faster (f653a29)",
         "shas": [
           "f653a29"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794510000,
@@ -12594,7 +13513,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794510000,
@@ -12605,7 +13525,8 @@
         "text": "review notes addressed (b234550)",
         "shas": [
           "b234550"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794506912,
@@ -12614,7 +13535,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794506387,
@@ -12625,7 +13547,8 @@
         "text": "split the work; review next (bf1ffe0)",
         "shas": [
           "bf1ffe0"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794506311,
@@ -12636,7 +13559,8 @@
         "text": "done and pushed (e75bf21)",
         "shas": [
           "e75bf21"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794505973,
@@ -12647,7 +13571,8 @@
         "text": "measured before and after: 23% faster (eca2364)",
         "shas": [
           "eca2364"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794504289,
@@ -12656,7 +13581,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794502800,
@@ -12665,7 +13591,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794500849,
@@ -12674,7 +13601,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794500849,
@@ -12683,7 +13611,8 @@
         "project": "docs-site",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794500849,
@@ -12694,7 +13623,8 @@
         "text": "tests pass, 864 of them (e1f3201)",
         "shas": [
           "e1f3201"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794500849,
@@ -12705,7 +13635,8 @@
         "text": "first pass in a0fb884; parser next",
         "shas": [
           "a0fb884"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794500849,
@@ -12716,7 +13647,8 @@
         "text": "first pass in a02c728; docs next",
         "shas": [
           "a02c728"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794500427,
@@ -12725,7 +13657,8 @@
         "project": "moonlight",
         "kind": "visit",
         "text": "measured before and after: 23% faster (bcbdffa)",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794499525,
@@ -12734,7 +13667,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794499525,
@@ -12745,7 +13679,8 @@
         "text": "done and pushed (a10207d)",
         "shas": [
           "a10207d"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794499525,
@@ -12756,7 +13691,8 @@
         "text": "first pass in ed80c68; parser next",
         "shas": [
           "ed80c68"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794499275,
@@ -12767,7 +13703,8 @@
         "text": "first pass in e30294b; review next",
         "shas": [
           "e30294b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794498057,
@@ -12778,7 +13715,8 @@
         "text": "split the work; docs next (eb04451)",
         "shas": [
           "eb04451"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794498026,
@@ -12787,7 +13725,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794498026,
@@ -12798,7 +13737,8 @@
         "text": "first pass in b35e52c; review next",
         "shas": [
           "b35e52c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794498026,
@@ -12807,7 +13747,8 @@
         "project": "ledger-api",
         "kind": "ruling",
         "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794497811,
@@ -12816,7 +13757,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794495782,
@@ -12827,7 +13769,8 @@
         "text": "measured before and after: 23% faster (bf3d018)",
         "shas": [
           "bf3d018"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794495033,
@@ -12836,7 +13779,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794495033,
@@ -12845,7 +13789,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794492000,
@@ -12854,7 +13799,18 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
+      },
+      {
+        "at": 1794488400,
+        "uuid": "6751a7ed-6382-49d9-a44e-a8ac58c26190",
+        "title": "Add a dark mode to the receipts",
+        "project": "storefront",
+        "kind": "added",
+        "text": "",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794481200,
@@ -12863,7 +13819,18 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
+      },
+      {
+        "at": 1794481200,
+        "uuid": "3d4e691e-f443-4328-a105-2ccee0e4b799",
+        "title": "Fix the flicker on zoom out",
+        "project": "atlas",
+        "kind": "added",
+        "text": "",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794478982,
@@ -12872,7 +13839,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794477494,
@@ -12881,7 +13849,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794474000,
@@ -12890,7 +13859,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794474000,
@@ -12899,7 +13869,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794474000,
@@ -12908,7 +13879,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794474000,
@@ -12919,7 +13891,8 @@
         "text": "measured before and after: 23% faster (a9d8ac9)",
         "shas": [
           "a9d8ac9"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794467345,
@@ -12928,7 +13901,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794467213,
@@ -12937,7 +13911,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794457740,
@@ -12946,7 +13921,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794456942,
@@ -12955,7 +13931,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794454323,
@@ -12964,7 +13941,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794452400,
@@ -12973,7 +13951,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794451942,
@@ -12982,7 +13961,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794451942,
@@ -12991,7 +13971,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794450897,
@@ -13000,7 +13981,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794450897,
@@ -13011,7 +13993,8 @@
         "text": "split the work; error paths next (b137219)",
         "shas": [
           "b137219"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794450469,
@@ -13020,7 +14003,8 @@
         "project": "android",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794450469,
@@ -13029,7 +14013,8 @@
         "project": "android",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794449318,
@@ -13038,7 +14023,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794447770,
@@ -13047,7 +14033,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794447442,
@@ -13056,7 +14043,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794447442,
@@ -13067,7 +14055,8 @@
         "text": "done and pushed (e8d5726)",
         "shas": [
           "e8d5726"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794440814,
@@ -13076,7 +14065,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794439028,
@@ -13085,7 +14075,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794438793,
@@ -13094,7 +14085,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794438572,
@@ -13103,7 +14095,8 @@
         "project": "atlas",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794437290,
@@ -13112,7 +14105,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794437290,
@@ -13121,7 +14115,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794436657,
@@ -13130,7 +14125,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794436550,
@@ -13139,7 +14135,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794435600,
@@ -13150,7 +14147,8 @@
         "text": "review notes addressed (ef5e92c)",
         "shas": [
           "ef5e92c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794433275,
@@ -13159,7 +14157,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794430854,
@@ -13168,7 +14167,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794429156,
@@ -13177,7 +14177,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794429078,
@@ -13186,7 +14187,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794429078,
@@ -13197,7 +14199,8 @@
         "text": "measured before and after: 23% faster (a1d3fe0)",
         "shas": [
           "a1d3fe0"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794427645,
@@ -13208,7 +14211,8 @@
         "text": "first pass in e5338c9; error paths next",
         "shas": [
           "e5338c9"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794426969,
@@ -13217,7 +14221,8 @@
         "project": "moonlight",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794426969,
@@ -13228,7 +14233,8 @@
         "text": "split the work; tests next (e6e5219)",
         "shas": [
           "e6e5219"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794426969,
@@ -13239,7 +14245,8 @@
         "text": "review notes addressed (a6324a2)",
         "shas": [
           "a6324a2"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794426373,
@@ -13248,7 +14255,8 @@
         "project": "atlas",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794426373,
@@ -13259,7 +14267,8 @@
         "text": "review notes addressed (bd7198e)",
         "shas": [
           "bd7198e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794425977,
@@ -13270,7 +14279,8 @@
         "text": "first pass in ba20f3b; error paths next",
         "shas": [
           "ba20f3b"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794425380,
@@ -13279,7 +14289,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794425380,
@@ -13290,7 +14301,8 @@
         "text": "measured before and after: 23% faster (b652aa2)",
         "shas": [
           "b652aa2"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794424928,
@@ -13299,7 +14311,8 @@
         "project": "moonlight",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794424229,
@@ -13308,7 +14321,8 @@
         "project": "docs-site",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794423823,
@@ -13317,7 +14331,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794423313,
@@ -13326,7 +14341,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794423313,
@@ -13335,16 +14351,18 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794422390,
         "uuid": "1865ab4b-9992-43ba-ab1d-3b02477d58e4",
         "title": "Decide the balance cache",
         "project": "ledger-api",
-        "kind": "done",
+        "kind": "dropped",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "wont"
       },
       {
         "at": 1794422390,
@@ -13352,8 +14370,9 @@
         "title": "Decide the balance cache",
         "project": "ledger-api",
         "kind": "ruling",
-        "text": "Me: the simple version; revisit after launch",
-        "shas": []
+        "text": "Me: leave it as it is",
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794420507,
@@ -13364,7 +14383,8 @@
         "text": "split the work; the empty state next (ecb9031)",
         "shas": [
           "ecb9031"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794419909,
@@ -13373,7 +14393,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794419909,
@@ -13384,7 +14405,8 @@
         "text": "first pass in ee07bf0; the empty state next",
         "shas": [
           "ee07bf0"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794419909,
@@ -13395,7 +14417,8 @@
         "text": "split the work; error paths next (ea07357)",
         "shas": [
           "ea07357"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794419233,
@@ -13404,7 +14427,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794419233,
@@ -13415,7 +14439,8 @@
         "text": "tests pass, 688 of them (ffc4c31)",
         "shas": [
           "ffc4c31"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794419046,
@@ -13424,7 +14449,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794419046,
@@ -13435,7 +14461,8 @@
         "text": "done and pushed (ba0f64e)",
         "shas": [
           "ba0f64e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794419046,
@@ -13446,7 +14473,8 @@
         "text": "done and pushed (e3eaf16)",
         "shas": [
           "e3eaf16"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794419046,
@@ -13457,7 +14485,8 @@
         "text": "split the work; error paths next (f46b49e)",
         "shas": [
           "f46b49e"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794418064,
@@ -13468,7 +14497,8 @@
         "text": "measured before and after: 23% faster (f17c4a0)",
         "shas": [
           "f17c4a0"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794417813,
@@ -13477,7 +14507,8 @@
         "project": "android",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794415858,
@@ -13486,7 +14517,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794415858,
@@ -13497,7 +14529,8 @@
         "text": "first pass in f755d85; docs next",
         "shas": [
           "f755d85"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794415548,
@@ -13506,7 +14539,8 @@
         "project": "homelab",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794415548,
@@ -13517,7 +14551,8 @@
         "text": "split the work; the empty state next (e64a287)",
         "shas": [
           "e64a287"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794415548,
@@ -13528,7 +14563,8 @@
         "text": "review notes addressed (e05d8d6)",
         "shas": [
           "e05d8d6"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794415548,
@@ -13539,7 +14575,8 @@
         "text": "first pass in e3136bc; review next",
         "shas": [
           "e3136bc"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794415548,
@@ -13550,7 +14587,8 @@
         "text": "first pass in f091b7f; error paths next",
         "shas": [
           "f091b7f"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794413699,
@@ -13559,7 +14597,8 @@
         "project": "storefront",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794413699,
@@ -13570,7 +14609,8 @@
         "text": "first pass in f89640c; the empty state next",
         "shas": [
           "f89640c"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794413115,
@@ -13579,7 +14619,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794413018,
@@ -13588,7 +14629,8 @@
         "project": "docs-site",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794413018,
@@ -13599,7 +14641,8 @@
         "text": "tests pass, 888 of them (b8da8b7)",
         "shas": [
           "b8da8b7"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794413018,
@@ -13610,7 +14653,8 @@
         "text": "tests pass, 835 of them (ed22e29)",
         "shas": [
           "ed22e29"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794413018,
@@ -13621,7 +14665,8 @@
         "text": "done and pushed (b18d6cd)",
         "shas": [
           "b18d6cd"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794413018,
@@ -13632,7 +14677,8 @@
         "text": "first pass in aad2a41; the empty state next",
         "shas": [
           "aad2a41"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794412978,
@@ -13641,7 +14687,8 @@
         "project": "storefront",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794412768,
@@ -13652,7 +14699,8 @@
         "text": "split the work; cleanup next (bf161aa)",
         "shas": [
           "bf161aa"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794412721,
@@ -13661,7 +14709,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794412721,
@@ -13670,7 +14719,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794412721,
@@ -13679,7 +14729,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "found the cause: a stale cache key",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794412304,
@@ -13688,7 +14739,8 @@
         "project": "homelab",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794411862,
@@ -13697,7 +14749,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794410300,
@@ -13706,7 +14759,8 @@
         "project": "ledger-api",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794409982,
@@ -13717,7 +14771,8 @@
         "text": "done and pushed (b881edf)",
         "shas": [
           "b881edf"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794409534,
@@ -13726,7 +14781,8 @@
         "project": "ledger-api",
         "kind": "done",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": "done"
       },
       {
         "at": 1794409534,
@@ -13737,7 +14793,8 @@
         "text": "first pass in ecce3e5; cleanup next",
         "shas": [
           "ecce3e5"
-        ]
+        ],
+        "outcome": null
       },
       {
         "at": 1794409534,
@@ -13746,7 +14803,8 @@
         "project": "ledger-api",
         "kind": "visit",
         "text": "blocked on a flaky test; retried and it held",
-        "shas": []
+        "shas": [],
+        "outcome": null
       },
       {
         "at": 1794409286,
@@ -13755,7 +14813,8 @@
         "project": "storefront",
         "kind": "added",
         "text": "",
-        "shas": []
+        "shas": [],
+        "outcome": null
       }
     ],
     "pulse": {
@@ -13763,304 +14822,508 @@
         {
           "label": "Oct 8",
           "weekday": 3,
-          "done": 16,
+          "done": 14,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 1,
+            "dropped": 0
+          },
           "added": 13,
           "visits": 34,
           "open_yours": 1,
-          "open_agents": 18
+          "open_agents": 22
         },
         {
           "label": "Oct 9",
           "weekday": 4,
-          "done": 19,
+          "done": 18,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 14,
           "visits": 46,
           "open_yours": 1,
-          "open_agents": 13
+          "open_agents": 17
         },
         {
           "label": "Oct 10",
           "weekday": 5,
           "done": 4,
-          "added": 4,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
+          "added": 5,
           "visits": 9,
           "open_yours": 0,
-          "open_agents": 14
+          "open_agents": 19
         },
         {
           "label": "Oct 11",
           "weekday": 6,
           "done": 4,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 8,
           "visits": 11,
           "open_yours": 0,
-          "open_agents": 18
+          "open_agents": 23
         },
         {
           "label": "Oct 12",
           "weekday": 0,
-          "done": 13,
+          "done": 12,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 15,
           "visits": 33,
           "open_yours": 1,
-          "open_agents": 19
+          "open_agents": 24
         },
         {
           "label": "Oct 13",
           "weekday": 1,
           "done": 10,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 12,
           "visits": 28,
           "open_yours": 2,
-          "open_agents": 20
+          "open_agents": 25
         },
         {
           "label": "Oct 14",
           "weekday": 2,
-          "done": 19,
-          "added": 21,
+          "done": 15,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 2,
+            "dropped": 0
+          },
+          "added": 22,
           "visits": 53,
           "open_yours": 1,
-          "open_agents": 23
+          "open_agents": 29
         },
         {
           "label": "Oct 15",
           "weekday": 3,
           "done": 19,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 10,
           "visits": 42,
           "open_yours": 1,
-          "open_agents": 14
+          "open_agents": 20
         },
         {
           "label": "Oct 16",
           "weekday": 4,
-          "done": 13,
+          "done": 12,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 5,
           "visits": 28,
           "open_yours": 1,
-          "open_agents": 6
+          "open_agents": 12
         },
         {
           "label": "Oct 17",
           "weekday": 5,
           "done": 4,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 9,
           "visits": 11,
           "open_yours": 1,
-          "open_agents": 11
+          "open_agents": 17
         },
         {
           "label": "Oct 18",
           "weekday": 6,
           "done": 5,
-          "added": 10,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
+          "added": 11,
           "visits": 16,
           "open_yours": 2,
-          "open_agents": 15
+          "open_agents": 22
         },
         {
           "label": "Oct 19",
           "weekday": 0,
-          "done": 10,
+          "done": 9,
+          "drops": {
+            "wont": 0,
+            "invalid": 1,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 15,
           "visits": 25,
           "open_yours": 4,
-          "open_agents": 18
+          "open_agents": 25
         },
         {
           "label": "Oct 20",
           "weekday": 1,
-          "done": 18,
+          "done": 16,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 19,
           "visits": 45,
           "open_yours": 2,
-          "open_agents": 21
+          "open_agents": 28
         },
         {
           "label": "Oct 21",
           "weekday": 2,
-          "done": 15,
+          "done": 12,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 1,
+            "dropped": 0
+          },
           "added": 22,
           "visits": 33,
           "open_yours": 3,
-          "open_agents": 27
+          "open_agents": 34
         },
         {
           "label": "Oct 22",
           "weekday": 3,
           "done": 14,
-          "added": 9,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
+          "added": 10,
           "visits": 41,
           "open_yours": 2,
-          "open_agents": 23
+          "open_agents": 31
         },
         {
           "label": "Oct 23",
           "weekday": 4,
-          "done": 20,
+          "done": 18,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 15,
           "visits": 41,
           "open_yours": 1,
-          "open_agents": 19
+          "open_agents": 27
         },
         {
           "label": "Oct 24",
           "weekday": 5,
           "done": 3,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 8,
           "visits": 7,
           "open_yours": 1,
-          "open_agents": 24
+          "open_agents": 32
         },
         {
           "label": "Oct 25",
           "weekday": 6,
-          "done": 6,
+          "done": 5,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 12,
           "visits": 20,
           "open_yours": 1,
-          "open_agents": 30
+          "open_agents": 38
         },
         {
           "label": "Oct 26",
           "weekday": 0,
-          "done": 25,
+          "done": 24,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 26,
           "visits": 64,
           "open_yours": 2,
-          "open_agents": 30
+          "open_agents": 38
         },
         {
           "label": "Oct 27",
           "weekday": 1,
-          "done": 28,
+          "done": 23,
+          "drops": {
+            "wont": 3,
+            "invalid": 2,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 28,
           "visits": 79,
           "open_yours": 3,
-          "open_agents": 29
+          "open_agents": 37
         },
         {
           "label": "Oct 28",
           "weekday": 2,
-          "done": 32,
+          "done": 30,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 25,
           "visits": 71,
           "open_yours": 1,
-          "open_agents": 24
+          "open_agents": 32
         },
         {
           "label": "Oct 29",
           "weekday": 3,
-          "done": 26,
+          "done": 24,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 29,
           "visits": 74,
           "open_yours": 2,
-          "open_agents": 26
+          "open_agents": 34
         },
         {
           "label": "Oct 30",
           "weekday": 4,
           "done": 26,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 18,
           "visits": 64,
           "open_yours": 1,
-          "open_agents": 19
+          "open_agents": 27
         },
         {
           "label": "Oct 31",
           "weekday": 5,
           "done": 10,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 19,
           "visits": 33,
           "open_yours": 4,
-          "open_agents": 25
+          "open_agents": 33
         },
         {
           "label": "Nov 1",
           "weekday": 6,
           "done": 8,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 8,
           "visits": 24,
           "open_yours": 3,
-          "open_agents": 26
+          "open_agents": 34
         },
         {
           "label": "Nov 2",
           "weekday": 0,
-          "done": 32,
+          "done": 30,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 23,
           "visits": 80,
           "open_yours": 4,
-          "open_agents": 16
+          "open_agents": 24
         },
         {
           "label": "Nov 3",
           "weekday": 1,
-          "done": 14,
+          "done": 12,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 12,
           "visits": 29,
           "open_yours": 2,
-          "open_agents": 16
+          "open_agents": 24
         },
         {
           "label": "Nov 4",
           "weekday": 2,
-          "done": 14,
+          "done": 10,
+          "drops": {
+            "wont": 2,
+            "invalid": 1,
+            "duplicate": 1,
+            "dropped": 0
+          },
           "added": 12,
           "visits": 33,
           "open_yours": 0,
-          "open_agents": 16
+          "open_agents": 24
         },
         {
           "label": "Nov 5",
           "weekday": 3,
-          "done": 18,
+          "done": 17,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 25,
           "visits": 43,
           "open_yours": 0,
-          "open_agents": 23
+          "open_agents": 31
         },
         {
           "label": "Nov 6",
           "weekday": 4,
-          "done": 24,
+          "done": 21,
+          "drops": {
+            "wont": 3,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 19,
           "visits": 51,
           "open_yours": 1,
-          "open_agents": 17
+          "open_agents": 25
         },
         {
           "label": "Nov 7",
           "weekday": 5,
           "done": 6,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 8,
           "visits": 17,
           "open_yours": 4,
-          "open_agents": 16
+          "open_agents": 24
         },
         {
           "label": "Nov 8",
           "weekday": 6,
           "done": 5,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 6,
           "visits": 22,
           "open_yours": 3,
-          "open_agents": 18
+          "open_agents": 26
         },
         {
           "label": "Nov 9",
           "weekday": 0,
-          "done": 22,
+          "done": 19,
+          "drops": {
+            "wont": 10,
+            "invalid": 1,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 19,
-          "visits": 54,
+          "visits": 62,
           "open_yours": 2,
           "open_agents": 16
         },
         {
           "label": "Nov 10",
           "weekday": 1,
-          "done": 14,
+          "done": 13,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 19,
           "visits": 35,
           "open_yours": 4,
@@ -14069,72 +15332,120 @@
         {
           "label": "Nov 11",
           "weekday": 2,
-          "done": 24,
-          "added": 26,
+          "done": 21,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 1,
+            "dropped": 0
+          },
+          "added": 27,
           "visits": 55,
           "open_yours": 5,
-          "open_agents": 20
+          "open_agents": 21
         },
         {
           "label": "Nov 12",
           "weekday": 3,
-          "done": 14,
-          "added": 21,
+          "done": 12,
+          "drops": {
+            "wont": 2,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
+          "added": 23,
           "visits": 43,
           "open_yours": 6,
-          "open_agents": 26
+          "open_agents": 29
         },
         {
           "label": "Nov 13",
           "weekday": 4,
-          "done": 25,
+          "done": 24,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 22,
           "visits": 61,
           "open_yours": 8,
-          "open_agents": 21
+          "open_agents": 24
         },
         {
           "label": "Nov 14",
           "weekday": 5,
-          "done": 6,
+          "done": 5,
+          "drops": {
+            "wont": 1,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 12,
           "visits": 28,
           "open_yours": 8,
-          "open_agents": 27
+          "open_agents": 30
         },
         {
           "label": "Nov 15",
           "weekday": 6,
           "done": 5,
+          "drops": {
+            "wont": 0,
+            "invalid": 0,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 16,
           "visits": 19,
           "open_yours": 11,
-          "open_agents": 35
+          "open_agents": 38
         },
         {
           "label": "Nov 16",
           "weekday": 0,
-          "done": 14,
+          "done": 13,
+          "drops": {
+            "wont": 0,
+            "invalid": 1,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 17,
           "visits": 39,
           "open_yours": 13,
-          "open_agents": 36
+          "open_agents": 39
         },
         {
           "label": "Nov 17",
           "weekday": 1,
-          "done": 25,
+          "done": 19,
+          "drops": {
+            "wont": 6,
+            "invalid": 0,
+            "duplicate": 1,
+            "dropped": 0
+          },
           "added": 17,
-          "visits": 79,
+          "visits": 80,
           "open_yours": 12,
-          "open_agents": 30
+          "open_agents": 32
         },
         {
           "label": "Nov 18",
           "weekday": 2,
           "done": 2,
+          "drops": {
+            "wont": 1,
+            "invalid": 1,
+            "duplicate": 0,
+            "dropped": 0
+          },
           "added": 2,
-          "visits": 2,
+          "visits": 4,
           "open_yours": 12,
           "open_agents": 29
         }
@@ -14157,7 +15468,7 @@
           23,
           14,
           9,
-          20,
+          28,
           1,
           0,
           18,
@@ -14174,7 +15485,7 @@
           0,
           0,
           1,
-          0,
+          1,
           35,
           12,
           20,
@@ -14198,9 +15509,9 @@
           0,
           0,
           0,
+          1,
           0,
-          0,
-          0,
+          1,
           24,
           27,
           36,
@@ -14329,14 +15640,15 @@
           "open": 10,
           "yours": 3,
           "doing": 1,
-          "done_week": 34,
-          "done_span": 185,
+          "done_week": 32,
+          "done_span": 172,
+          "dropped_span": 17,
           "spark": [
-            9,
-            9,
+            8,
+            8,
             0,
             3,
-            6,
+            3,
             1,
             7,
             4,
@@ -14344,7 +15656,7 @@
             0,
             1,
             5,
-            6,
+            4,
             1
           ]
         },
@@ -14353,8 +15665,9 @@
           "open": 5,
           "yours": 1,
           "doing": 1,
-          "done_week": 32,
-          "done_span": 144,
+          "done_week": 27,
+          "done_span": 126,
+          "dropped_span": 19,
           "spark": [
             2,
             3,
@@ -14362,13 +15675,13 @@
             1,
             4,
             4,
-            11,
-            2,
+            9,
+            1,
             4,
-            2,
+            1,
             3,
+            4,
             5,
-            6,
             1
           ]
         },
@@ -14377,8 +15690,9 @@
           "open": 9,
           "yours": 2,
           "doing": 1,
-          "done_week": 11,
-          "done_span": 108,
+          "done_week": 10,
+          "done_span": 98,
+          "dropped_span": 11,
           "spark": [
             2,
             0,
@@ -14387,36 +15701,12 @@
             5,
             6,
             1,
-            4,
+            3,
             3,
             0,
             1,
             2,
             0,
-            0
-          ]
-        },
-        {
-          "name": "docs-site",
-          "open": 4,
-          "yours": 1,
-          "doing": 1,
-          "done_week": 13,
-          "done_span": 70,
-          "spark": [
-            1,
-            2,
-            2,
-            0,
-            3,
-            1,
-            2,
-            1,
-            2,
-            0,
-            0,
-            1,
-            8,
             0
           ]
         },
@@ -14426,14 +15716,15 @@
           "yours": 2,
           "doing": 0,
           "done_week": 10,
-          "done_span": 59,
+          "done_span": 54,
+          "dropped_span": 7,
           "spark": [
             1,
-            4,
+            3,
             0,
             0,
             3,
-            2,
+            1,
             1,
             1,
             3,
@@ -14445,12 +15736,38 @@
           ]
         },
         {
+          "name": "docs-site",
+          "open": 4,
+          "yours": 1,
+          "doing": 1,
+          "done_week": 11,
+          "done_span": 65,
+          "dropped_span": 6,
+          "spark": [
+            1,
+            1,
+            2,
+            0,
+            3,
+            1,
+            1,
+            1,
+            2,
+            0,
+            0,
+            1,
+            6,
+            0
+          ]
+        },
+        {
           "name": "android",
           "open": 4,
           "yours": 2,
           "doing": 0,
-          "done_week": 9,
-          "done_span": 47,
+          "done_week": 7,
+          "done_span": 42,
+          "dropped_span": 6,
           "spark": [
             2,
             3,
@@ -14460,11 +15777,11 @@
             0,
             1,
             2,
-            2,
+            1,
             0,
             0,
             1,
-            3,
+            2,
             0
           ]
         },
@@ -14474,7 +15791,8 @@
           "yours": 1,
           "doing": 0,
           "done_week": 2,
-          "done_span": 18,
+          "done_span": 16,
+          "dropped_span": 3,
           "spark": [
             1,
             3,
@@ -14496,27 +15814,33 @@
       "cycle": [
         {
           "label": "under 1 h",
-          "count": 59
+          "count": 52,
+          "drops": 7
         },
         {
           "label": "1 to 4 h",
-          "count": 164
+          "count": 146,
+          "drops": 18
         },
         {
           "label": "4 to 24 h",
-          "count": 201
+          "count": 183,
+          "drops": 18
         },
         {
           "label": "1 to 3 d",
-          "count": 132
+          "count": 124,
+          "drops": 8
         },
         {
           "label": "3 to 7 d",
-          "count": 39
+          "count": 38,
+          "drops": 4
         },
         {
           "label": "over 7 d",
-          "count": 36
+          "count": 30,
+          "drops": 14
         }
       ],
       "lanes": {
@@ -14525,14 +15849,28 @@
         "yours": 12,
         "held": 9,
         "parked": 3,
-        "done": 2
+        "done": 2,
+        "dropped": 2
       },
-      "done_week": 111,
-      "added_week": 127,
-      "visits_week": 315,
-      "commit_share": 0.7281134,
+      "done_week": 99,
+      "dropped_week": {
+        "wont": 12,
+        "invalid": 2,
+        "duplicate": 1,
+        "dropped": 0
+      },
+      "added_week": 129,
+      "visits_week": 318,
+      "commit_share": 0.70606244,
       "decisions_open": 2,
       "decision_hours": 16.657778,
+      "decisions_done": 27,
+      "decisions_dropped": {
+        "wont": 20,
+        "invalid": 0,
+        "duplicate": 0,
+        "dropped": 0
+      },
       "holding": 4,
       "held_up": 8
     },
@@ -14630,7 +15968,9 @@
       "empty": "Nothing has closed yet today.",
       "cards": [
         "6c6f4829-b440-4ed8-a40f-f775333db8a3",
-        "afea2eb9-be01-4c4a-a775-595cb208c76d"
+        "6751a7ed-6382-49d9-a44e-a8ac58c26190",
+        "afea2eb9-be01-4c4a-a775-595cb208c76d",
+        "3d4e691e-f443-4328-a105-2ccee0e4b799"
       ]
     }
   ],
@@ -14734,5 +16074,42 @@
     "ledger-api": "#d08770ff",
     "moonlight": "#88c0d0ff",
     "storefront": "#b48eadff"
-  }
+  },
+  "outcomes": [
+    {
+      "id": "done",
+      "name": "Done",
+      "glyph": "●",
+      "color": "#a3be8cff",
+      "dropped": false
+    },
+    {
+      "id": "wont",
+      "name": "Won't do",
+      "glyph": "⊘",
+      "color": "#81a1c1ff",
+      "dropped": true
+    },
+    {
+      "id": "invalid",
+      "name": "Invalid",
+      "glyph": "✕",
+      "color": "#d08770ff",
+      "dropped": true
+    },
+    {
+      "id": "duplicate",
+      "name": "Duplicate",
+      "glyph": "⧉",
+      "color": "#8fbcbbff",
+      "dropped": true
+    },
+    {
+      "id": "dropped",
+      "name": "Dropped",
+      "glyph": "?",
+      "color": "#7c838eff",
+      "dropped": true
+    }
+  ]
 }

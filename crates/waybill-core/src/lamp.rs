@@ -121,6 +121,7 @@ pub fn bar_line(s: &Snapshot, cfg: &BarCfg) -> BarLine {
         .replace("{ready}", &p.lanes.ready.to_string())
         .replace("{doing}", &p.lanes.doing.to_string())
         .replace("{done}", &p.lanes.done.to_string())
+        .replace("{dropped}", &p.lanes.dropped.to_string())
         .replace("{alarms}", &alarms(s).len().to_string());
     let mut tooltip = vec![lamp.why.clone()];
     if let Some(e) = &s.error {
@@ -130,10 +131,14 @@ pub fn bar_line(s: &Snapshot, cfg: &BarCfg) -> BarLine {
             "{} on you",
             plural(p.lanes.yours, "task waits", "tasks wait")
         ));
-        tooltip.push(format!(
+        let mut today = format!(
             "{} ready · {} doing · {} finished today",
             p.lanes.ready, p.lanes.doing, p.lanes.done
-        ));
+        );
+        if p.lanes.dropped > 0 {
+            today.push_str(&format!(" · {} dropped", p.lanes.dropped));
+        }
+        tooltip.push(today);
     }
     BarLine {
         text,

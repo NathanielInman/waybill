@@ -79,7 +79,8 @@ impl Default for LintCfg {
 pub struct BarCfg {
     /// What the module shows. `{lamp}` is a dot, `{you}` the tasks waiting
     /// on you, `{holding}` those that hold others up, `{ready}`, `{doing}`
-    /// and `{done}` the lane counts, `{alarms}` the open alarms.
+    /// and `{done}` the lane counts, `{dropped}` the cards dropped today,
+    /// `{alarms}` the open alarms.
     pub format: String,
     /// The same, when nothing of yours holds anything up.
     pub format_calm: String,

@@ -12,6 +12,7 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use waybill_core::lines::{Line, StopState};
+use waybill_core::model::Outcome;
 use waybill_core::pulse::{Bucket, DayStat};
 
 /// Set for screenshots: every chart draws fully grown and nothing pulses.
@@ -282,13 +283,15 @@ impl Plot {
 }
 
 /// Grid lines, their values, weekend bands and a date under every Monday.
-fn axes(f: &Frame, p: &Plot, days: &[DayStat]) {
+/// `below` is room under the base line (the flow chart hangs its drops
+/// there); the dates go under it.
+fn axes(f: &Frame, p: &Plot, days: &[DayStat], below: f64) {
     let n = days.len();
     let step = p.w / (n.max(2) - 1) as f64;
     for (i, d) in days.iter().enumerate() {
         if d.weekday >= 5 {
             f.ink(f.pal.fg, 0.035);
-            f.cr.rectangle(p.x(i, n) - step / 2.0, p.y0, step, p.h);
+            f.cr.rectangle(p.x(i, n) - step / 2.0, p.y0, step, p.h + below);
             f.fill();
         }
     }
@@ -307,7 +310,12 @@ fn axes(f: &Frame, p: &Plot, days: &[DayStat]) {
     for (i, d) in days.iter().enumerate() {
         if d.weekday == 0 {
             f.ink(f.pal.dim, 1.0);
-            f.text(&d.label, p.x(i, n), p.y0 + p.h + 16.0, Align::Center);
+            f.text(
+                &d.label,
+                p.x(i, n),
+                p.y0 + p.h + below + 16.0,
+                Align::Center,
+            );
         }
     }
 }
@@ -371,63 +379,112 @@ fn legend(f: &Frame, x: f64, y: f64, items: &[(&str, Rgba)]) {
     }
 }
 
-/// Finished and added per day: the main chart.
+/// Finished and added per day: the main chart. Drops hang below the base
+/// line, stacked by reason, so a day of tidying reads as tidying and not
+/// as a day of shipping.
 pub fn flow(f: &Frame, days: &[DayStat]) {
+    let most_dropped = days.iter().map(|d| d.drops.total()).max().unwrap_or(0);
+    let room = f.h - 56.0;
+    let band = if most_dropped > 0 {
+        (room * 0.26).round()
+    } else {
+        0.0
+    };
     let p = Plot {
         x0: 40.0,
         y0: 30.0,
         w: f.w - 56.0,
-        h: f.h - 56.0,
+        h: room - band,
         top: nice(days.iter().map(|d| d.done.max(d.added)).max().unwrap_or(0) as f64),
     };
     if p.w < 40.0 || days.is_empty() {
         return;
     }
     let n = days.len();
-    axes(f, &p, days);
+    axes(f, &p, days, band);
     let done: Vec<(f64, f64)> = (0..n)
         .map(|i| (p.x(i, n), p.y(days[i].done as f64, f.grow)))
         .collect();
     let added: Vec<(f64, f64)> = (0..n)
         .map(|i| (p.x(i, n), p.y(days[i].added as f64, f.grow)))
         .collect();
-    area(f, &p, &done, f.pal.accent, 1.0);
+    let finished = f.pal.outcome(Outcome::Done);
+    area(f, &p, &done, finished, 1.0);
     f.cr.set_dash(&[2.0, 4.0], 0.0);
     f.cr.set_line_cap(cairo::LineCap::Round);
     line(f, &added, f.pal.warn, 1.6);
     f.cr.set_dash(&[], 0.0);
-    line(f, &done, f.pal.accent, 2.2);
-    legend(
-        f,
-        p.x0,
-        14.0,
-        &[("finished", f.pal.accent), ("added", f.pal.warn)],
-    );
+    line(f, &done, finished, 2.2);
+
+    // The drops, under the line.
+    let base = p.y0 + p.h;
+    let reasons = [
+        Outcome::Wont,
+        Outcome::Invalid,
+        Outcome::Duplicate,
+        Outcome::Dropped,
+    ];
+    if band > 0.0 {
+        let top = nice(most_dropped as f64);
+        let unit = (band - 6.0) / top * f.grow;
+        let bar = (p.w / n as f64 * 0.56).clamp(2.0, 12.0);
+        for (i, d) in days.iter().enumerate() {
+            let mut y = base + 2.0;
+            for o in reasons {
+                let h = d.drops.get(o) as f64 * unit;
+                if h > 0.0 {
+                    f.ink(f.pal.outcome(o), 0.9);
+                    f.cr.rectangle(p.x(i, n) - bar / 2.0, y, bar, h);
+                    f.fill();
+                    y += h;
+                }
+            }
+        }
+        f.font(10.0, false);
+        f.ink(f.pal.dim, 1.0);
+        f.text(
+            &format!("{}", top.round()),
+            p.x0 - 8.0,
+            base + band - 2.0,
+            Align::Right,
+        );
+    }
+
+    let mut keys: Vec<(&str, Rgba)> = vec![("finished", finished), ("added", f.pal.warn)];
+    for o in reasons {
+        if days.iter().any(|d| d.drops.get(o) > 0) {
+            keys.push((o.name(), f.pal.outcome(o)));
+        }
+    }
+    legend(f, p.x0, 14.0, &keys);
     match nearest(f, &p, n) {
         Some(i) => {
             let x = done[i].0;
             f.ink(f.pal.fg, 0.25);
             f.cr.set_line_width(1.0);
             f.cr.move_to(x.round() + 0.5, p.y0);
-            f.cr.line_to(x.round() + 0.5, p.y0 + p.h);
+            f.cr.line_to(x.round() + 0.5, base + band);
             f.stroke();
             bead(f, x, added[i].1, f.pal.warn);
-            bead(f, x, done[i].1, f.pal.accent);
+            bead(f, x, done[i].1, finished);
             let d = &days[i];
-            f.tooltip(
-                x,
-                done[i].1.min(added[i].1),
-                &[
-                    (d.label.clone(), f.pal.bright),
-                    (format!("{} finished", d.done), f.pal.accent),
-                    (format!("{} added", d.added), f.pal.warn),
-                    (format!("{} visits", d.visits), f.pal.dim),
-                ],
-            );
+            let mut lines = vec![
+                (d.label.clone(), f.pal.bright),
+                (format!("{} finished", d.done), finished),
+            ];
+            for o in reasons {
+                let k = d.drops.get(o);
+                if k > 0 {
+                    lines.push((format!("{k} {}", o.name().to_lowercase()), f.pal.outcome(o)));
+                }
+            }
+            lines.push((format!("{} added", d.added), f.pal.warn));
+            lines.push((format!("{} visits", d.visits), f.pal.dim));
+            f.tooltip(x, done[i].1.min(added[i].1), &lines);
         }
         None => {
             if let Some(&(x, y)) = done.last() {
-                bead(f, x, y, f.pal.accent);
+                bead(f, x, y, finished);
             }
         }
     }
@@ -451,7 +508,7 @@ pub fn open_work(f: &Frame, days: &[DayStat]) {
         return;
     }
     let n = days.len();
-    axes(f, &p, days);
+    axes(f, &p, days, 0.0);
     let agents: Vec<(f64, f64)> = (0..n)
         .map(|i| (p.x(i, n), p.y(days[i].open_agents as f64, f.grow)))
         .collect();
@@ -629,23 +686,41 @@ pub fn ring(f: &Frame, r: &Ring) {
     f.text(&r.small, cx, cy + radius * 0.10 + 17.0, Align::Center);
 }
 
-/// How long tasks lived: one bar per bucket.
+/// How long tasks lived: one bar per bucket, and beside it an outline for
+/// the drops that lived that long.
 pub fn cycle(f: &Frame, buckets: &[Bucket]) {
     let n = buckets.len().max(1) as f64;
-    let (x0, y0, h) = (8.0, 22.0, f.h - 46.0);
+    let any_drops = buckets.iter().any(|b| b.drops > 0);
+    let (x0, y0, h) = (
+        8.0,
+        if any_drops { 34.0 } else { 22.0 },
+        f.h - if any_drops { 58.0 } else { 46.0 },
+    );
     let slot = (f.w - 16.0) / n;
-    let bar = (slot * 0.62).min(64.0);
-    let max = buckets.iter().map(|b| b.count).max().unwrap_or(0).max(1) as f64;
+    let bar = (slot * if any_drops { 0.36 } else { 0.62 }).min(64.0);
+    let gap = if any_drops { 4.0 } else { 0.0 };
+    let pair = if any_drops { bar * 2.0 + gap } else { bar };
+    let max = buckets
+        .iter()
+        .map(|b| b.count.max(b.drops))
+        .max()
+        .unwrap_or(0)
+        .max(1) as f64;
     let total: u32 = buckets.iter().map(|b| b.count).sum();
+    let finished = f.pal.outcome(Outcome::Done);
+    let gone = f.pal.fg.with_alpha(0.55);
+    if any_drops {
+        legend(f, x0, 14.0, &[("finished", finished), ("dropped", gone)]);
+    }
     for (i, b) in buckets.iter().enumerate() {
-        let x = x0 + slot * i as f64 + (slot - bar) / 2.0;
+        let x = x0 + slot * i as f64 + (slot - pair) / 2.0;
         let bh = (b.count as f64 / max * h * f.grow).max(2.0);
         let y = y0 + h - bh;
         let hot = f
             .hover
             .is_some_and(|(hx, _)| hx >= x0 + slot * i as f64 && hx < x0 + slot * (i + 1) as f64);
         let g = cairo::LinearGradient::new(0.0, y, 0.0, y0 + h);
-        let c = f.pal.teal;
+        let c = finished;
         g.add_color_stop_rgba(0.0, c.0, c.1, c.2, if hot { 1.0 } else { 0.9 });
         g.add_color_stop_rgba(1.0, c.0, c.1, c.2, if hot { 0.5 } else { 0.25 });
         f.round_rect(x, y, bar, bh, 5.0);
@@ -659,9 +734,29 @@ pub fn cycle(f: &Frame, buckets: &[Bucket]) {
             b.count.to_string()
         };
         f.text(&shown, x + bar / 2.0, y - 6.0, Align::Center);
+        // A drop is an outline beside it: it lived, but nothing shipped.
+        if b.drops > 0 {
+            let dx = x + bar + gap;
+            let dh = (b.drops as f64 / max * h * f.grow).max(2.0);
+            let dy = y0 + h - dh;
+            f.cr.set_dash(&[3.0, 2.0], 0.0);
+            f.round_rect(dx + 0.5, dy + 0.5, bar - 1.0, dh - 1.0, 5.0);
+            f.ink(gone, 1.0);
+            f.cr.set_line_width(1.2);
+            f.stroke();
+            f.cr.set_dash(&[], 0.0);
+            f.font(10.0, false);
+            f.ink(f.pal.dim, 1.0);
+            f.text(
+                &b.drops.to_string(),
+                dx + bar / 2.0,
+                dy - 6.0,
+                Align::Center,
+            );
+        }
         f.font(10.0, false);
         f.ink(f.pal.dim, 1.0);
-        f.text(&b.label, x + bar / 2.0, y0 + h + 16.0, Align::Center);
+        f.text(&b.label, x + pair / 2.0, y0 + h + 16.0, Align::Center);
     }
     f.ink(f.pal.fg, 0.22);
     f.cr.set_line_width(1.0);

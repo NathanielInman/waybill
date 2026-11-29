@@ -58,6 +58,12 @@ pub struct Task {
     /// The `ref` field: the inline marker in code or docs that points here.
     #[serde(default, rename = "ref")]
     pub reference: Option<String>,
+    /// Why a deleted task was dropped: `wont`, `invalid` or `duplicate`.
+    #[serde(default)]
+    pub resolution: Option<String>,
+    /// The uuid of the task a duplicate was dropped in favor of.
+    #[serde(default)]
+    pub dupof: Option<String>,
 }
 
 impl Task {

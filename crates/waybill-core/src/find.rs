@@ -2,7 +2,7 @@
 //! in a task (title, ref, project, visits or note), case aside, so a search
 //! narrows as words are added.
 
-use crate::model::{Lane, Snapshot};
+use crate::model::{Lane, Outcome, Snapshot};
 use crate::task::{Status, Task};
 use serde::Serialize;
 use std::collections::HashMap;
@@ -12,8 +12,10 @@ pub struct Found {
     pub uuid: String,
     pub title: String,
     pub project: String,
-    /// `open` or `done`.
+    /// `open`, `done` or `dropped`.
     pub status: &'static str,
+    /// How a closed task ended.
+    pub outcome: Option<Outcome>,
     /// The board lane, for open and recently closed tasks.
     pub lane: Option<Lane>,
     /// When a closed task closed.
@@ -30,8 +32,8 @@ pub fn in_family(project: &str, filter: &str) -> bool {
             .is_some_and(|r| r.starts_with('.'))
 }
 
-/// Open tasks first, most urgent first; then (with `closed`) finished ones,
-/// latest first. Deleted tasks never match. `note` gives a task's note text.
+/// Open tasks first, most urgent first; then (with `closed`) closed ones,
+/// finished and dropped, latest first. `note` gives a task's note text.
 pub fn search(
     tasks: &[Task],
     snap: &Snapshot,
@@ -55,8 +57,9 @@ pub fn search(
         .collect();
     let mut hits: Vec<(&Task, Found)> = Vec::new();
     for t in tasks {
-        let done = t.status == Status::Completed;
-        if !(t.open() || (closed && done)) {
+        let outcome = Outcome::of(t);
+        let done = outcome.is_some();
+        if !(t.open() || (closed && done)) || t.status == Status::Recurring {
             continue;
         }
         let proj = t.project.as_deref().unwrap_or("");
@@ -94,7 +97,12 @@ pub fn search(
                 uuid: t.uuid.clone(),
                 title: t.description.clone(),
                 project: proj.to_string(),
-                status: if done { "done" } else { "open" },
+                status: match outcome {
+                    None => "open",
+                    Some(Outcome::Done) => "done",
+                    Some(_) => "dropped",
+                },
+                outcome,
                 lane: lanes.get(t.uuid.as_str()).copied(),
                 end: if done { t.end } else { None },
                 matched,
@@ -136,7 +144,7 @@ mod tests {
 
         let found = search(&tasks, &snap, note, &w("cart"), None, false);
         let uuids: Vec<&str> = found.iter().map(|f| f.uuid.as_str()).collect();
-        // The more urgent open task first; closed and deleted ones left out.
+        // The more urgent open task first; closed ones left out.
         assert_eq!(uuids, ["loot", "cart"]);
         assert_eq!(found[0].matched, ["note"]);
 
@@ -146,8 +154,16 @@ mod tests {
 
         let found = search(&tasks, &snap, note, &w("wire cart"), None, true);
         let uuids: Vec<&str> = found.iter().map(|f| f.uuid.as_str()).collect();
-        assert_eq!(uuids, ["cart", "old"]);
+        assert_eq!(
+            uuids,
+            ["cart", "old", "gone"],
+            "a drop is a closed task too"
+        );
         assert_eq!(found[1].status, "done");
+        assert_eq!(
+            (found[2].status, found[2].outcome),
+            ("dropped", Some(Outcome::Dropped))
+        );
 
         assert!(search(&tasks, &snap, note, &w("cart"), Some("plos"), false).len() == 1);
         assert!(search(&tasks, &snap, note, &w("cart"), Some("plo"), false).is_empty());

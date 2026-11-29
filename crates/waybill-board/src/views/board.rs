@@ -12,7 +12,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use waybill_core::claim::HoldState;
-use waybill_core::model::{Card, Lane, Snapshot};
+use waybill_core::model::{Card, Lane, Outcome, Snapshot};
 use waybill_core::say::dropped;
 
 struct Column {
@@ -81,8 +81,11 @@ impl BoardView {
                 let mix = Canvas::new(0, 4, Vec::new(), |f, parts: &Vec<(f64, Rgba)>| {
                     charts::split(f, parts)
                 });
-                mix.area
-                    .set_tooltip_text(Some("The lane by priority: high, medium, low"));
+                mix.area.set_tooltip_text(Some(if *lane == Lane::Done {
+                    "The day's closes by how they ended: done, won't do, invalid, duplicate"
+                } else {
+                    "The lane by priority: high, medium, low"
+                }));
                 let list = vbox(8);
                 list.add_css_class("lane-list");
                 col.append(&head);
@@ -135,13 +138,26 @@ impl BoardView {
         for (col, (_, _, _, empty)) in self.columns.iter().zip(COLUMNS) {
             let cards = s.lane(col.lane);
             col.count.set_label(&cards.len().to_string());
-            let of = |p: char| cards.iter().filter(|c| c.priority == p).count() as f64;
-            let rest = cards.len() as f64 - of('H') - of('M') - of('L');
-            col.mix.set(vec![
-                (of('H'), pal.bad),
-                (of('M'), pal.fg.with_alpha(0.55)),
-                (of('L') + rest, pal.dim.with_alpha(0.45)),
-            ]);
+            if col.lane == Lane::Done {
+                // The day's closes by how they ended.
+                col.mix.set(
+                    Outcome::ALL
+                        .iter()
+                        .map(|&o| {
+                            let n = cards.iter().filter(|c| c.outcome == Some(o)).count();
+                            (n as f64, pal.outcome(o))
+                        })
+                        .collect(),
+                );
+            } else {
+                let of = |p: char| cards.iter().filter(|c| c.priority == p).count() as f64;
+                let rest = cards.len() as f64 - of('H') - of('M') - of('L');
+                col.mix.set(vec![
+                    (of('H'), pal.bad),
+                    (of('M'), pal.fg.with_alpha(0.55)),
+                    (of('L') + rest, pal.dim.with_alpha(0.45)),
+                ]);
+            }
             ui::clear(&col.list);
             if cards.is_empty() {
                 col.list.append(&ui::wrapped(empty, &["empty"], 3));
@@ -179,7 +195,11 @@ impl BoardView {
 /// be dragged to another lane.
 pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
     let body = vbox(7);
-    body.append(&ui::wrapped(&c.title, &["card-title"], 3));
+    let gone = c.outcome.filter(|o| o.dropped());
+    body.append(&match gone {
+        Some(o) => ui::struck(&c.title, o, &["card-title", "struck"], 3),
+        None => ui::wrapped(&c.title, &["card-title"], 3),
+    });
 
     let meta = hbox(6);
     meta.append(&ui::project(&c.project));
@@ -203,6 +223,9 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
             }
         }
         Lane::Done | Lane::Past => {
+            if let Some(o) = gone {
+                meta.append(&ui::outcome(o));
+            }
             if let Some(end) = c.ended {
                 meta.append(&label(&ui::when(s, end), &["num", "dim"]));
             }
@@ -221,6 +244,12 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
         }
     }
     body.append(&meta);
+    // A drop carries its reason in its own words.
+    if gone.is_some()
+        && let Some(why) = c.visits.last()
+    {
+        body.append(&ui::wrapped(&why.text, &["why", "small"], 2));
+    }
 
     let doing = c.lane == Lane::Doing;
     if doing {
@@ -288,6 +317,10 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
     }
     if doing {
         b.add_css_class("doing");
+    }
+    if let Some(o) = gone {
+        b.add_css_class("dropped");
+        b.add_css_class(o.id());
     }
     let (tx, uuid) = (tx.clone(), c.uuid.clone());
     b.connect_clicked(move |_| open(&tx, &uuid));

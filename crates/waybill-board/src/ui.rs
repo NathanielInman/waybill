@@ -84,6 +84,32 @@ pub fn chip(text: &str, class: &str) -> gtk::Label {
     l
 }
 
+/// How a closed card ended, as a chip with its mark: "⊘ won't do".
+pub fn outcome(o: waybill_core::model::Outcome) -> gtk::Label {
+    let l = chip(
+        &format!("{} {}", o.glyph(), o.name().to_lowercase()),
+        o.id(),
+    );
+    l.add_css_class("outcome");
+    l
+}
+
+/// A dropped card's title: struck through in its reason's color.
+pub fn struck(
+    title: &str,
+    o: waybill_core::model::Outcome,
+    classes: &[&str],
+    lines: i32,
+) -> gtk::Label {
+    let l = wrapped("", classes, lines);
+    l.set_markup(&format!(
+        "<span strikethrough=\"true\" strikethrough_color=\"{}\">{}</span>",
+        theme::current().outcome(o).hex(),
+        esc(title)
+    ));
+    l
+}
+
 /// The priority letter as a small badge; nothing for a task without one.
 pub fn priority(p: char) -> Option<gtk::Label> {
     let class = match p {

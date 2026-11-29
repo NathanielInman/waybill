@@ -6,7 +6,7 @@ use crate::theme::{self, Rgba};
 use crate::ui::{self, hbox, label, vbox};
 use gtk::prelude::*;
 use std::cell::RefCell;
-use waybill_core::model::Snapshot;
+use waybill_core::model::{Outcome, Snapshot};
 use waybill_core::pulse::{Bucket, DayStat};
 
 struct Stat {
@@ -104,7 +104,11 @@ impl PulseView {
         ring_box.append(&ring.area);
         ring_box.append(&ring_legend);
         let row = hbox(12);
-        let flow_tile = tile("Flow", "finished and added per day, six weeks", &flow.area);
+        let flow_tile = tile(
+            "Flow",
+            "finished above the line, dropped below, added dashed; six weeks",
+            &flow.area,
+        );
         let ring_tile = tile("This week", "", &ring_box);
         ring_tile.set_hexpand(false);
         ring_tile.set_size_request(320, -1);
@@ -139,7 +143,7 @@ impl PulseView {
         ));
         row.append(&tile(
             "How long a task lives",
-            "from added to finished, six weeks",
+            "from added to closed, six weeks",
             &cycle.area,
         ));
         page.append(&row);
@@ -171,11 +175,19 @@ impl PulseView {
         };
         let [today, week, visits, open] = &self.stats;
         today.value.set_label(&p.lanes.done.to_string());
-        today.aside.set_label("14 days");
+        today.aside.set_label(&match p.lanes.dropped {
+            0 => "14 days".to_string(),
+            n => format!("{n} dropped"),
+        });
         today.spark.set((last(14, &|d| d.done), pal.ok));
         week.value.set_label(&p.done_week.to_string());
-        week.aside.set_label(&format!("{} added", p.added_week));
-        week.spark.set((last(28, &|d| d.done), pal.accent));
+        let dropped_week = p.dropped_week.total();
+        week.aside.set_label(&if dropped_week > 0 {
+            format!("{dropped_week} dropped · {} added", p.added_week)
+        } else {
+            format!("{} added", p.added_week)
+        });
+        week.spark.set((last(28, &|d| d.done), pal.ok));
         visits.value.set_label(&p.visits_week.to_string());
         visits
             .aside
@@ -191,12 +203,28 @@ impl PulseView {
         self.punch.set(p.punch.clone());
         self.cycle.set(p.cycle.clone());
 
-        // Finished against added this week: are we gaining on the list?
-        let parts = [
-            ("finished", p.done_week, pal.accent),
-            ("added", p.added_week, pal.warn),
-        ];
-        let net = p.done_week as i64 - p.added_week as i64;
+        // Closed against added this week: are we gaining on the list? A
+        // drop shrinks the list as a finish does, but it is not work done,
+        // so the ring shows it apart.
+        let mut parts: Vec<(String, u32, Rgba)> =
+            vec![("finished".into(), p.done_week, pal.outcome(Outcome::Done))];
+        for o in [
+            Outcome::Wont,
+            Outcome::Invalid,
+            Outcome::Duplicate,
+            Outcome::Dropped,
+        ] {
+            let n = p.dropped_week.get(o);
+            if n > 0 {
+                parts.push((
+                    format!("{} {}", o.glyph(), o.name().to_lowercase()),
+                    n,
+                    pal.outcome(o),
+                ));
+            }
+        }
+        parts.push(("added".into(), p.added_week, pal.warn));
+        let net = (p.done_week + dropped_week) as i64 - p.added_week as i64;
         self.ring.set(Ring {
             parts: parts.iter().map(|(_, v, c)| (*v as f64, *c)).collect(),
             big: format!("{}{}", if net > 0 { "+" } else { "" }, net),
@@ -207,14 +235,38 @@ impl PulseView {
             },
         });
         ui::clear(&self.ring_legend);
-        for (name, v, color) in parts {
+        for (name, v, color) in &parts {
             let line = hbox(8);
             line.append(&ui::markup(
-                &format!("<span foreground=\"{}\">●</span> {name}", color.hex()),
+                &format!(
+                    "<span foreground=\"{}\">●</span> {}",
+                    color.hex(),
+                    ui::esc(name)
+                ),
                 &[],
             ));
             line.append(&ui::spring());
             line.append(&label(&v.to_string(), &["num", "bright"]));
+            self.ring_legend.append(&line);
+        }
+        // How the decisions of the six weeks landed.
+        let ruled = p.decisions_done + p.decisions_dropped.total();
+        if ruled > 0 {
+            let line = hbox(8);
+            line.add_css_class("decisions-line");
+            let mut text = format!("Decisions: {} built", p.decisions_done);
+            if p.decisions_dropped.wont > 0 {
+                text.push_str(&format!(", {} left as is", p.decisions_dropped.wont));
+            }
+            let moot = ruled - p.decisions_done - p.decisions_dropped.wont;
+            if moot > 0 {
+                text.push_str(&format!(", {moot} moot"));
+            }
+            let l = ui::wrapped(&text, &["dim", "small"], 2);
+            l.set_tooltip_text(Some(
+                "Six weeks of closed decisions: settled and then built, ruled to leave things as they are (won't do), or made moot",
+            ));
+            line.append(&l);
             self.ring_legend.append(&line);
         }
 
@@ -264,6 +316,29 @@ impl PulseView {
             if project.yours > 0 {
                 open.push_str(&format!(", {} yours", project.yours));
             }
+            // How much of what closed here was dropped: a high share says
+            // the project files work it does not mean to do.
+            let closed = project.done_span + project.dropped_span;
+            let rate = if closed > 0 {
+                (project.dropped_span as f64 / closed as f64 * 100.0).round() as u32
+            } else {
+                0
+            };
+            let drop_rate = label(
+                &if project.dropped_span > 0 {
+                    format!("{rate}% dropped")
+                } else {
+                    String::new()
+                },
+                &["num", "small", if rate >= 25 { "warn" } else { "dim" }],
+            );
+            drop_rate.set_size_request(86, -1);
+            drop_rate.set_xalign(1.0);
+            drop_rate.set_tooltip_text(Some(&format!(
+                "{} finished and {} dropped over six weeks",
+                project.done_span, project.dropped_span
+            )));
+            line.append(&drop_rate);
             let open = label(&open, &["num", "small", "dim"]);
             open.set_size_request(128, -1);
             open.set_xalign(1.0);

@@ -105,7 +105,7 @@ fn get(cfg: &Config, name: &str) -> anyhow::Result<String> {
 }
 
 /// Taskwarrior and its database: the binary and its version, the data
-/// location, an export, the `ref` field and the notes folder. Everything
+/// location, an export, the `ref` field, the drop fields and the notes folder. Everything
 /// here reads; nothing changes the list.
 pub fn taskwarrior(cfg: &Config) -> Vec<Check> {
     let mut out = vec![];
@@ -180,6 +180,26 @@ pub fn taskwarrior(cfg: &Config) -> Vec<Check> {
         )),
         Err(e) => out.push(Check::fail("ref field", format!("{e:#}"))),
     }
+
+    let missing: Vec<&str> = crate::act::DROP_FIELDS
+        .iter()
+        .filter(|line| {
+            let (key, want) = line.split_once('=').unwrap_or((line, ""));
+            get(cfg, &format!("rc.{key}")).ok().as_deref() != Some(want)
+        })
+        .copied()
+        .collect();
+    out.push(if missing.is_empty() {
+        Check::ok("drop fields", crate::act::DROP_FIELDS.join(", "))
+    } else {
+        Check::fail(
+            "drop fields",
+            format!(
+                "`waybill drop` needs {} in the taskrc; without them a drop would overwrite the title",
+                missing.join(" and ")
+            ),
+        )
+    });
 
     match crate::load::notes_dir(cfg) {
         Some(dir) if dir.is_dir() => {

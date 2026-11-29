@@ -168,9 +168,17 @@ install -Dm644 packaging/io.github.nathanielinman.Waybill.desktop -t ~/.local/sh
 waybill doctor
 ```
 
-Waybill keeps a task's marker in a `ref` field, so the taskrc needs
-`uda.ref.type=string` (and `uda.ref.label=Ref` for Taskwarrior's reports).
-`waybill doctor` checks that, Taskwarrior 3 and its data location, the
+Waybill keeps a task's marker in a `ref` field and a dropped task's reason
+in `resolution` and `dupof`, so the taskrc needs:
+
+```ini
+uda.ref.type=string
+uda.ref.label=Ref
+uda.resolution.type=string
+uda.dupof.type=string
+```
+
+`waybill doctor` checks those, Taskwarrior 3 and its data location, the
 config, the notes folder, the waybar module, GTK 4 and gtk4-layer-shell, and
 the launcher entry, and exits 1 when something is broken.
 
@@ -184,6 +192,7 @@ Open a card and the pane shows what you can do, each button with its key:
 |---|---|
 | `s` | Start it, or stop it |
 | `d` | Finish it, with an optional closing line |
+| `x` | Drop it: `w` won't do, `i` invalid, `u` duplicate of another card |
 | `v` | Log a visit |
 | `w` | Park it until a date, or bring it back |
 | `h` `m` `l` | Set the priority |
@@ -195,7 +204,23 @@ Open a card and the pane shows what you can do, each button with its key:
 `1` to `5` change the view, `n` starts a new task and `/` goes to the line
 at the bottom. Type there to find a card, or with a card open say what to do:
 `high`, `mine`, `hand to agent`, `wait until friday`,
-`visit tried it, feels slow`, `done shipped in a1b2c3d`.
+`visit tried it, feels slow`, `done shipped in a1b2c3d`,
+`won't do: plans changed`, `duplicate of 1a2b3c4d`.
+
+### Done, or dropped
+
+Not every card you close was work. **Drop** closes one without doing it and
+says why: **won't do** (real, but you chose not to), **invalid** (already
+fixed, can't reproduce, filed by mistake) or **duplicate** (another card
+covers it, and the dropped one links to it). Each has its own color and
+mark, `⊘` `✕` `⧉`, and a dropped card is dashed with its title struck
+through, so a glance at Done today tells shipping from tidying.
+
+The charts count only finished work as finished. Flow hangs the drops
+below its line by reason, cycle time draws them as outlines beside the
+finished bars, and each project shows its share dropped. The Log can show
+one outcome at a time. A card closed as done that turns out not to have
+been work can still be dropped from its pane; it keeps the day it closed.
 
 `Esc` closes the innermost thing open: it leaves the line, a note you are
 editing or the new-task form first, then closes the card, and with nothing
@@ -210,6 +235,7 @@ What you write is signed. A visit typed on the board is logged as
 waybill next --project detour-33   # clear abandoned starts, pick, start, claim
 waybill visit 551e6a8e "handshake done; clock sync next (a1b2c3d)"
 waybill done  551e6a8e "built in baab3e7"      # prints what that freed
+waybill drop  7d2210c4 --invalid "already fixed in 51c83b0"
 ```
 
 `waybill next` is the pick-up protocol in one command. It stops starts whose
@@ -229,8 +255,11 @@ task with its note in one command, `waybill find` searches titles, visits and
 notes before you add, `waybill edit` changes a task's priority, tags, project,
 title or ref, `waybill note` prints, replaces or adds to a task's note,
 `waybill show` prints a task in full,
-`waybill lint` lists open tasks that break the house rules (a title over 50
-characters, an unknown tag, no project), and `waybill --help` has the rest.
+`waybill drop` closes a task that was not done (`--wont`, `--invalid` or
+`--dup-of ID`; it frees what waited on it and leaves each a visit saying
+why), `waybill lint` lists open tasks that break the house rules (a title
+over 50 characters, an unknown tag, no project) and recent closes whose
+closing line reads like a drop, and `waybill --help` has the rest.
 `add` and `ask` refuse a new task that lint would flag, so a bad card never
 reaches the list; `--force` files it anyway.
 
