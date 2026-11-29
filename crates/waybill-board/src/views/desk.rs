@@ -128,6 +128,59 @@ impl DeskView {
                 }
             }
         }
+        // Forks its agents settled themselves: keep the pick, or use
+        // another option and file the rework.
+        if !desk.heads_ups.is_empty() {
+            self.list.append(&label("Picks to look over", &["section"]));
+            for c in &desk.heads_ups {
+                self.list.append(&row(s, c, most, &self.tx));
+                for h in &c.heads_ups {
+                    let why = h
+                        .why
+                        .as_deref()
+                        .map(|w| format!(" Why: {w}"))
+                        .unwrap_or_default();
+                    let line = ui::wrapped(
+                        &format!("{}: went with {}.{why}", h.question, h.pick),
+                        &["small", "why", "heads-up"],
+                        3,
+                    );
+                    self.list.append(&line);
+                }
+                let strip = ui::hbox(6);
+                strip.add_css_class("options");
+                let keep = gtk::Button::with_label("Keep the picks");
+                keep.add_css_class("act");
+                keep.add_css_class("pick");
+                let (tx, uuid) = (self.tx.clone(), c.uuid.clone());
+                keep.connect_clicked(move |_| {
+                    let _ = tx.send_blocking(Msg::Do(Action::Keep(uuid.clone())));
+                });
+                strip.append(&keep);
+                for h in &c.heads_ups {
+                    for option in h.options.iter().filter(|o| **o != h.pick) {
+                        let b = gtk::Button::with_label(&format!("Overturn: {option}"));
+                        b.add_css_class("act");
+                        b.add_css_class("choice");
+                        if let Some(l) = b.child().and_downcast::<gtk::Label>() {
+                            l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                            l.set_max_width_chars(34);
+                        }
+                        b.set_tooltip_text(Some(&format!(
+                            "Overturn {}: file a task to redo it with {option}",
+                            h.question
+                        )));
+                        let (tx, uuid, o) = (self.tx.clone(), c.uuid.clone(), option.clone());
+                        b.connect_clicked(move |_| {
+                            let _ = tx
+                                .send_blocking(Msg::Do(Action::Overturn(uuid.clone(), o.clone())));
+                        });
+                        strip.append(&b);
+                    }
+                }
+                self.list.append(&strip);
+            }
+        }
         if !desk.hands.is_empty() {
             self.list
                 .append(&label("Your hands, by project", &["section"]));
@@ -187,6 +240,13 @@ impl DeskView {
                 "decisions are open"
             },
         ));
+        let ruled = p.picks_taken + p.picks_passed;
+        if ruled > 0 {
+            self.facts.append(&fact(
+                format!("{} of {ruled}", p.picks_taken),
+                "rulings took the agent's pick, over six weeks",
+            ));
+        }
         if let Some(h) = p.decision_hours {
             let shown = if h >= 48.0 {
                 format!("{:.0} d", h / 24.0)

@@ -205,6 +205,7 @@ Open a card and the pane shows what you can do, each button with its key:
 | `e` | Edit the note |
 | `y` | Copy its short uuid, to name the task to an agent |
 | Enter | On a decision: take the agent's pick |
+| `k` | On a card whose agent went ahead on a fork: keep its picks |
 | `a` `b` `c` | On a decision: choose another option. `o` writes your own ruling |
 
 On the Board with no card open, `g` copies the go line of the first project

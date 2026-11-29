@@ -337,14 +337,28 @@ impl Detail {
                 if offer.on {
                     b.add_css_class("on");
                 }
-                let decide = offer.group == "decide";
+                let decide = matches!(offer.group, "decide" | "headsup");
                 if decide {
                     b.set_halign(gtk::Align::Start);
                 }
                 match &row {
                     Some((group, r)) if *group == offer.group => r.append(&b),
                     _ => {
-                        if decide {
+                        if offer.group == "headsup" {
+                            self.body.append(&label("Went ahead", &["section"]));
+                            for h in &c.heads_ups {
+                                let why = h
+                                    .why
+                                    .as_deref()
+                                    .map(|w| format!(" Why: {w}"))
+                                    .unwrap_or_default();
+                                self.body.append(&ui::wrapped(
+                                    &format!("{}: went with {}.{why}", h.question, h.pick),
+                                    &["small", "why"],
+                                    4,
+                                ));
+                            }
+                        } else if decide {
                             self.body.append(&label("Decide", &["section"]));
                             // Why the asking agent picked what it did, or
                             // why it left the choice open.

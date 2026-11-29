@@ -621,6 +621,7 @@ it; the keys work while the pane is open and nothing is being typed.
 | `t` | Add the hands tag, or drop it |
 | `e` | Edit the note in place |
 | Enter | On a decision with a pick: take the pick |
+| `k` | On a card with heads-ups: keep its agent's picks |
 | `a` `b` `c`, `o` | On a decision: rule with that option, or in your own words |
 
 `n` opens the pane as a new-task form. A lane is a drop target:
