@@ -87,6 +87,7 @@ fun Button(text: String, style: String, on: Boolean = false, onClick: () -> Unit
         on -> Triple(c.well, c.accent, c.accent)
         tint != null -> Triple(tint, tint.copy(alpha = 0.08f), tint.copy(alpha = 0.6f))
         style == "go" -> Triple(c.ok, c.ok.copy(alpha = 0.08f), c.ok.copy(alpha = 0.6f))
+        style == "pick" -> Triple(c.bright, c.violet.copy(alpha = 0.3f), c.violet)
         style == "choice" -> Triple(c.bright, c.violet.copy(alpha = 0.08f), c.violet)
         else -> Triple(c.bright, c.tile, c.border)
     }

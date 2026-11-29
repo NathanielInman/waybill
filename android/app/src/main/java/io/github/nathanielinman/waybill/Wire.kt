@@ -53,6 +53,10 @@ data class Card(
     val outcome: String? = null,
     /** The card a duplicate gave way to. */
     val dup_of: String? = null,
+    /** On an open decision: the option the asking agent would take. */
+    val pick: String? = null,
+    /** On an open decision: left to you on purpose, with no pick. */
+    val left_open: Boolean = false,
 ) {
     val short: String get() = uuid.take(8)
     val open: Boolean get() = ended == null
@@ -268,6 +272,8 @@ data class Screen(
     val projects: Map<String, String> = emptyMap(),
     /** Every outcome, in legend order. */
     val outcomes: List<OutcomeLine> = emptyList(),
+    /** Every project by what it needs. */
+    val roster: RosterLine = RosterLine(),
 ) {
     private val byUuid: Map<String, Card> by lazy { snapshot.cards.associateBy { it.uuid } }
 
@@ -275,6 +281,48 @@ data class Screen(
 
     fun cards(uuids: List<String>): List<Card> = uuids.mapNotNull { byUuid[it] }
 }
+
+/** A decision and the option its asking agent would take. */
+@Serializable
+data class Pick(val uuid: String, val option: String)
+
+/** One project on the roster, as `wire::RosterRow` sends it. */
+@Serializable
+data class RosterRow(
+    val project: String,
+    /** send, call, hands, running or waiting. */
+    val verdict: String,
+    val ready: Int = 0,
+    val doing: Int = 0,
+    val decisions: Int = 0,
+    val hands: Int = 0,
+    val held: Int = 0,
+    val parked: Int = 0,
+    /** The card the verdict is about. */
+    val lead: String? = null,
+    val frees: Int = 0,
+    /** A live session holds one of its cards. */
+    val running: Boolean = false,
+    val who: String? = null,
+    /** The open decisions that carry a pick, each with it. */
+    val picks: List<Pick> = emptyList(),
+    /** The verdict's chip: "Send Claude". */
+    val name: String,
+    /** The line under its bar. */
+    val counts: String = "",
+    /** What Send copies, when an agent can be sent. */
+    val go: String? = null,
+) {
+    val open: Int get() = ready + doing + decisions + hands + held + parked
+}
+
+@Serializable
+data class RosterLine(
+    val tally: String = "",
+    val rows: List<RosterRow> = emptyList(),
+    val waiting: List<String> = emptyList(),
+    val most: Int = 1,
+)
 
 /** The short version, for the widget, the tile and notifications. */
 @Serializable

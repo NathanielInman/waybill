@@ -54,9 +54,9 @@ fun HeadlineText(h: Headline, modifier: Modifier = Modifier) {
     )
 }
 
-/** A decision's options, one tap each. */
+/** A decision's options, one tap each, the asking agent's [pick] set apart. */
 @Composable
-fun Options(uuid: String, options: List<String>, acts: Acts, limit: Int = 4) {
+fun Options(uuid: String, options: List<String>, acts: Acts, limit: Int = 4, pick: String? = null) {
     val c = LocalColors.current
     FlowRow(
         Modifier.fillMaxWidth().padding(start = 4.dp),
@@ -68,7 +68,7 @@ fun Options(uuid: String, options: List<String>, acts: Acts, limit: Int = 4) {
                 Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .border(1.dp, c.violet, RoundedCornerShape(8.dp))
-                    .background(c.violet.copy(alpha = 0.08f))
+                    .background(c.violet.copy(alpha = if (option == pick) 0.3f else 0.08f))
                     .clickable { acts.say("rule $option", uuid) }
                     .padding(horizontal = 10.dp, vertical = 7.dp),
             ) {
@@ -124,6 +124,7 @@ fun DeskView(screen: Screen, acts: Acts) {
         verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
         item { HeadlineText(screen.headline, Modifier.padding(bottom = 4.dp)) }
+        item { Roster(screen, acts) }
         val alarms = screen.cards(screen.drawer.alarms)
         if (alarms.isNotEmpty()) {
             item { Section("Something broke") }
@@ -141,7 +142,7 @@ fun DeskView(screen: Screen, acts: Acts) {
                 item(key = card.uuid) {
                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         DeskRow(screen, card, d.most, acts)
-                        Options(card.uuid, screen.options[card.uuid].orEmpty(), acts)
+                        Options(card.uuid, screen.options[card.uuid].orEmpty(), acts, pick = card.pick)
                     }
                 }
             }

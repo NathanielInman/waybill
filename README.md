@@ -110,7 +110,7 @@ app.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><img src="docs/assets/screens/android/desk.png" alt="The Desk on a phone: the headline, the tasks that free the most with bars, and decisions with their options as buttons."><br><b>Desk</b> is home: what waits on you, and what each of those frees. A decision's options are one tap each.</td>
+    <td width="33%" valign="top"><img src="docs/assets/screens/android/desk.png" alt="The Desk on a phone: the headline, the projects with their verdicts and Send buttons, then the tasks that free the most with bars."><br><b>Desk</b> is home: which project an agent can take (Send copies the go line), what waits on you, and what each of those frees. A decision's options are one tap each.</td>
     <td width="33%" valign="top"><img src="docs/assets/screens/android/board.png" alt="The Board on a phone: a strip of lanes with their counts and the Doing lane's cards, each naming who holds it."><br><b>Board</b>, one lane at a time. Swipe a card right to finish it, left to start or stop it.</td>
     <td width="33%" valign="top"><img src="docs/assets/screens/android/card.png" alt="A card open as a sheet: Start, Done, Visit and Park, the priorities, what it frees, its note with a checklist and its visits."><br><b>A card</b> slides up with the buttons the board shows, from the same list in the core.</td>
   </tr>
