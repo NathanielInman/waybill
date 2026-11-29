@@ -169,9 +169,14 @@ gtk4-layer-shell and Taskwarrior.
 git clone https://github.com/NathanielInman/waybill && cd waybill
 cargo build --release
 install -Dm755 target/release/waybill target/release/waybill-board -t ~/.local/bin
-install -Dm644 packaging/io.github.nathanielinman.Waybill.desktop -t ~/.local/share/applications
+mkdir -p ~/.local/share/applications
+sed "s|^Exec=|Exec=$HOME/.local/bin/|" packaging/io.github.nathanielinman.Waybill.desktop \
+  > ~/.local/share/applications/io.github.nathanielinman.Waybill.desktop
 waybill doctor
 ```
+
+The launcher entry names the board by its full path because app launchers
+run with the session's `PATH`, which usually leaves out `~/.local/bin`.
 
 Waybill keeps a task's marker in a `ref` field and a dropped task's reason
 in `resolution` and `dupof`, so the taskrc needs:
@@ -185,7 +190,8 @@ uda.dupof.type=string
 
 `waybill doctor` checks those, Taskwarrior 3 and its data location, the
 config, the notes folder, the waybar module, GTK 4 and gtk4-layer-shell, and
-the launcher entry, and exits 1 when something is broken.
+the launcher entry (that a launcher can find the board), and exits 1 when
+something is broken.
 
 Then `waybill-board`, or `waybill-board --demo` to look around first.
 
