@@ -188,18 +188,28 @@ fn an_agent_and_a_person_work_a_list() {
             priority: Some('M'),
             ..Default::default()
         },
-        &["10% for a week".into(), "No discount".into()],
-        Some("Launch is Friday."),
+        &agent::Ask {
+            options: vec!["No discount".into()],
+            pick: Some("10% for a week".into()),
+            why: Some("It worked last time.".into()),
+            context: Some("Launch is Friday.".into()),
+            ..Default::default()
+        },
     )
     .unwrap();
     let note = act::read_note(desk.notes.as_ref().unwrap(), &asked.uuid).unwrap();
-    assert_eq!(
-        waybill_core::note::options(&note),
-        ["10% for a week", "No discount"]
-    );
+    let choices = waybill_core::note::choices(&note);
+    assert_eq!(choices.options, ["10% for a week", "No discount"]);
+    assert_eq!(choices.pick.as_deref(), Some("10% for a week"));
+    assert_eq!(choices.why.as_deref(), Some("It worked last time."));
     let snap = desk.snapshot(now).unwrap();
     let card = snap.card(&asked.uuid).unwrap();
     assert!(card.decision && card.yours && card.has_note);
+    assert_eq!(
+        card.pick.as_deref(),
+        Some("10% for a week"),
+        "the read fills in the pick"
+    );
     agent::rule(&desk, &asked.uuid, "10% for a week", now).unwrap();
     let snap = desk.snapshot(now).unwrap();
     let card = snap.card(&asked.uuid).unwrap();

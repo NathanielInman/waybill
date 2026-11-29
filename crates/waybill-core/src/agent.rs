@@ -61,7 +61,16 @@ pub struct Brief {
     pub frees: Vec<Named>,
     pub waits_on: Vec<Named>,
     pub hold: Option<Hold>,
+    /// The house rule for a fork that is the user's, repeated at every
+    /// pick-up so the session meets it when it matters.
+    pub asking: &'static str,
 }
+
+/// What a brief says about asking the user.
+pub const ASKING: &str = "When the work forks on a choice that is the user's, file it with \
+    `waybill ask --pick \"<the option you would take>\" --why \"...\" --option ...` and move on to \
+    other ready work. Leave out --pick only for a choice that needs their judgment: \
+    `--open --why \"...\"`. Don't stop to ask in the chat.";
 
 /// A start that `next` found abandoned and stopped.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -115,6 +124,73 @@ pub struct Asked {
     pub uuid: String,
     pub title: String,
     pub options: Vec<String>,
+    /// The option the asking agent would take.
+    pub pick: Option<String>,
+}
+
+/// What an agent asks the user: the choices, and either the one it would
+/// take and why, or why it leaves the question open.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Ask {
+    pub options: Vec<String>,
+    /// The option the agent would take. It goes first, whether or not it
+    /// is also among `options`.
+    pub pick: Option<String>,
+    /// Why the pick, or why there is none.
+    pub why: Option<String>,
+    /// No pick: the choice needs the user's judgment.
+    pub open: bool,
+    /// What hangs on it, in a sentence or two.
+    pub context: Option<String>,
+}
+
+impl Ask {
+    /// The choices in the order the note lists them, the pick first.
+    /// Refuses an ask that neither picks nor says why it can't.
+    pub fn choices(&self) -> anyhow::Result<Vec<String>> {
+        let clean = |s: &str| s.trim().to_string();
+        let why = self.why.as_deref().is_some_and(|w| !w.trim().is_empty());
+        let mut out: Vec<String> = Vec::new();
+        match (&self.pick, self.open) {
+            (Some(_), true) => bail!("an ask either has a --pick or is --open, not both"),
+            (Some(p), false) => out.push(clean(p)),
+            (None, true) if !why => {
+                bail!("an open question says why it has no pick: --open --why \"...\"")
+            }
+            (None, true) => {}
+            (None, false) => bail!(
+                "say which option you would take with --pick, or leave it to the user with \
+                 --open --why \"...\""
+            ),
+        }
+        for o in &self.options {
+            if !o.trim().is_empty() && !out.iter().any(|x| x.eq_ignore_ascii_case(o.trim())) {
+                out.push(clean(o));
+            }
+        }
+        if out.len() < 2 {
+            bail!("a decision needs at least two choices, the pick among them");
+        }
+        Ok(out)
+    }
+
+    /// The note's `## Options` section.
+    fn section(&self) -> anyhow::Result<String> {
+        let mut out = String::from("## Options\n\n");
+        for (i, o) in self.choices()?.iter().enumerate() {
+            let mark = if i == 0 && self.pick.is_some() {
+                format!(" {}", crate::note::PICK_MARK)
+            } else {
+                String::new()
+            };
+            out.push_str(&format!("- {o}{mark}\n"));
+        }
+        if let Some(why) = self.why.as_deref().map(str::trim).filter(|w| !w.is_empty()) {
+            let word = if self.open { "Open" } else { "Why" };
+            out.push_str(&format!("\n{word}: {why}\n"));
+        }
+        Ok(out)
+    }
 }
 
 impl Desk {
@@ -187,6 +263,7 @@ impl Desk {
             frees: named(&c.frees),
             waits_on: named(&c.waits_on),
             hold: c.hold.clone(),
+            asking: ASKING,
         }
     }
 }
@@ -275,8 +352,8 @@ pub fn go_line(project: &str) -> String {
     format!(
         "Work the {project} project: run `waybill next --project {project}`, finish what it \
          hands you, and keep going until nothing is ready. When the work forks on a choice \
-         that is mine, file it with `waybill ask` and move on to the next ready task instead \
-         of asking me here."
+         that is mine, file it with `waybill ask --pick` (the option you would take, with \
+         --why) and move on to the next ready task instead of asking me here."
     )
 }
 
@@ -647,22 +724,10 @@ pub fn drop(
     })
 }
 
-fn options_section(options: &[String]) -> String {
-    let mut out = String::from("## Options\n\n");
-    for o in options {
-        out.push_str(&format!("- {}\n", o.trim()));
-    }
-    out
-}
-
 /// Files a new decision for the user: a task of theirs, tagged as a
 /// decision, with its options in the note.
-pub fn ask_new(
-    desk: &Desk,
-    mut new: NewTask,
-    options: &[String],
-    context: Option<&str>,
-) -> anyhow::Result<Asked> {
+pub fn ask_new(desk: &Desk, mut new: NewTask, ask: &Ask) -> anyhow::Result<Asked> {
+    let section = ask.section()?;
     let dir = desk
         .notes
         .as_ref()
@@ -677,28 +742,22 @@ pub fn ask_new(
     }
     let uuid = act::add(&desk.cfg, &new)?;
     let mut note = format!("# {}\n", new.title.trim());
-    if let Some(c) = context.filter(|c| !c.trim().is_empty()) {
+    if let Some(c) = ask.context.as_deref().filter(|c| !c.trim().is_empty()) {
         note.push_str(&format!("\n{}\n", c.trim()));
     }
-    if !options.is_empty() {
-        note.push_str(&format!("\n{}", options_section(options)));
-    }
+    note.push_str(&format!("\n{section}"));
     act::write_note(dir, &uuid, &note)?;
     Ok(Asked {
         uuid,
         title: new.title.trim().to_string(),
-        options: options.to_vec(),
+        options: ask.choices()?,
+        pick: ask.pick.as_deref().map(|p| p.trim().to_string()),
     })
 }
 
 /// Turns an existing task into a decision for the user.
-pub fn ask_about(
-    desk: &Desk,
-    id: &str,
-    options: &[String],
-    context: Option<&str>,
-    now: i64,
-) -> anyhow::Result<Asked> {
+pub fn ask_about(desk: &Desk, id: &str, ask: &Ask, now: i64) -> anyhow::Result<Asked> {
+    let options = ask.section()?;
     let dir = desk
         .notes
         .as_ref()
@@ -711,15 +770,16 @@ pub fn ask_about(
     }
     act::modify(&desk.cfg, &card.uuid, &changes)?;
     let mut section = String::new();
-    if let Some(c) = context.filter(|c| !c.trim().is_empty()) {
+    if let Some(c) = ask.context.as_deref().filter(|c| !c.trim().is_empty()) {
         section.push_str(&format!("{}\n\n", c.trim()));
     }
-    section.push_str(&options_section(options));
+    section.push_str(&options);
     act::append_note(dir, &card.uuid, &section)?;
     Ok(Asked {
         uuid: card.uuid.clone(),
         title: card.title.clone(),
-        options: options.to_vec(),
+        options: ask.choices()?,
+        pick: ask.pick.as_deref().map(|p| p.trim().to_string()),
     })
 }
 

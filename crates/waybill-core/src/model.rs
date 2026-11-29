@@ -197,6 +197,14 @@ pub struct Card {
     /// Who holds a started card. Filled in from the claims, after the build.
     #[serde(default)]
     pub hold: Option<crate::claim::Hold>,
+    /// On an open decision: the option the agent that asked would take.
+    /// Filled in from the note, after the build.
+    #[serde(default)]
+    pub pick: Option<String>,
+    /// On an open decision: the agent left it to the user on purpose, and
+    /// said why.
+    #[serde(default)]
+    pub left_open: bool,
 }
 
 impl Card {
@@ -288,11 +296,30 @@ impl Snapshot {
     }
 }
 
+/// Fills in each open decision's pick from its note. `read` gives a
+/// card's note text.
+pub fn read_choices(snap: &mut Snapshot, read: impl Fn(&Card) -> Option<String>) {
+    for c in snap
+        .cards
+        .iter_mut()
+        .filter(|c| c.decision && c.ended.is_none() && c.has_note)
+    {
+        if let Some(md) = read(c) {
+            let ch = crate::note::choices(&md);
+            c.left_open = ch.pick.is_none() && ch.open.is_some();
+            c.pick = ch.pick;
+        }
+    }
+}
+
 /// What a project needs, as the roster says it. A project gets the first
 /// verdict that fits, in the order listed here.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Verdict {
+    /// Every open decision carries the asking agent's pick: one click
+    /// takes them all.
+    Picks,
     /// A live session holds one of its cards: leave it be.
     Running,
     /// Ready work and nobody on it: an agent can be sent.
@@ -307,8 +334,9 @@ pub enum Verdict {
 
 impl Verdict {
     /// The order the roster lists them in.
-    pub const ALL: [Verdict; 5] = [
+    pub const ALL: [Verdict; 6] = [
         Verdict::Send,
+        Verdict::Picks,
         Verdict::Call,
         Verdict::Hands,
         Verdict::Running,
@@ -317,6 +345,7 @@ impl Verdict {
 
     pub fn id(self) -> &'static str {
         match self {
+            Verdict::Picks => "picks",
             Verdict::Running => "running",
             Verdict::Send => "send",
             Verdict::Call => "call",
@@ -328,6 +357,7 @@ impl Verdict {
     /// What the roster's chip says.
     pub fn name(self) -> &'static str {
         match self {
+            Verdict::Picks => "Take picks",
             Verdict::Running => "Running",
             Verdict::Send => "Send Claude",
             Verdict::Call => "Your call",
@@ -356,8 +386,19 @@ pub struct ProjectGlance {
     /// The open cards the verdict's own work would free: the ready cards'
     /// when sending, the user's cards' when they wait on the user.
     pub frees: usize,
+    /// A live session holds one of its cards, whatever the verdict.
+    pub running: bool,
     /// Who holds the running card.
     pub who: Option<String>,
+    /// The open decisions that carry a pick, each with it.
+    pub picks: Vec<Pick>,
+}
+
+/// A decision and the option its asking agent would take.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Pick {
+    pub uuid: String,
+    pub option: String,
 }
 
 impl ProjectGlance {
@@ -411,7 +452,23 @@ pub fn glance(s: &Snapshot) -> Vec<ProjectGlance> {
                 yours.iter().partition(|c| c.decision);
             let free_hands: Vec<&Card> = hands.iter().filter(|c| !c.blocked).copied().collect();
             let run = doing.iter().find(|c| running(c));
-            let (verdict, lead, frees) = if let Some(c) = run {
+            let picks: Vec<Pick> = decisions
+                .iter()
+                .filter_map(|c| {
+                    Some(Pick {
+                        uuid: c.uuid.clone(),
+                        option: c.pick.clone()?,
+                    })
+                })
+                .collect();
+            let (verdict, lead, frees) = if !decisions.is_empty() && picks.len() == decisions.len()
+            {
+                (
+                    Verdict::Picks,
+                    decisions.first().copied(),
+                    freed(&decisions),
+                )
+            } else if let Some(c) = run {
                 (Verdict::Running, Some(*c), 0)
             } else if !ready.is_empty() {
                 (Verdict::Send, ready.first().copied(), freed(&ready))
@@ -437,10 +494,12 @@ pub fn glance(s: &Snapshot) -> Vec<ProjectGlance> {
                 parked: of(Lane::Parked).len(),
                 lead: lead.map(|c| c.uuid.clone()),
                 frees,
+                running: run.is_some(),
                 who: run
                     .and_then(|c| c.hold.as_ref())
                     .map(|h| h.who.clone())
                     .filter(|w| !w.is_empty()),
+                picks,
             }
         })
         .collect()
@@ -647,6 +706,8 @@ pub fn build(
             waits_on: t.depends.iter().filter(|d| open(d)).cloned().collect(),
             activity,
             hold: None,
+            pick: None,
+            left_open: false,
         });
     }
     // Newest first; within one second, a close reads above its visit.
@@ -934,6 +995,39 @@ pub(crate) mod tests {
             "a card the user started leaves the project free for an agent"
         );
 
+        // A pick on every decision makes it one click, even ahead of a
+        // running session; a decision without one is still the user's call.
+        let mut picked = s.clone();
+        picked
+            .cards
+            .iter_mut()
+            .find(|c| c.uuid == "ask")
+            .unwrap()
+            .pick = Some("Mapbox".into());
+        let atlas = of(&glance(&picked), "atlas");
+        assert_eq!(
+            (
+                atlas.verdict,
+                atlas.picks.len(),
+                atlas.picks[0].option.as_str()
+            ),
+            (Verdict::Picks, 1, "Mapbox")
+        );
+        let mut both = roster_world();
+        let mut ask2 = task("ask2", "Name the tiles");
+        ask2.project = Some("moon".into());
+        ask2.tags = vec!["decision".into()];
+        both.push(ask2);
+        let mut b = build(
+            &both,
+            &HashSet::new(),
+            &Rules::default(),
+            NOW,
+            Zone::Fixed(0),
+        );
+        b.cards.iter_mut().find(|c| c.uuid == "ask2").unwrap().pick = Some("Coast".into());
+        assert_eq!(of(&glance(&b), "moon").verdict, Verdict::Picks);
+
         // A session that is gone no longer runs the project.
         let stale = crate::claim::Hold {
             state: crate::claim::HoldState::Stale,
@@ -951,6 +1045,27 @@ pub(crate) mod tests {
             of(&glance(&s), "moon").who.as_deref(),
             Some("claude in moon (main)")
         );
+    }
+
+    #[test]
+    fn a_decision_carries_its_pick_from_the_note() {
+        let mut s = build(
+            &roster_world(),
+            &HashSet::from(["ask".to_string()]),
+            &Rules::default(),
+            NOW,
+            Zone::Fixed(0),
+        );
+        read_choices(&mut s, |_| {
+            Some("## Options\n\n- Mapbox (pick)\n- Self-host\n\nWhy: no servers to run.\n".into())
+        });
+        assert_eq!(s.card("ask").unwrap().pick.as_deref(), Some("Mapbox"));
+        assert!(!s.card("ask").unwrap().left_open);
+        read_choices(&mut s, |_| {
+            Some("## Options\n\n- A\n- B\n\nOpen: taste\n".into())
+        });
+        let ask = s.card("ask").unwrap();
+        assert_eq!((ask.pick.as_deref(), ask.left_open), (None, true));
     }
 
     #[test]

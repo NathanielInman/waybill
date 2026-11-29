@@ -79,7 +79,8 @@ fn a_phone_settles_a_decision() {
 
     let asked = waybill(&dir)
         .args(["ask", "--json", "--project", "storefront"])
-        .args(["--option", "Keep 4 s", "--option", "Lower it to 2 s"])
+        .args(["--pick", "Keep 4 s", "--why", "every class was balanced on it"])
+        .args(["--option", "Lower it to 2 s"])
         .args(["--", "Settle the global cooldown"])
         .output()
         .unwrap();

@@ -95,6 +95,9 @@ pub fn snapshot(cfg: &Config, notes: Option<&Path>, now: i64, zone: Zone) -> Sna
             let noted = notes.map(noted).unwrap_or_default();
             let mut snap = crate::model::build(&tasks, &noted, &rules(cfg), now, zone);
             crate::claim::apply(&mut snap, &crate::claim::list(), crate::claim::boot_time());
+            if let Some(dir) = notes {
+                crate::model::read_choices(&mut snap, |c| crate::act::read_note(dir, &c.uuid));
+            }
             snap
         }
         Err(e) => Snapshot::failed(now, zone, format!("{e:#}")),

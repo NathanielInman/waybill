@@ -179,13 +179,16 @@ the way a card gets the first lane that fits (`model::glance`):
 
 | Verdict | Rule |
 |---|---|
+| Take picks | It has open decisions, and every one carries the asking agent's pick. |
 | Running | One of its started cards is held by a live session, or started with no claim since the boot. A card the user started at the board does not count: an agent can still be sent. |
 | Send | It has ready cards. |
-| Your call | It has an open decision. |
+| Your call | It has an open decision with no pick. |
 | Your hands | It has a hands card that nothing holds. |
 | Waiting | None of the above: parked, held by other work, or the user's cards can't start yet. |
 
-Send comes before Your call and Your hands because the roster's first
+Take picks comes first because taking every pick is one click and frees
+whatever the decisions held, running session or not. Send comes before
+Your call and Your hands because the roster's first
 question is where an agent can go; a Send row still says "+1 decision" or
 "+2 of yours" when the user has something there too. Each row carries the
 project's counts by lane, the card the verdict is about (the one running,
@@ -193,7 +196,8 @@ the most urgent ready card, the decision or hands card that frees the
 most) and what that work frees: the union of what the ready cards free when
 sending, of what the user's cards hold otherwise.
 
-`plan::roster` orders them: Send, Your call, Your hands, Running, each by
+`plan::roster` orders them: Send, Take picks, Your call, Your hands,
+Running, each by
 what it frees, then by ready cards, then by size. Waiting projects are only
 named. Every row's lane bar is drawn to one scale, the largest project's
 open count.
@@ -201,7 +205,9 @@ open count.
 The **go line** (`agent::go_line`) is what Send copies: "Work the
 `<project>` project: run `waybill next --project <project>`, finish what it
 hands you, and keep going until nothing is ready", with the rule to file a
-fork as `waybill ask` and move on rather than ask in the chat.
+fork as `waybill ask --pick` and move on rather than ask in the chat. Every
+brief `waybill next` and `waybill start` print repeats that rule as
+`asking`.
 
 ### What a card frees
 
@@ -479,6 +485,28 @@ and the decision tag, and a note whose `## Options` section lists the
 choices. Given an existing task instead of a title, it tags that task and
 appends the options to its note.
 
+Almost every time, the user takes the option the asking agent would have
+taken, so an ask carries that **pick**: `--pick O` (with `--why TEXT`) puts
+O first in the list, marked `(pick)`, with a `Why:` line under the list.
+A choice that really needs the user's judgment says so instead with `--open
+--why TEXT`, written as an `Open:` line. An ask with neither is refused.
+
+```markdown
+## Options
+
+- Keep 4 s (pick)
+- Lower it to 2 s
+
+Why: every class was balanced against 4 s.
+```
+
+`note::choices` reads the section; each read of the list fills in
+`pick` (and `left_open`) on open decision cards from their notes, so the
+roster, the board, the drawer and the phone all know the pick. Every screen
+shows it first and set apart, the card pane binds it to Enter and shows the
+why, and a Take picks tile on the roster rules every decision of that
+project with its pick in one click.
+
 A ruling (`waybill rule`, an option button, or `o` in the card pane):
 
 1. logs a visit "Nate: <choice>";
@@ -518,7 +546,8 @@ each with its outcome. One export feeds the search and the lane each hit reports
 characters), `title-period`, `tag-unknown` (not a hands tag, the decision
 tag or one of `lint.tags`), `no-project`, `project-unknown` (when
 `lint.projects` is set; a dotted project passes if its family is listed) and
-`no-priority`. It also reads the closing line of every task closed as done in
+`no-priority`. It flags `ask-no-pick` on an open decision whose note
+neither marks a pick nor says `Open:` why. It also reads the closing line of every task closed as done in
 the last 14 days and flags `done-as-drop` when it reads like a drop
 ("superseded", "won't do", "already fixed", "duplicate of" and the like),
 naming the `waybill drop` that fixes it. `waybill add` and `waybill ask` hold a new task to the same

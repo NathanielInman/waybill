@@ -53,7 +53,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "41d0c2a3-27c1-4c6f-a4a3-550b6e137ebb",
@@ -103,7 +105,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8bd77757-6d10-4b43-a5d4-bf2884f97245",
@@ -170,7 +174,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "d04a578a-69d0-40b3-a0cc-567ed4d560c8",
@@ -216,7 +222,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "9974ad9c-e933-4ebb-a33f-c0d640c1e511",
@@ -283,7 +291,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "bb853ad8-9a78-4400-acc7-7a5cb7226697",
@@ -331,7 +341,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "af66a82e-6ebc-47ca-a0ff-5069a99413b7",
@@ -386,7 +398,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "69b800b1-5913-4b6c-af33-7bc05feefdc7",
@@ -434,7 +448,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3b5dd577-defa-4043-a15b-b30eb6973f6e",
@@ -489,7 +505,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a32ac0ec-772c-4a8e-a85d-df22ede0b0ae",
@@ -537,7 +555,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "23cf876b-ec04-4557-a9f9-d81936f7f4f0",
@@ -592,7 +612,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "220cecf6-687c-4e57-a14a-4b621a478869",
@@ -647,7 +669,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "75412978-05ed-4e13-a4dd-6b5dd32bb3d3",
@@ -695,7 +719,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a69a899c-ed00-49a6-a164-38eb569e1977",
@@ -764,7 +790,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "ab0b1f20-dfd3-4aff-ad7d-aef3fe104df8",
@@ -822,7 +850,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "1865ab4b-9992-43ba-ab1d-3b02477d58e4",
@@ -868,7 +898,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b650db2a-78be-4cea-a9ad-c5bf5b6f3d1b",
@@ -931,7 +963,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4b206309-af29-4a06-aa0f-ce1fbd07166a",
@@ -1000,7 +1034,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3584d4d0-a49e-4d04-af5f-9a97493d988b",
@@ -1055,7 +1091,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c061b0af-c8d0-4d07-a03a-5a8b9d46b00e",
@@ -1119,7 +1157,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b8b41ff9-89a0-4abf-a6a1-268801b4d53d",
@@ -1174,7 +1214,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "396c402d-0131-46fb-a40c-682631bbda93",
@@ -1227,7 +1269,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "ad18e802-0c16-4f4a-a142-ea7aadedba67",
@@ -1289,7 +1333,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c7ce9374-5626-4fab-a207-0c22df385517",
@@ -1353,7 +1399,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "edf2a0fd-bdcc-4a03-a1f8-6ba5e562c120",
@@ -1408,7 +1456,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "e9c9d755-a388-4188-a760-1a239c2019d0",
@@ -1470,7 +1520,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "92f3a3ea-e6ea-4eba-ac66-9fa522c00d15",
@@ -1539,7 +1591,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "86af5538-93f5-4d9e-a809-04fc97bb7b92",
@@ -1592,7 +1646,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8038b059-2d2a-409e-a104-7b96b08c392e",
@@ -1645,7 +1701,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "2254d58a-e075-4a56-aba3-f8311fcb6c47",
@@ -1712,7 +1770,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "38ddd9da-5ca0-490b-a12b-2a7dda83af6c",
@@ -1758,7 +1818,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "33ebdd10-4b5e-4b97-a458-939456887014",
@@ -1820,7 +1882,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "9bd5396a-d172-45b7-a4bf-0044cfca1269",
@@ -1889,7 +1953,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c63e778f-e46a-46eb-aae3-8b85da3d968c",
@@ -1956,7 +2022,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a58f49fa-b7c0-426f-a089-a00efd3e519b",
@@ -2011,7 +2079,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "cb0b955b-7062-4783-ac9d-65594b5d0ed7",
@@ -2075,7 +2145,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "dace4833-b4a4-4fe3-a2ab-d679741efa0d",
@@ -2135,7 +2207,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3666f835-fc22-4bd6-a2c3-b7a2c5e78d26",
@@ -2193,7 +2267,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "dad29646-84a2-4a80-ae38-22daeb3d9a18",
@@ -2262,7 +2338,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4bf7ebe6-014a-4f83-a58f-900b98eae0d4",
@@ -2310,7 +2388,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "cd9cff5c-e7c3-4e4b-a9fb-f51b6466b6a1",
@@ -2356,7 +2436,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "6f4c3ad0-31fa-492f-af6f-35cb2253b372",
@@ -2416,7 +2498,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "90959413-eb11-41b2-ad35-68ed7de0e9e9",
@@ -2467,7 +2551,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "008fa97f-0846-48cf-a04d-3f3bb76d3d7b",
@@ -2524,7 +2610,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c9524189-fa0a-4886-a35e-4f10b6d5d90a",
@@ -2588,7 +2676,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "9c370508-a099-4df3-ad68-6f8f0fc02b71",
@@ -2657,7 +2747,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8b91c59f-46e6-4e75-aa57-5b297ae8f8cc",
@@ -2710,7 +2802,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "0af94fe6-4641-4606-ab05-2a38ad50c9af",
@@ -2756,7 +2850,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "de1cbe28-82a0-43f0-a148-b29216d6408f",
@@ -2823,7 +2919,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "98d0d124-51f0-4a29-a2f1-ab3114c6dab5",
@@ -2879,7 +2977,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b5e71077-c06b-47f3-aa3b-1971534976c2",
@@ -2946,7 +3046,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "ce9298dc-c32e-4e74-aca3-77e3b5a80d94",
@@ -2999,7 +3101,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "0c1422f2-dcb3-43b7-a5a0-0b2c3b0a7903",
@@ -3049,7 +3153,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "349735d6-2c67-4791-ae14-448c5da6781e",
@@ -3100,7 +3206,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "6c4ae69c-242f-4c6d-aba4-eb1d0c92a7ae",
@@ -3162,7 +3270,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "5db21dfe-6c3c-4c56-a329-84ecb361eb80",
@@ -3227,7 +3337,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "18ee09bb-df25-4ca8-ad82-42b45eea0baa",
@@ -3294,7 +3406,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "eef5b27d-8640-4e79-a030-2f4bd09f1dab",
@@ -3342,7 +3456,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "125ef9bf-6f54-4ead-ad5c-3aa9e1f6b834",
@@ -3411,7 +3527,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "e40f971d-2c00-4222-a5ac-3e8f8029d9c4",
@@ -3480,7 +3598,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "6019f996-d465-4a4b-a134-68b90d19e8e8",
@@ -3545,7 +3665,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "df835670-4029-447f-af62-35efa3a9ba63",
@@ -3614,7 +3736,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "72f9f462-0d22-4f5c-a08f-0c02282514e7",
@@ -3674,7 +3798,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "e4c6272a-01cd-47a4-ab32-0ca0d380e78f",
@@ -3743,7 +3869,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "11bddea0-7601-4f3b-aeb8-17b4db5b78f3",
@@ -3810,7 +3938,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a0b78ead-1ffa-471f-a568-813837a5e7f2",
@@ -3863,7 +3993,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "00ba2080-ffad-4ebe-a13f-78c9c6b915fa",
@@ -3918,7 +4050,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b799440a-2718-4373-aa66-550735b2d791",
@@ -3964,7 +4098,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "1c36fc7b-0133-4d2c-a6d2-0766daf94427",
@@ -4031,7 +4167,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c8405fc6-deb6-423f-af9c-f4ceec9fc505",
@@ -4079,7 +4217,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b96c02e0-2049-4821-af2a-fb8439ce62dc",
@@ -4139,7 +4279,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "188b168c-390e-4e6f-ac34-8c661686843e",
@@ -4195,7 +4337,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "73b57e9e-4c78-48d3-afa6-abc2fc93110d",
@@ -4241,7 +4385,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a832d112-90bd-4dd8-a2ee-0572e4cf4b29",
@@ -4296,7 +4442,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4aa0bde3-bf70-4a82-aaf6-80c3f4a272b6",
@@ -4344,7 +4492,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b0b8cd03-843c-4cab-aa39-bc4a0d627209",
@@ -4404,7 +4554,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "f44cd5c4-fe9a-4824-abbe-f62597282afa",
@@ -4457,7 +4609,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3c563937-93da-4bc4-a15d-b03aa8920377",
@@ -4512,7 +4666,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "140e1d11-c943-41fb-aaff-299820e6b2c6",
@@ -4560,7 +4716,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "dfdb34e5-6ec0-4a86-a199-a540d4fd6530",
@@ -4629,7 +4787,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4a136a49-13f9-46aa-a314-19f4321b7aa1",
@@ -4677,7 +4837,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "5c50431e-c428-456c-af70-5dea1c27c993",
@@ -4730,7 +4892,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "96362517-d2bc-4697-a88c-7f0fa337ff9d",
@@ -4778,7 +4942,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "7997b2f4-cf2c-45b4-af76-7738789a0770",
@@ -4849,7 +5015,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c753c2c2-0a2d-410a-a173-00e320367867",
@@ -4914,7 +5082,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4ab97921-db5e-4be0-a29b-c3ecc7b9192d",
@@ -4979,7 +5149,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "544ac74a-d44e-4853-ae43-b29eeb375f89",
@@ -5032,7 +5204,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "eb09a4c4-1b57-4b2d-ac98-21feae33c318",
@@ -5094,7 +5268,9 @@
           3,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "aa239486-cdd2-4799-ab4b-e0d9328dc31f",
@@ -5156,7 +5332,9 @@
           3,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "cc00af02-47de-48f7-a377-02157f7f45b2",
@@ -5206,7 +5384,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "431cc942-9c74-4001-a416-8f9713be51ca",
@@ -5271,7 +5451,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "99241953-6693-4e42-af75-2ec879c64e3a",
@@ -5326,7 +5508,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "ca8d40ac-9838-432b-af90-b149fd120619",
@@ -5393,7 +5577,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b7b5c866-5368-4baf-ac86-818669666302",
@@ -5455,7 +5641,9 @@
           3,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "48d040e3-b652-4182-a418-f45c76e425cd",
@@ -5506,7 +5694,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8c800c11-e543-407f-ad55-49995cf2c3ed",
@@ -5575,7 +5765,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4954f0fc-717e-4840-a9c8-238ca700c891",
@@ -5642,7 +5834,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "793f8e50-e29a-4660-abed-52f28202aacb",
@@ -5702,7 +5896,9 @@
           3,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "f90de04d-386d-4f55-ab60-7a6e3f930cb4",
@@ -5748,7 +5944,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3c9e1fb2-18ef-4353-a181-19cd8daedc62",
@@ -5794,7 +5992,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "6e52fa69-f17e-4f34-afca-09b432320459",
@@ -5840,7 +6040,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "4edb1fd2-919d-43a7-a09d-3d5862020bc8",
@@ -5893,7 +6095,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "65f24d1b-4489-4b67-ad0e-ca281e0ef072",
@@ -5941,7 +6145,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "1624c6eb-dab6-474d-afd0-672bd54ed22a",
@@ -5989,7 +6195,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8726047e-151e-406a-abfe-21e0f74ebb19",
@@ -6037,7 +6245,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "60e54f82-5193-49c6-a966-01bc01b617cd",
@@ -6102,7 +6312,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "90fca650-d580-4798-a7b3-e82f088a6da1",
@@ -6171,7 +6383,9 @@
           4,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "9fbb4d08-f333-4ccc-a0fa-9dc93b571ca9",
@@ -6229,7 +6443,9 @@
           3,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "e8c3afe2-4239-446a-addc-807b72203710",
@@ -6275,7 +6491,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "6c6f4829-b440-4ed8-a40f-f775333db8a3",
@@ -6330,7 +6548,9 @@
           0,
           2
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "afea2eb9-be01-4c4a-a775-595cb208c76d",
@@ -6370,7 +6590,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "0d5da036-4479-4cf1-adea-eeffc5c2f6ea",
@@ -6416,7 +6638,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a087f365-0229-49c4-aa49-9b82aec0b942",
@@ -6477,7 +6701,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "24ed2573-c283-49e5-aa40-613652412df2",
@@ -6522,7 +6748,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "54bdc53d-8d67-42a1-a723-12ef4ac4d440",
@@ -6582,7 +6810,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c936dd7b-4ba9-4424-afe4-d0e6d625afe0",
@@ -6635,7 +6865,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "36f5602a-5757-4396-abe7-9e9588f3778a",
@@ -6685,7 +6917,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "c8efb980-e98e-4d9f-aec9-132573ff13aa",
@@ -6729,7 +6963,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "b8512378-dd20-4086-a6a5-1f5876b1b842",
@@ -6782,7 +7018,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "de048790-ff45-423f-ae69-689809a98979",
@@ -6837,7 +7075,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "70f22654-2038-44d6-a848-8520785f5264",
@@ -6894,7 +7134,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "71cf22d9-e48e-47d8-a365-44ff18021e83",
@@ -6945,7 +7187,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "a7789f4e-8738-4828-a934-8ec3aa63864d",
@@ -7002,7 +7246,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8a30faaa-03d7-4be2-af0f-6dd2e2f69d45",
@@ -7057,7 +7303,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "516a5744-64bd-4724-aee0-9ed1fe53b966",
@@ -7114,7 +7362,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "f4f5ed14-b045-4afb-a392-bab8b8b57cf5",
@@ -7156,7 +7406,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "29dc7a15-0535-460a-aec0-b784e04f11e4",
@@ -7211,7 +7463,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "81c9212f-261b-4903-a1cc-08fb0ba96f18",
@@ -7259,7 +7513,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "453b6824-7dc3-4893-a19b-13deff18f494",
@@ -7312,7 +7568,9 @@
           2,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "dbf23f60-da15-42ef-a783-d7f11d3a6b8e",
@@ -7352,7 +7610,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "9c746214-3f97-42de-ac4a-c82b2c478557",
@@ -7400,7 +7660,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": "10% for the first week",
+        "left_open": false
       },
       {
         "uuid": "a98912a9-6cce-4f03-a375-24ae20247a04",
@@ -7440,7 +7702,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": true
       },
       {
         "uuid": "f47ba3d4-fb50-4d84-adbe-e6ec89770849",
@@ -7493,7 +7757,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "7ab3dde5-d67a-4485-a539-7acb1f1e9dfe",
@@ -7539,7 +7805,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "090a717a-e797-4a4a-aca9-1efa81f71e1b",
@@ -7579,7 +7847,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3a7685a2-0064-491b-acc6-bb46f15a3ed7",
@@ -7634,7 +7904,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "8093f327-3569-4230-a6b7-a2ce7c45f52c",
@@ -7680,7 +7952,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "f1a99d6d-fb7f-4c5d-ab35-1389ef8fa15d",
@@ -7730,7 +8004,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "38e65111-a377-4b7c-a81e-1f63cf593e9d",
@@ -7776,7 +8052,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "09f31476-7a36-4e69-a070-f504955e62e8",
@@ -7816,7 +8094,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "0291fa17-8b48-41ec-a854-def10e838165",
@@ -7856,7 +8136,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "5f6a6b7e-0fa5-4ab9-a59c-ad1f4f8985fe",
@@ -7913,7 +8195,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "01e4ddf2-5366-489d-aaed-97d6d22fd237",
@@ -7961,7 +8245,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "5178ca8f-b5c0-4eed-aa36-8bc3bfef1f34",
@@ -8012,7 +8298,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "879bd359-744e-4950-a521-d85e823380f5",
@@ -8060,7 +8348,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "876afc4b-7d7a-422c-a773-3dce0b078632",
@@ -8102,7 +8392,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "659be206-a7ef-414f-ae13-9bad0178316d",
@@ -8142,7 +8434,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "5033887e-f65e-4789-abbd-a77b4ec1c8aa",
@@ -8188,7 +8482,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "0452b82d-3dea-4de0-aa7f-36231915296a",
@@ -8228,7 +8524,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "ea8d5969-2a5a-41b6-a067-cb21c0af56de",
@@ -8276,7 +8574,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "d9f12d16-ba16-4e2c-a0f4-546a0a4ff0ca",
@@ -8329,7 +8629,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "f5f1dc28-7b4a-4c0c-a164-3ed3d88837e3",
@@ -8382,7 +8684,9 @@
           0,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "6751a7ed-6382-49d9-a44e-a8ac58c26190",
@@ -8428,7 +8732,9 @@
           0,
           1
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "3d4e691e-f443-4328-a105-2ccee0e4b799",
@@ -8476,7 +8782,9 @@
           0,
           1
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       },
       {
         "uuid": "d3648279-683a-41b9-a01e-58ea2463789b",
@@ -8522,7 +8830,9 @@
           1,
           0
         ],
-        "hold": null
+        "hold": null,
+        "pick": null,
+        "left_open": false
       }
     ],
     "lines": [
@@ -16113,7 +16423,7 @@
     }
   ],
   "roster": {
-    "tally": "3 to send · 4 running",
+    "tally": "3 to send · 1 with picks · 3 running",
     "rows": [
       {
         "project": "atlas",
@@ -16126,10 +16436,12 @@
         "parked": 1,
         "lead": "5f6a6b7e-0fa5-4ab9-a59c-ad1f4f8985fe",
         "frees": 0,
+        "running": false,
         "who": null,
+        "picks": [],
         "name": "Send Claude",
         "counts": "2 ready · +2 of yours",
-        "go": "Work the atlas project: run `waybill next --project atlas`, finish what it hands you, and keep going until nothing is ready. When the work forks on a choice that is mine, file it with `waybill ask` and move on to the next ready task instead of asking me here."
+        "go": "Work the atlas project: run `waybill next --project atlas`, finish what it hands you, and keep going until nothing is ready. When the work forks on a choice that is mine, file it with `waybill ask --pick` (the option you would take, with --why) and move on to the next ready task instead of asking me here."
       },
       {
         "project": "android",
@@ -16142,10 +16454,12 @@
         "parked": 0,
         "lead": "5033887e-f65e-4789-abbd-a77b4ec1c8aa",
         "frees": 0,
+        "running": false,
         "who": null,
+        "picks": [],
         "name": "Send Claude",
         "counts": "1 ready · +2 of yours",
-        "go": "Work the android project: run `waybill next --project android`, finish what it hands you, and keep going until nothing is ready. When the work forks on a choice that is mine, file it with `waybill ask` and move on to the next ready task instead of asking me here."
+        "go": "Work the android project: run `waybill next --project android`, finish what it hands you, and keep going until nothing is ready. When the work forks on a choice that is mine, file it with `waybill ask --pick` (the option you would take, with --why) and move on to the next ready task instead of asking me here."
       },
       {
         "project": "homelab",
@@ -16158,10 +16472,35 @@
         "parked": 0,
         "lead": "659be206-a7ef-414f-ae13-9bad0178316d",
         "frees": 0,
+        "running": false,
         "who": null,
+        "picks": [],
         "name": "Send Claude",
         "counts": "1 ready · +1 of yours",
-        "go": "Work the homelab project: run `waybill next --project homelab`, finish what it hands you, and keep going until nothing is ready. When the work forks on a choice that is mine, file it with `waybill ask` and move on to the next ready task instead of asking me here."
+        "go": "Work the homelab project: run `waybill next --project homelab`, finish what it hands you, and keep going until nothing is ready. When the work forks on a choice that is mine, file it with `waybill ask --pick` (the option you would take, with --why) and move on to the next ready task instead of asking me here."
+      },
+      {
+        "project": "storefront",
+        "verdict": "picks",
+        "ready": 2,
+        "doing": 1,
+        "decisions": 1,
+        "hands": 2,
+        "held": 3,
+        "parked": 1,
+        "lead": "9c746214-3f97-42de-ac4a-c82b2c478557",
+        "frees": 0,
+        "running": true,
+        "who": null,
+        "picks": [
+          {
+            "uuid": "9c746214-3f97-42de-ac4a-c82b2c478557",
+            "option": "10% for the first week"
+          }
+        ],
+        "name": "Take picks",
+        "counts": "1 pick · running · +2 of yours",
+        "go": null
       },
       {
         "project": "ledger-api",
@@ -16174,25 +16513,11 @@
         "parked": 0,
         "lead": "29dc7a15-0535-460a-aec0-b784e04f11e4",
         "frees": 0,
+        "running": true,
         "who": null,
+        "picks": [],
         "name": "Running",
         "counts": "no claim · 3 ready behind it · +1 decision",
-        "go": null
-      },
-      {
-        "project": "storefront",
-        "verdict": "running",
-        "ready": 2,
-        "doing": 1,
-        "decisions": 1,
-        "hands": 2,
-        "held": 3,
-        "parked": 1,
-        "lead": "0d5da036-4479-4cf1-adea-eeffc5c2f6ea",
-        "frees": 0,
-        "who": null,
-        "name": "Running",
-        "counts": "no claim · 2 ready behind it · +1 decision · +2 of yours",
         "go": null
       },
       {
@@ -16206,7 +16531,9 @@
         "parked": 1,
         "lead": "81c9212f-261b-4903-a1cc-08fb0ba96f18",
         "frees": 0,
+        "running": true,
         "who": null,
+        "picks": [],
         "name": "Running",
         "counts": "no claim · 2 ready behind it · +2 of yours",
         "go": null
@@ -16222,7 +16549,9 @@
         "parked": 0,
         "lead": "453b6824-7dc3-4893-a19b-13deff18f494",
         "frees": 0,
+        "running": true,
         "who": null,
+        "picks": [],
         "name": "Running",
         "counts": "no claim · 2 ready behind it · +1 of yours",
         "go": null

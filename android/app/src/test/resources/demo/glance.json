@@ -78,7 +78,9 @@
         0,
         0
       ],
-      "hold": null
+      "hold": null,
+      "pick": null,
+      "left_open": true
     },
     {
       "uuid": "9c746214-3f97-42de-ac4a-c82b2c478557",
@@ -126,7 +128,9 @@
         0,
         0
       ],
-      "hold": null
+      "hold": null,
+      "pick": "10% for the first week",
+      "left_open": false
     }
   ],
   "rest": [
@@ -172,7 +176,9 @@
         0,
         0
       ],
-      "hold": null
+      "hold": null,
+      "pick": null,
+      "left_open": false
     },
     {
       "uuid": "71cf22d9-e48e-47d8-a365-44ff18021e83",
@@ -223,7 +229,9 @@
         1,
         0
       ],
-      "hold": null
+      "hold": null,
+      "pick": null,
+      "left_open": false
     },
     {
       "uuid": "54bdc53d-8d67-42a1-a723-12ef4ac4d440",
@@ -283,7 +291,9 @@
         1,
         0
       ],
-      "hold": null
+      "hold": null,
+      "pick": null,
+      "left_open": false
     },
     {
       "uuid": "516a5744-64bd-4724-aee0-9ed1fe53b966",
@@ -340,7 +350,9 @@
         0,
         0
       ],
-      "hold": null
+      "hold": null,
+      "pick": null,
+      "left_open": false
     }
   ],
   "more": 6,

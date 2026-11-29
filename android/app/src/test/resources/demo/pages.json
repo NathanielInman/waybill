@@ -11066,7 +11066,7 @@
         "check": null,
         "spans": [
           {
-            "text": "10% for the first week",
+            "text": "10% for the first week (pick)",
             "code": false,
             "bold": false
           }
@@ -11091,6 +11091,18 @@
         "spans": [
           {
             "text": "No offer at launch",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Why: it matches the last sale, which lifted orders for nine days, and keeps the margin above 30%.",
             "code": false,
             "bold": false
           }
@@ -11210,16 +11222,16 @@
       },
       {
         "label": "10% for the first week",
-        "key": "a",
+        "key": "\n",
         "words": "rule 10% for the first week",
         "ask": null,
         "group": "decide",
-        "style": "choice",
+        "style": "pick",
         "on": false
       },
       {
         "label": "Free shipping, no discount",
-        "key": "b",
+        "key": "a",
         "words": "rule Free shipping, no discount",
         "ask": null,
         "group": "decide",
@@ -11228,7 +11240,7 @@
       },
       {
         "label": "No offer at launch",
-        "key": "c",
+        "key": "b",
         "words": "rule No offer at launch",
         "ask": null,
         "group": "decide",
@@ -12243,6 +12255,18 @@
         "spans": [
           {
             "text": "Give the odd cent to the largest line",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Open: both are correct; it comes down to what the accountant expects to see.",
             "code": false,
             "bold": false
           }

@@ -510,6 +510,9 @@ pub fn drop_offer() -> Offer {
     o
 }
 
+/// The key that takes a decision's pick: Enter.
+pub const PICK_KEY: char = '\n';
+
 /// Every button an open card offers, in the order the card pane shows
 /// them. `options` are a decision's choices, from its note. A finished card
 /// offers nothing.
@@ -548,10 +551,25 @@ pub fn offers(c: &Card, options: &[String]) -> Vec<Offer> {
         Offer::new("priority", "Take it", 't', "mine")
     });
     if c.decision {
-        for (i, option) in options.iter().enumerate() {
+        // The asking agent's pick goes first, on Enter; the rest take a, b
+        // and c.
+        let pick = c
+            .pick
+            .as_deref()
+            .and_then(|p| options.iter().find(|o| o.as_str() == p));
+        let mut keys = ['a', 'b', 'c'].into_iter();
+        for option in pick
+            .into_iter()
+            .chain(options.iter().filter(|o| Some(*o) != pick))
+        {
             let mut o =
                 Offer::new("decide", option, 'a', &format!("rule {option}")).styled("choice");
-            o.key = ['a', 'b', 'c'].get(i).copied();
+            if Some(option) == pick {
+                o.key = Some(PICK_KEY);
+                o.style = "pick";
+            } else {
+                o.key = keys.next();
+            }
             out.push(o);
         }
         let label = if options.is_empty() {
@@ -706,6 +724,7 @@ mod tests {
             .unwrap();
         c.uuid = "u".into();
         (c.lane, c.yours, c.decision, c.priority) = (lane, yours, decision, 'M');
+        c.pick = None;
         c
     }
 
@@ -780,5 +799,31 @@ mod tests {
         assert_eq!(keys, ['w', 'i', 'u']);
         done.outcome = Some(Outcome::Wont);
         assert!(offers(&done, &[]).is_empty());
+    }
+
+    #[test]
+    fn the_pick_comes_first_on_enter() {
+        let mut c = card(Lane::Yours, true, true);
+        c.pick = Some("Lower it to 2 s".into());
+        let options = ["Keep 4 s".to_string(), "Lower it to 2 s".to_string()];
+        let decide: Vec<Offer> = offers(&c, &options)
+            .into_iter()
+            .filter(|o| o.group == "decide")
+            .collect();
+        let shown: Vec<(&str, Option<char>, &str)> = decide
+            .iter()
+            .map(|o| (o.label.as_str(), o.key, o.style))
+            .collect();
+        assert_eq!(
+            shown[..2],
+            [
+                ("Lower it to 2 s", Some(PICK_KEY), "pick"),
+                ("Keep 4 s", Some('a'), "choice"),
+            ]
+        );
+        assert_eq!(
+            decide[0].action("u", ""),
+            Some(Action::Rule("u".into(), "Lower it to 2 s".into()))
+        );
     }
 }

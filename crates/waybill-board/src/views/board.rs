@@ -323,7 +323,7 @@ fn send(w: &impl IsA<gtk::Widget>, tx: &Tx, project: &str) {
 pub fn verdict_class(v: Verdict) -> &'static str {
     match v {
         Verdict::Send => "ok",
-        Verdict::Call => "violet",
+        Verdict::Picks | Verdict::Call => "violet",
         Verdict::Hands => "warn",
         Verdict::Running => "accent",
         Verdict::Waiting => "plain",

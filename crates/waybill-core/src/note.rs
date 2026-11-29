@@ -112,18 +112,73 @@ fn drop_empty(out: &mut Vec<Block>) {
     }
 }
 
-/// The choices a decision offers: the bullets under an "Options" heading.
-pub fn options(md: &str) -> Vec<String> {
-    let mut out = Vec::new();
+/// The mark after the option the agent would take: `- Keep 4 s (pick)`.
+pub const PICK_MARK: &str = "(pick)";
+
+/// What a decision's note offers, from its `## Options` section: the
+/// choices, the one the agent that asked would take and why, or why it
+/// left the question to the user.
+///
+/// ```text
+/// ## Options
+///
+/// - Keep 4 s (pick)
+/// - Lower it to 2 s
+///
+/// Why: every class was balanced against 4 s.
+/// ```
+///
+/// A question with no pick says so with `Open: <why>` in place of `Why:`.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Choices {
+    /// The options, without the pick's mark.
+    pub options: Vec<String>,
+    pub pick: Option<String>,
+    pub why: Option<String>,
+    /// Why the agent made no pick.
+    pub open: Option<String>,
+}
+
+pub fn choices(md: &str) -> Choices {
+    let mut out = Choices::default();
     let mut inside = false;
     for block in parse(md) {
         match block {
             Block::Heading(_, t) => inside = t.trim().eq_ignore_ascii_case("options"),
-            Block::Bullet { text, depth: 0, .. } if inside => out.push(text),
+            Block::Bullet { text, depth: 0, .. } if inside => {
+                let text = text.trim();
+                match text.strip_suffix(PICK_MARK) {
+                    Some(o) if out.pick.is_none() => {
+                        out.pick = Some(o.trim().to_string());
+                        out.options.push(o.trim().to_string());
+                    }
+                    Some(o) => out.options.push(o.trim().to_string()),
+                    None => out.options.push(text.to_string()),
+                }
+            }
+            Block::Para(p) if inside => {
+                let p = p.trim();
+                let after = |word: &str| {
+                    p.get(..word.len())
+                        .filter(|w| w.eq_ignore_ascii_case(word))
+                        .map(|_| p[word.len()..].trim().to_string())
+                        .filter(|s| !s.is_empty())
+                };
+                if let Some(w) = after("why:") {
+                    out.why = Some(w);
+                } else if let Some(w) = after("open:") {
+                    out.open = Some(w);
+                }
+            }
             _ => {}
         }
     }
     out
+}
+
+/// The choices a decision offers: the bullets under an "Options" heading.
+pub fn options(md: &str) -> Vec<String> {
+    choices(md).options
 }
 
 /// Splits a line at `code` and **bold** marks.
@@ -160,6 +215,27 @@ pub fn spans(text: &str) -> Vec<Span> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_decision_names_its_pick_and_why() {
+        let md = "# Settle the cooldown\n\n## Options\n\n- Keep 4 s (pick)\n- Lower it\n  to 2 s\n\n\
+                  Why: every class was balanced\nagainst 4 s.\n\n## Decided\n\n- Keep 4 s\n";
+        let c = choices(md);
+        assert_eq!(c.options, ["Keep 4 s", "Lower it to 2 s"]);
+        assert_eq!(c.pick.as_deref(), Some("Keep 4 s"));
+        assert_eq!(
+            c.why.as_deref(),
+            Some("every class was balanced against 4 s.")
+        );
+        assert_eq!(c.open, None);
+        let open =
+            choices("## Options\n\n- Mapbox\n- Self-host\n\nOpen: cost against offline use\n");
+        assert_eq!(
+            (open.pick, open.open.as_deref()),
+            (None, Some("cost against offline use"))
+        );
+        assert_eq!(options(md), ["Keep 4 s", "Lower it to 2 s"]);
+    }
 
     #[test]
     fn lays_out_a_note() {

@@ -183,6 +183,7 @@ impl Roster {
     pub fn tally(&self) -> String {
         let words = [
             (Verdict::Send, "to send"),
+            (Verdict::Picks, "with picks"),
             (Verdict::Call, "your call"),
             (Verdict::Hands, "your hands"),
             (Verdict::Running, "running"),
@@ -208,11 +209,15 @@ pub fn counts(g: &ProjectGlance) -> String {
         |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
     let mut parts = vec![match g.verdict {
         Verdict::Send => format!("{} ready", g.ready),
+        Verdict::Picks => plural(g.picks.len(), "pick", "picks"),
         Verdict::Call => plural(g.decisions, "decision", "decisions"),
         Verdict::Hands => format!("{} of yours", g.hands),
         Verdict::Running => g.who.clone().unwrap_or_else(|| "no claim".to_string()),
         Verdict::Waiting => format!("{} held, {} parked", g.held, g.parked),
     }];
+    if g.verdict == Verdict::Picks && g.running {
+        parts.push("running".to_string());
+    }
     if g.verdict == Verdict::Running && g.ready > 0 {
         parts.push(format!("{} ready behind it", g.ready));
     }
@@ -222,7 +227,7 @@ pub fn counts(g: &ProjectGlance) -> String {
             _ => format!("holds {}", g.frees),
         });
     }
-    if g.verdict != Verdict::Call && g.decisions > 0 {
+    if !matches!(g.verdict, Verdict::Call | Verdict::Picks) && g.decisions > 0 {
         parts.push(format!("+{}", plural(g.decisions, "decision", "decisions")));
     }
     if !matches!(g.verdict, Verdict::Hands | Verdict::Waiting) && g.hands > 0 {

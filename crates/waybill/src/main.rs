@@ -42,8 +42,10 @@ Changing the list:
                                         Change a task; refuses what lint would flag
   waybill note ID [--set TEXT | --set-file F | --append TEXT]
                                         Print a note's path, or replace or add to it
-  waybill ask [ID] [--project P] [--priority P] --option O... [--context TEXT] [-- TITLE]
-                                        File a decision for the user, with its options
+  waybill ask [ID] [--project P] [--priority P] (--pick O [--why TEXT] | --open --why TEXT)
+              --option O... [--context TEXT] [-- TITLE]
+                                        File a decision for the user: the option you
+                                        would take and why, or why it is theirs alone
   waybill rule ID TEXT...               Record the user's ruling on a decision
 
 Looking:
@@ -74,7 +76,9 @@ ID is a task's uuid or its first 8 characters. --demo reads a made-up list.
 The board itself is `waybill-board`.";
 
 /// Flags that take a value. Everything else starting with `--` is a switch.
-const VALUED: [&str; 17] = [
+const VALUED: [&str; 19] = [
+    "--pick",
+    "--why",
     "--dup-of",
     "--listen",
     "--url",
@@ -224,41 +228,20 @@ fn show_brief(b: &Brief) {
     for v in b.visits.iter().rev().take(5).rev() {
         println!("  visit     {}", v.text);
     }
+    if !b.decision && b.outcome.is_none() {
+        println!("  asking    {}", b.asking);
+    }
 }
 
 /// What one roster row says after its verdict and project.
 fn glance_line(s: &Snapshot, g: &waybill_core::model::ProjectGlance) -> String {
-    use waybill_core::model::Verdict;
     let lead = g
         .lead
         .as_deref()
         .and_then(|u| s.card(u))
         .map(|c| format!("  {} {}", c.short(), c.title))
         .unwrap_or_default();
-    let plural =
-        |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
-    let count = match g.verdict {
-        Verdict::Running => g.who.clone().unwrap_or_else(|| "no claim".into()),
-        Verdict::Send => plural(g.ready, "ready", "ready"),
-        Verdict::Call => plural(g.decisions, "decision", "decisions"),
-        Verdict::Hands => plural(g.hands, "of yours", "of yours"),
-        Verdict::Waiting => [
-            (g.parked, "parked"),
-            (g.held, "held"),
-            (g.hands, "of yours, blocked"),
-        ]
-        .iter()
-        .filter(|(n, _)| *n > 0)
-        .map(|(n, w)| format!("{n} {w}"))
-        .collect::<Vec<_>>()
-        .join(", "),
-    };
-    let frees = match (g.verdict, g.frees) {
-        (_, 0) => String::new(),
-        (Verdict::Send, n) => format!(", frees {n}"),
-        (_, n) => format!(", holds {n}"),
-    };
-    format!("{count}{frees}{lead}")
+    format!("{}{lead}", waybill_core::plan::counts(g))
 }
 
 fn snapshot(demo: bool) -> Snapshot {
@@ -559,18 +542,20 @@ fn run() -> anyhow::Result<()> {
         }
         "ask" => {
             let desk = desk();
-            let options = a.all("--option");
-            if options.len() < 2 {
-                bail!("a decision needs at least two --option choices");
-            }
+            let ask = agent::Ask {
+                options: a.all("--option"),
+                pick: a.one("--pick").map(String::from),
+                why: a.one("--why").map(String::from),
+                open: a.has("--open"),
+                context: a.one("--context").map(String::from),
+            };
+            ask.choices()?;
             let existing = a
                 .words
                 .first()
                 .filter(|w| w.len() >= 6 && w.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-'));
             let asked = match existing {
-                Some(id) if a.words.len() == 1 => {
-                    agent::ask_about(&desk, id, &options, a.one("--context"), now)?
-                }
+                Some(id) if a.words.len() == 1 => agent::ask_about(&desk, id, &ask, now)?,
                 _ => {
                     let title = a.words.join(" ");
                     if title.trim().is_empty() {
@@ -584,14 +569,19 @@ fn run() -> anyhow::Result<()> {
                         ..Default::default()
                     };
                     house_rules(&new, &desk.cfg, a.has("--force"))?;
-                    agent::ask_new(&desk, new, &options, a.one("--context"))?
+                    agent::ask_new(&desk, new, &ask)?
                 }
             };
             print(json, &asked, || {
                 println!("Asked {}: {}", desk.you(), asked.title);
                 println!("  uuid  {}", asked.uuid);
                 for o in &asked.options {
-                    println!("  - {o}");
+                    let mark = if asked.pick.as_deref() == Some(o) {
+                        "  (pick)"
+                    } else {
+                        ""
+                    };
+                    println!("  - {o}{mark}");
                 }
             })
         }
@@ -600,6 +590,11 @@ fn run() -> anyhow::Result<()> {
             let tasks = waybill_core::load::export(&desk.cfg)?;
             let mut found = waybill_core::lint::check(&tasks, &desk.cfg);
             found.extend(waybill_core::lint::closes(&tasks, now));
+            if let Some(dir) = &desk.notes {
+                found.extend(waybill_core::lint::asks(&tasks, &desk.cfg, |u| {
+                    act::read_note(dir, u)
+                }));
+            }
             print(json, &found, || {
                 for f in &found {
                     println!(

@@ -135,7 +135,8 @@ pub fn roster(s: &Snapshot) -> RosterLine {
     }
 }
 
-/// The choices of every open decision, read from their notes by `note_of`.
+/// The choices of every open decision, read from their notes by `note_of`,
+/// the asking agent's pick first.
 pub fn options(
     s: &Snapshot,
     note_of: impl Fn(&Card) -> Option<String>,
@@ -144,7 +145,11 @@ pub fn options(
         .iter()
         .filter(|c| c.decision && c.ended.is_none())
         .map(|c| {
-            let options = note_of(c).as_deref().map(note::options).unwrap_or_default();
+            let mut options = note_of(c).as_deref().map(note::options).unwrap_or_default();
+            if let Some(i) = options.iter().position(|o| Some(o) == c.pick.as_ref()) {
+                let pick = options.remove(i);
+                options.insert(0, pick);
+            }
             (c.uuid.clone(), options)
         })
         .collect()
@@ -340,6 +345,22 @@ mod tests {
             json["roster"]["rows"][0]["ready"].is_number(),
             "the glance is flattened"
         );
+        let discount = s
+            .cards
+            .iter()
+            .find(|c| c.title == "Pick the launch discount")
+            .unwrap();
+        assert_eq!(
+            opts[&discount.uuid][0], "10% for the first week",
+            "the pick leads"
+        );
+        let picks = json["roster"]["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["verdict"] == "picks")
+            .unwrap();
+        assert_eq!(picks["picks"][0]["option"], "10% for the first week");
         let g = serde_json::to_value(glance(&s, &opts)).unwrap();
         assert_eq!(g["spark"].as_array().unwrap().len(), 14);
         assert!(g["decisions"][0]["title"].is_string());

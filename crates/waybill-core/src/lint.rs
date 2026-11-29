@@ -11,7 +11,7 @@ pub struct Finding {
     pub title: String,
     pub project: String,
     /// `title-long`, `title-period`, `tag-unknown`, `no-project`,
-    /// `project-unknown`, `no-priority` or `done-as-drop`.
+    /// `project-unknown`, `no-priority`, `done-as-drop` or `ask-no-pick`.
     pub rule: &'static str,
     pub message: String,
 }
@@ -170,6 +170,31 @@ pub fn closes(tasks: &[Task], now: i64) -> Vec<Finding> {
         .collect()
 }
 
+/// Open decisions that neither carry the asking agent's pick nor say why
+/// they have none. `note` reads a task's note.
+pub fn asks(tasks: &[Task], cfg: &Config, note: impl Fn(&str) -> Option<String>) -> Vec<Finding> {
+    tasks
+        .iter()
+        .filter(|t| t.open() && t.has_tag(&cfg.tags.decision))
+        .filter_map(|t| {
+            let ch = crate::note::choices(&note(&t.uuid).unwrap_or_default());
+            if ch.pick.is_some() || ch.open.is_some() {
+                return None;
+            }
+            Some(Finding {
+                uuid: t.uuid.clone(),
+                title: t.description.clone(),
+                project: t.project.clone().unwrap_or_default(),
+                rule: "ask-no-pick",
+                message: "the decision names no pick; mark the option you would take with \
+                          `(pick)` and add a `Why:` line under the options, or say `Open: why` \
+                          when it needs the user's judgment"
+                    .into(),
+            })
+        })
+        .collect()
+}
+
 /// Checks every open task.
 pub fn check(tasks: &[Task], cfg: &Config) -> Vec<Finding> {
     let mut out = Vec::new();
@@ -198,6 +223,28 @@ pub fn check(tasks: &[Task], cfg: &Config) -> Vec<Finding> {
 mod tests {
     use super::*;
     use crate::model::tests::{NOW, task};
+
+    #[test]
+    fn a_decision_without_a_pick_is_caught() {
+        let cfg = Config::default();
+        let mut ask = task("ask", "Pick the font");
+        ask.tags = vec!["decision".into()];
+        let mut picked = task("picked", "Pick the color");
+        picked.tags = vec!["decision".into()];
+        let mut open = task("open", "Pick the name");
+        open.tags = vec!["decision".into()];
+        let tasks = [ask, picked, open, task("plain", "Fix it")];
+        let found = asks(&tasks, &cfg, |u| {
+            Some(match u {
+                "picked" => "## Options\n\n- Red (pick)\n- Blue\n".into(),
+                "open" => "## Options\n\n- A\n- B\n\nOpen: taste\n".into(),
+                _ => "## Options\n\n- A\n- B\n".into(),
+            })
+        });
+        let flagged: Vec<&str> = found.iter().map(|f| f.uuid.as_str()).collect();
+        assert_eq!(flagged, ["ask"]);
+        assert_eq!(found[0].rule, "ask-no-pick");
+    }
 
     #[test]
     fn a_drop_closed_as_done_is_caught() {
