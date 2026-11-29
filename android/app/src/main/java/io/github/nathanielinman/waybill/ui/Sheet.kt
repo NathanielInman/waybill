@@ -1,5 +1,7 @@
 package io.github.nathanielinman.waybill.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -209,7 +212,10 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Kv("state") { Dot(tint, 6.dp); T(state, Type.small, c.fg) }
                 Kv("added") { T("${span(s.now - card.entry)} ago", Type.small, c.fg) }
-                Kv("uuid") { T(card.short, Type.small, c.fg) }
+                Kv("uuid") {
+                    T(card.short, Type.small, c.fg)
+                    CopyId(card.short)
+                }
             }
             Links("Frees when it closes", screen.cards(card.frees), acts)
             Links("Waits on", screen.cards(card.waits_on), acts)
@@ -233,6 +239,24 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
             }
         }
     }
+}
+
+/** Copies the short uuid, the name the command line and the agents use. */
+@Composable
+private fun CopyId(id: String) {
+    val c = LocalColors.current
+    val context = LocalContext.current
+    var copied by remember(id) { mutableStateOf(false) }
+    T(
+        if (copied) "Copied" else "Copy", Type.small, if (copied) c.ok else c.accent,
+        Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, c.border, RoundedCornerShape(6.dp))
+            .clickable {
+                context.getSystemService(ClipboardManager::class.java)
+                    ?.setPrimaryClip(ClipData.newPlainText("task id", id))
+                copied = true
+            }
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 @Composable
