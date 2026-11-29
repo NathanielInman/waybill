@@ -288,6 +288,164 @@ impl Snapshot {
     }
 }
 
+/// What a project needs, as the roster says it. A project gets the first
+/// verdict that fits, in the order listed here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Verdict {
+    /// A live session holds one of its cards: leave it be.
+    Running,
+    /// Ready work and nobody on it: an agent can be sent.
+    Send,
+    /// An open decision waits on the user.
+    Call,
+    /// A card only the user can do, and nothing holds it.
+    Hands,
+    /// Parked, or held by other work: nothing to do yet.
+    Waiting,
+}
+
+impl Verdict {
+    /// The order the roster lists them in.
+    pub const ALL: [Verdict; 5] = [
+        Verdict::Send,
+        Verdict::Call,
+        Verdict::Hands,
+        Verdict::Running,
+        Verdict::Waiting,
+    ];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Verdict::Running => "running",
+            Verdict::Send => "send",
+            Verdict::Call => "call",
+            Verdict::Hands => "hands",
+            Verdict::Waiting => "waiting",
+        }
+    }
+
+    /// What the roster's chip says.
+    pub fn name(self) -> &'static str {
+        match self {
+            Verdict::Running => "Running",
+            Verdict::Send => "Send Claude",
+            Verdict::Call => "Your call",
+            Verdict::Hands => "Your hands",
+            Verdict::Waiting => "Waiting",
+        }
+    }
+}
+
+/// One project on the roster: how its open cards stand and what it needs.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ProjectGlance {
+    pub project: String,
+    pub verdict: Verdict,
+    pub ready: usize,
+    pub doing: usize,
+    /// Open decisions.
+    pub decisions: usize,
+    /// The user's other cards.
+    pub hands: usize,
+    pub held: usize,
+    pub parked: usize,
+    /// The card the verdict is about: the one running, the first ready card
+    /// to send, the decision or the hands card that frees the most.
+    pub lead: Option<String>,
+    /// The open cards the verdict's own work would free: the ready cards'
+    /// when sending, the user's cards' when they wait on the user.
+    pub frees: usize,
+    /// Who holds the running card.
+    pub who: Option<String>,
+}
+
+impl ProjectGlance {
+    /// Every open card in the project.
+    pub fn open(&self) -> usize {
+        self.ready + self.doing + self.decisions + self.hands + self.held + self.parked
+    }
+}
+
+/// A started card counts as running unless its session is known to be
+/// gone. Started by the user's own hand, it leaves the project free for an
+/// agent.
+fn running(c: &Card) -> bool {
+    c.lane == Lane::Doing
+        && !c.yours
+        && c.hold
+            .as_ref()
+            .is_none_or(|h| h.state != crate::claim::HoldState::Stale)
+}
+
+/// Every project with an open card, by name, with its verdict.
+pub fn glance(s: &Snapshot) -> Vec<ProjectGlance> {
+    let mut names: Vec<&str> = s
+        .cards
+        .iter()
+        .filter(|c| c.ended.is_none())
+        .map(|c| c.project.as_str())
+        .collect();
+    names.sort();
+    names.dedup();
+    let freed = |cards: &[&Card]| {
+        let mut all: Vec<&str> = cards
+            .iter()
+            .flat_map(|c| c.frees.iter().map(String::as_str))
+            .collect();
+        all.sort();
+        all.dedup();
+        all.len()
+    };
+    names
+        .into_iter()
+        .map(|p| {
+            let of = |lane: Lane| -> Vec<&Card> {
+                s.lane(lane)
+                    .into_iter()
+                    .filter(|c| c.project == p)
+                    .collect()
+            };
+            let (ready, doing, yours) = (of(Lane::Ready), of(Lane::Doing), of(Lane::Yours));
+            let (decisions, hands): (Vec<&Card>, Vec<&Card>) =
+                yours.iter().partition(|c| c.decision);
+            let free_hands: Vec<&Card> = hands.iter().filter(|c| !c.blocked).copied().collect();
+            let run = doing.iter().find(|c| running(c));
+            let (verdict, lead, frees) = if let Some(c) = run {
+                (Verdict::Running, Some(*c), 0)
+            } else if !ready.is_empty() {
+                (Verdict::Send, ready.first().copied(), freed(&ready))
+            } else if !decisions.is_empty() {
+                (Verdict::Call, decisions.first().copied(), freed(&decisions))
+            } else if !free_hands.is_empty() {
+                (
+                    Verdict::Hands,
+                    free_hands.first().copied(),
+                    freed(&free_hands),
+                )
+            } else {
+                (Verdict::Waiting, None, 0)
+            };
+            ProjectGlance {
+                project: p.to_string(),
+                verdict,
+                ready: ready.len(),
+                doing: doing.len(),
+                decisions: decisions.len(),
+                hands: hands.len(),
+                held: of(Lane::Held).len(),
+                parked: of(Lane::Parked).len(),
+                lead: lead.map(|c| c.uuid.clone()),
+                frees,
+                who: run
+                    .and_then(|c| c.hold.as_ref())
+                    .map(|h| h.who.clone())
+                    .filter(|w| !w.is_empty()),
+            }
+        })
+        .collect()
+}
+
 /// Commit ids in a visit: hex words of 7 to 12 characters. A word of digits
 /// only counts unless it reads as a date.
 pub fn shas(text: &str) -> Vec<String> {
@@ -685,6 +843,114 @@ pub(crate) mod tests {
                 .any(|e| e.uuid == "old" && e.kind == Kind::Done)
         );
         assert_eq!(s.card("doing").unwrap().activity[13], 2);
+    }
+
+    /// A small list per project, each built to land on one verdict.
+    fn roster_world() -> Vec<Task> {
+        let at = |p: &str, mut t: Task| {
+            t.project = Some(p.into());
+            t
+        };
+        let mut run = at("moon", task("run", "Bake the lightmaps"));
+        run.start = Some(NOW - HOUR);
+        let mut moon_ready = at("moon", task("moon-ready", "Trim the fog"));
+        moon_ready.urgency = 9.0;
+        let send_a = at("ledger", task("send-a", "Retry webhooks"));
+        let mut send_b = at("ledger", task("send-b", "Page the export"));
+        send_b.urgency = 7.0;
+        let mut send_c = at("ledger", task("send-c", "Backfill history"));
+        send_c.depends = vec!["send-a".into()];
+        let mut ask = at("atlas", task("ask", "Choose the tiles"));
+        ask.tags = vec!["decision".into()];
+        let mut tile = at("atlas", task("tile", "Tile the coast"));
+        tile.depends = vec!["ask".into()];
+        let mut try_it = at("droid", task("try", "Try the gesture"));
+        try_it.tags = vec!["me".into()];
+        let mut later = at("droid", task("later", "Ship it"));
+        later.tags = vec!["me".into()];
+        later.depends = vec!["try".into()];
+        let mut park = at("home", task("park", "Renew the cert"));
+        park.wait = Some(NOW + 3 * DAY);
+        let mut blocked = at("home", task("blocked", "Test the backup"));
+        blocked.tags = vec!["me".into()];
+        blocked.depends = vec!["park".into()];
+        let mut mine = at("docs", task("mine", "Reword the intro"));
+        mine.start = Some(NOW - HOUR);
+        mine.tags = vec!["me".into()];
+        let docs_ready = at("docs", task("docs-ready", "Fix anchors"));
+        vec![
+            run, moon_ready, send_a, send_b, send_c, ask, tile, try_it, later, park, blocked, mine,
+            docs_ready,
+        ]
+    }
+
+    #[test]
+    fn each_project_gets_the_first_verdict_that_fits() {
+        let mut s = build(
+            &roster_world(),
+            &HashSet::new(),
+            &Rules::default(),
+            NOW,
+            Zone::Fixed(0),
+        );
+        let g = glance(&s);
+        let of = |g: &[ProjectGlance], p: &str| g.iter().find(|x| x.project == p).unwrap().clone();
+        let names: Vec<&str> = g.iter().map(|x| x.project.as_str()).collect();
+        assert_eq!(names, ["atlas", "docs", "droid", "home", "ledger", "moon"]);
+
+        let moon = of(&g, "moon");
+        assert_eq!(
+            (moon.verdict, moon.lead.as_deref(), moon.ready, moon.doing),
+            (Verdict::Running, Some("run"), 1, 1),
+            "a started card runs the project even with ready work behind it"
+        );
+        let ledger = of(&g, "ledger");
+        assert_eq!(
+            (ledger.verdict, ledger.lead.as_deref(), ledger.frees),
+            (Verdict::Send, Some("send-b"), 1),
+            "the most urgent ready card leads, and the ready cards free the held one"
+        );
+        assert_eq!((ledger.ready, ledger.held, ledger.open()), (2, 1, 3));
+        let atlas = of(&g, "atlas");
+        assert_eq!(
+            (atlas.verdict, atlas.lead.as_deref(), atlas.frees),
+            (Verdict::Call, Some("ask"), 1)
+        );
+        let droid = of(&g, "droid");
+        assert_eq!(
+            (droid.verdict, droid.lead.as_deref(), droid.hands),
+            (Verdict::Hands, Some("try"), 2),
+            "the blocked hands card is counted but does not lead"
+        );
+        let home = of(&g, "home");
+        assert_eq!(
+            (home.verdict, home.lead, home.parked, home.hands),
+            (Verdict::Waiting, None, 1, 1),
+            "a hands card that cannot start yet needs nothing now"
+        );
+        assert_eq!(
+            of(&g, "docs").verdict,
+            Verdict::Send,
+            "a card the user started leaves the project free for an agent"
+        );
+
+        // A session that is gone no longer runs the project.
+        let stale = crate::claim::Hold {
+            state: crate::claim::HoldState::Stale,
+            who: "claude in moon (main)".into(),
+            session: String::new(),
+        };
+        s.cards.iter_mut().find(|c| c.uuid == "run").unwrap().hold = Some(stale);
+        assert_eq!(of(&glance(&s), "moon").verdict, Verdict::Send);
+        let held = crate::claim::Hold {
+            state: crate::claim::HoldState::Held,
+            ..s.card("run").unwrap().hold.clone().unwrap()
+        };
+        s.cards.iter_mut().find(|c| c.uuid == "run").unwrap().hold = Some(held);
+        assert_eq!(
+            of(&glance(&s), "moon").who.as_deref(),
+            Some("claude in moon (main)")
+        );
     }
 
     #[test]

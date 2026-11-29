@@ -3,7 +3,7 @@
 //! are worked out here, once, so the board, the drawer and the phone show
 //! the same cards in the same order.
 
-use crate::model::{Card, Lane, Snapshot};
+use crate::model::{Card, Lane, ProjectGlance, Snapshot, Verdict};
 use serde::{Serialize, Serializer};
 
 /// The board's lanes, left to right: the lane, its title and what it says
@@ -155,6 +155,108 @@ pub fn drawer(s: &Snapshot) -> Drawer<'_> {
     }
 }
 
+/// The roster: every project with an open card, by what it needs. Each gets
+/// a row except the waiting ones, which are only named: nothing can be done
+/// about them yet.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Roster {
+    /// Send first, by what the ready work frees; then the user's calls and
+    /// hands, by what they hold; then the running ones.
+    pub rows: Vec<ProjectGlance>,
+    pub waiting: Vec<ProjectGlance>,
+    /// The most open cards any one project has, so every bar is drawn to
+    /// one scale (at least 1).
+    pub most: usize,
+}
+
+impl Roster {
+    /// How many projects have this verdict.
+    pub fn count(&self, v: Verdict) -> usize {
+        self.rows
+            .iter()
+            .chain(&self.waiting)
+            .filter(|g| g.verdict == v)
+            .count()
+    }
+
+    /// "2 to send · 1 call · 1 running", leaving out what has none.
+    pub fn tally(&self) -> String {
+        let words = [
+            (Verdict::Send, "to send"),
+            (Verdict::Call, "your call"),
+            (Verdict::Hands, "your hands"),
+            (Verdict::Running, "running"),
+        ];
+        let parts: Vec<String> = words
+            .iter()
+            .map(|&(v, w)| (self.count(v), w))
+            .filter(|(n, _)| *n > 0)
+            .map(|(n, w)| format!("{n} {w}"))
+            .collect();
+        if parts.is_empty() {
+            "Nothing to send.".to_string()
+        } else {
+            parts.join(" · ")
+        }
+    }
+}
+
+/// What a project's row says under its bar: the verdict's own count and
+/// what it frees, then whatever else waits on the user there.
+pub fn counts(g: &ProjectGlance) -> String {
+    let plural =
+        |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+    let mut parts = vec![match g.verdict {
+        Verdict::Send => format!("{} ready", g.ready),
+        Verdict::Call => plural(g.decisions, "decision", "decisions"),
+        Verdict::Hands => format!("{} of yours", g.hands),
+        Verdict::Running => g.who.clone().unwrap_or_else(|| "no claim".to_string()),
+        Verdict::Waiting => format!("{} held, {} parked", g.held, g.parked),
+    }];
+    if g.verdict == Verdict::Running && g.ready > 0 {
+        parts.push(format!("{} ready behind it", g.ready));
+    }
+    if g.frees > 0 {
+        parts.push(match g.verdict {
+            Verdict::Send => format!("frees {}", g.frees),
+            _ => format!("holds {}", g.frees),
+        });
+    }
+    if g.verdict != Verdict::Call && g.decisions > 0 {
+        parts.push(format!("+{}", plural(g.decisions, "decision", "decisions")));
+    }
+    if !matches!(g.verdict, Verdict::Hands | Verdict::Waiting) && g.hands > 0 {
+        parts.push(format!("+{} of yours", g.hands));
+    }
+    parts.join(" · ")
+}
+
+pub fn roster(s: &Snapshot) -> Roster {
+    let mut all = crate::model::glance(s);
+    let most = all
+        .iter()
+        .map(ProjectGlance::open)
+        .max()
+        .unwrap_or(0)
+        .max(1);
+    let rank = |v: Verdict| Verdict::ALL.iter().position(|x| *x == v).unwrap_or(0);
+    all.sort_by(|a, b| {
+        rank(a.verdict)
+            .cmp(&rank(b.verdict))
+            .then(b.frees.cmp(&a.frees))
+            .then(b.ready.cmp(&a.ready))
+            .then(b.open().cmp(&a.open()))
+            .then(a.project.cmp(&b.project))
+    });
+    let (waiting, rows): (Vec<_>, Vec<_>) =
+        all.into_iter().partition(|g| g.verdict == Verdict::Waiting);
+    Roster {
+        rows,
+        waiting,
+        most,
+    }
+}
+
 /// One lane of the board, in order.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Column<'a> {
@@ -210,6 +312,28 @@ mod tests {
             d.decisions.len() + d.rest.len() + d.more,
             s.lane(Lane::Yours).len()
         );
+    }
+
+    #[test]
+    fn the_roster_puts_what_can_be_sent_first() {
+        let s = demo();
+        let r = roster(&s);
+        let shown = r.rows.len() + r.waiting.len();
+        assert_eq!(shown, crate::model::glance(&s).len());
+        let rank = |v: Verdict| Verdict::ALL.iter().position(|x| *x == v).unwrap();
+        assert!(
+            r.rows
+                .windows(2)
+                .all(|w| rank(w[0].verdict) <= rank(w[1].verdict)),
+            "rows keep the verdicts' order"
+        );
+        assert!(r.rows.iter().all(|g| g.verdict != Verdict::Waiting));
+        assert!(r.waiting.iter().all(|g| g.verdict == Verdict::Waiting));
+        assert!(r.rows.iter().all(|g| g.open() <= r.most));
+        assert_eq!(r.rows[0].verdict, Verdict::Send);
+        assert!(r.tally().contains("to send"));
+        let atlas = r.rows.iter().find(|g| g.project == "atlas").unwrap();
+        assert_eq!(counts(atlas), "2 ready · +2 of yours");
     }
 
     #[test]

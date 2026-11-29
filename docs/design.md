@@ -52,6 +52,9 @@ tour; this is the spec.
 | Stop | One task on a line. |
 | Note | The task's long-form Markdown file, `<uuid>.md`. |
 | Snapshot | Everything the views draw, built in one pass from one export. |
+| Verdict | What a project needs, as the roster says it: running, send, your call, your hands or waiting. |
+| Roster | Every project with an open card, by its verdict. |
+| Go line | The words that set a fresh session to work through one project's ready lane. |
 
 ## Architecture
 
@@ -168,6 +171,37 @@ cannot start yet.
 Lane order: Doing by start time; Done by finish time, newest first; Yours
 by how many tasks it frees, then unblocked first, then priority, then
 urgency; the others by Taskwarrior's urgency.
+
+### The roster
+
+Every project with an open card gets one **verdict**, the first that fits,
+the way a card gets the first lane that fits (`model::glance`):
+
+| Verdict | Rule |
+|---|---|
+| Running | One of its started cards is held by a live session, or started with no claim since the boot. A card the user started at the board does not count: an agent can still be sent. |
+| Send | It has ready cards. |
+| Your call | It has an open decision. |
+| Your hands | It has a hands card that nothing holds. |
+| Waiting | None of the above: parked, held by other work, or the user's cards can't start yet. |
+
+Send comes before Your call and Your hands because the roster's first
+question is where an agent can go; a Send row still says "+1 decision" or
+"+2 of yours" when the user has something there too. Each row carries the
+project's counts by lane, the card the verdict is about (the one running,
+the most urgent ready card, the decision or hands card that frees the
+most) and what that work frees: the union of what the ready cards free when
+sending, of what the user's cards hold otherwise.
+
+`plan::roster` orders them: Send, Your call, Your hands, Running, each by
+what it frees, then by ready cards, then by size. Waiting projects are only
+named. Every row's lane bar is drawn to one scale, the largest project's
+open count.
+
+The **go line** (`agent::go_line`) is what Send copies: "Work the
+`<project>` project: run `waybill next --project <project>`, finish what it
+hands you, and keep going until nothing is ready", with the rule to file a
+fork as `waybill ask` and move on rather than ask in the chat.
 
 ### What a card frees
 
@@ -587,7 +621,8 @@ Three things moved into the core so every screen shares them:
   its label, its key on the board and the words it sends), `parse` (the
   `/` line), `dropped` (what a drop on a lane means) and `perform`.
 - **`plan.rs`**: where each view puts its cards: the lanes in board order,
-  the Desk's three sections, what fits in the drawer, the headline.
+  the Desk's three sections, what fits in the drawer, the headline, the
+  roster's order and each row's line.
 - **`theme.rs`**: the palette, including colors borrowed from waybar, each
   project's color and each outcome's.
 
@@ -595,7 +630,7 @@ Three things moved into the core so every screen shares them:
 
 | Payload | Holds |
 |---|---|
-| `Screen` | The snapshot, the lamp, the headline, the columns, the Desk, the drawer, the views, every open decision's options, the palette, each project's color and each outcome's name, mark and color. |
+| `Screen` | The snapshot, the lamp, the headline, the columns, the Desk, the drawer, the views, every open decision's options, the palette, each project's color, each outcome's name, mark and color, and the roster: each project's verdict, counts, chip name, line and, for Send, its go line. The phone shows the roster at the top of the Desk. |
 | `Glance` | The drawer's cards in full, the lamp, the lane counts, the week's finished and dropped and two weeks of finished tasks: what the widget, the tile and notifications need. |
 | `Page` | One card's note, laid out by `note.rs` into blocks of spans, and the buttons it offers (Drop with its three reasons as `choices`). |
 

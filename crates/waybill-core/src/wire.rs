@@ -6,7 +6,7 @@
 //! work on the phone.
 
 use crate::lamp;
-use crate::model::{Card, Outcome, Snapshot};
+use crate::model::{Card, Outcome, ProjectGlance, Snapshot, Verdict};
 use crate::note::{self, Block, Span};
 use crate::plan::{self, Column, Headline};
 use crate::pulse::LaneCounts;
@@ -88,6 +88,51 @@ pub struct Screen<'a> {
     pub projects: BTreeMap<String, Rgba>,
     /// How each way a card can close is drawn, in legend order.
     pub outcomes: Vec<OutcomeLine>,
+    /// Every project by what it needs.
+    pub roster: RosterLine,
+}
+
+/// One project on the roster, with the words the phone shows for it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RosterRow {
+    #[serde(flatten)]
+    pub glance: ProjectGlance,
+    /// The verdict's chip: "Send Claude".
+    pub name: &'static str,
+    /// The line under its bar.
+    pub counts: String,
+    /// What Send copies, when an agent can be sent.
+    pub go: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RosterLine {
+    /// "3 to send · 4 running".
+    pub tally: String,
+    pub rows: Vec<RosterRow>,
+    /// The projects waiting on a date or other work, by name.
+    pub waiting: Vec<String>,
+    /// The bars' shared scale.
+    pub most: usize,
+}
+
+pub fn roster(s: &Snapshot) -> RosterLine {
+    let r = plan::roster(s);
+    RosterLine {
+        tally: r.tally(),
+        waiting: r.waiting.iter().map(|g| g.project.clone()).collect(),
+        most: r.most,
+        rows: r
+            .rows
+            .into_iter()
+            .map(|g| RosterRow {
+                name: g.verdict.name(),
+                counts: plan::counts(&g),
+                go: (g.verdict == Verdict::Send).then(|| crate::agent::go_line(&g.project)),
+                glance: g,
+            })
+            .collect(),
+    }
 }
 
 /// The choices of every open decision, read from their notes by `note_of`.
@@ -141,6 +186,7 @@ pub fn screen<'a>(
         palette,
         projects,
         outcomes: outcomes(palette),
+        roster: roster(s),
     }
 }
 
@@ -287,6 +333,13 @@ mod tests {
         assert_eq!(json["columns"][0]["lane"], "ready");
         assert_eq!(json["palette"]["warn"], "#ebcb8bff");
         assert_eq!(json["views"][1]["id"], "desk");
+        assert_eq!(json["roster"]["rows"][0]["verdict"], "send");
+        assert_eq!(json["roster"]["rows"][0]["name"], "Send Claude");
+        assert!(json["roster"]["rows"][0]["go"].is_string());
+        assert!(
+            json["roster"]["rows"][0]["ready"].is_number(),
+            "the glance is flattened"
+        );
         let g = serde_json::to_value(glance(&s, &opts)).unwrap();
         assert_eq!(g["spark"].as_array().unwrap().len(), 14);
         assert!(g["decisions"][0]["title"].is_string());

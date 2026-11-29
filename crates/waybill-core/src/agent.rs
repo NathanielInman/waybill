@@ -269,6 +269,17 @@ pub fn find(
     ))
 }
 
+/// What the roster's Send copies: the words that set a fresh session to
+/// work through a project's ready lane on its own.
+pub fn go_line(project: &str) -> String {
+    format!(
+        "Work the {project} project: run `waybill next --project {project}`, finish what it \
+         hands you, and keep going until nothing is ready. When the work forks on a choice \
+         that is mine, file it with `waybill ask` and move on to the next ready task instead \
+         of asking me here."
+    )
+}
+
 /// Clears abandoned starts, then picks the most urgent ready task and (unless
 /// `peek`) starts it under a claim.
 pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow::Result<Next> {
