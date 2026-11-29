@@ -360,11 +360,12 @@ impl Shell {
                 s.new_task("");
                 return glib::Propagation::Stop;
             }
-            // The roster's keys, on the Board with no card open.
+            // The Board's keys with no card open: swap the projects and the
+            // lanes, and send an agent to the first project.
             if s.tab.get() == Tab::Board && s.opened.borrow().is_none() {
                 match ch {
                     'p' => {
-                        s.board.fold();
+                        s.board.swap();
                         return glib::Propagation::Stop;
                     }
                     'g' if s.board.send_first() => return glib::Propagation::Stop,
@@ -711,6 +712,11 @@ impl Shell {
         if let Some(c) = s.cards.iter().find(|c| c.uuid.starts_with(id)) {
             self.open(&c.uuid);
         }
+    }
+
+    /// Shows the Board's lanes instead of its projects.
+    pub fn show_lanes(&self) {
+        self.board.show_lanes(true);
     }
 
     /// Presses one of the open card's keys (for checks without a pointer).

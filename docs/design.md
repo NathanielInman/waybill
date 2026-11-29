@@ -294,13 +294,16 @@ reflows. `Esc` closes it, after leaving any field in it (a note being
 edited, the new-task form), and with no card open closes the board. It shows the card's state, what it frees and
 waits on (each a button to that card), the note and the visits.
 
-The Board view opens with the **roster**: a tile per project with its
-verdict, its lanes as one bar, the line `plan::counts` writes ("6 ready ·
-frees 9 · +1 decision") and the card the verdict is about, which opens on a
-click. A Send tile has a Send button that copies the go line. The tiles
-scroll past two rows; the waiting projects are named in one line under
-them. With no card open, `p` folds the roster away and back, and `g` copies
-the go line of the first project to send.
+The Board view has two faces, swapped with `p` or the switch at its top
+right. It opens on **Projects**: the roster in one centered column, headed
+by two sentences ("13 projects have work an agent can take. 5 need your
+hands.") and grouped under each verdict. A project is one row: its name,
+its open cards as a bar on the roster's shared scale with the line
+`plan::counts` writes under it ("6 ready · frees 9 · +1 decision"), the
+card the verdict is about (a click on the row opens it), and Send or Take
+when there is something to do. Waiting projects come last, dimmed.
+**Lanes** is the kanban: the five lanes below. With no card open `g`
+copies the go line of the first project to send.
 
 The note is laid out by `note.rs`, which reads headings, paragraphs,
 bullets, `- [ ]` checkboxes, fenced code, inline code and bold. It is not a

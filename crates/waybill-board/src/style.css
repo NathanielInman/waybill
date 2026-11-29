@@ -367,32 +367,39 @@ window.waybill.drawer { background: transparent; }
 .panel button.row { padding: 7px 10px; }
 .panel .options { padding: 0 0 4px 10px; }
 
-/* ---- the roster ---- */
-.roster {
-  background: @wb_well;
-  border-radius: 16px;
-  padding: 12px 10px 10px 10px;
+/* ---- the Board's projects ---- */
+.board-bar { padding: 0 2px; }
+.modes { background: @wb_well; border-radius: 10px; padding: 3px; }
+.modes button {
+  background: transparent; background-image: none; border: none; box-shadow: none;
+  color: @wb_dim; padding: 3px 14px; border-radius: 7px; min-height: 0; font-weight: bold;
 }
-.roster-tiles { padding: 0 2px; }
-.glance {
+.modes button:hover { color: @wb_bright; background: alpha(@wb_fg, 0.06); }
+.modes button.active { background: @wb_tile_hover; color: @wb_bright; }
+.overview { padding: 6px 0 48px 0; }
+.overview .headline { padding: 4px 2px 0 2px; }
+.overview-sub { font-size: 15px; padding: 0 2px 6px 2px; }
+.overview-head { margin-top: 14px; padding: 0 4px; }
+.section.ok { color: @wb_ok; }
+.section.violet { color: @wb_violet; }
+.section.warn { color: @wb_warn; }
+.section.accent { color: @wb_accent; }
+.glance-row {
   background: @wb_tile;
   border: 1px solid @wb_border;
   border-radius: 12px;
-  padding: 9px 11px 6px 11px;
-  min-width: 230px;
+  padding: 11px 16px;
+  transition: background-color 160ms, border-color 160ms;
 }
-.glance.send { border-color: alpha(@wb_ok, 0.4); }
-.glance.call { border-color: alpha(@wb_violet, 0.45); }
-.glance.hands { border-color: alpha(@wb_warn, 0.34); }
-.glance-name { color: @wb_bright; font-size: 13.5px; font-weight: bold; }
-.glance.picks { border-color: alpha(@wb_violet, 0.6); }
+.glance-row:hover { background: @wb_tile_hover; }
+.glance-row.send { border-color: alpha(@wb_ok, 0.32); }
+.glance-row.picks { border-color: alpha(@wb_violet, 0.5); }
+.glance-row.call { border-color: alpha(@wb_violet, 0.32); }
+.glance-row.hands { border-color: alpha(@wb_warn, 0.3); }
+.glance-row.quiet { background: transparent; opacity: 0.7; padding-top: 7px; padding-bottom: 7px; }
+.glance-name { color: @wb_bright; font-size: 15px; font-weight: bold; }
+.lead-title { color: @wb_fg; font-size: 13.5px; }
 button.ghost.take { color: @wb_violet; border-color: alpha(@wb_violet, 0.6); }
 button.ghost.take:hover { background: alpha(@wb_violet, 0.14); color: @wb_bright; }
 button.ghost.send { color: @wb_ok; border-color: alpha(@wb_ok, 0.5); }
 button.ghost.send:hover { background: alpha(@wb_ok, 0.12); color: @wb_ok; }
-button.lead {
-  background: transparent; background-image: none; box-shadow: none; outline: none;
-  border: none; min-height: 0; padding: 1px 0; border-radius: 6px; color: @wb_fg;
-}
-button.lead:hover { background: alpha(@wb_fg, 0.06); }
-button.lead:focus-visible { box-shadow: 0 0 0 2px alpha(@wb_accent, 0.6); }

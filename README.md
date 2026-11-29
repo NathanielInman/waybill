@@ -46,8 +46,8 @@ can take, and work that needs **my hands**.
 - **Your queue, shortest first.** 30 of my 76 open tasks wait on me, and four
   of those hold up seven others. Desk sorts my tasks by what closes behind
   them.
-- **Which project can an agent take?** The Board opens with every project
-  and one verdict each: send an agent, your call, your hands, running, or
+- **Which project can an agent take?** The Board opens on every project,
+  one row and one verdict each: send an agent, your call, your hands, running, or
   waiting. Send copies the line that sets a fresh session working through
   that project's ready lane.
 - **It redraws itself.** The board watches the task database and rereads it
@@ -82,7 +82,7 @@ can take, and work that needs **my hands**.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/assets/screens/board.png" alt="The Board view: five lanes of cards for ready, doing, needs you, held and done today."><br><b>Board.</b> Where is everything right now? The projects on top, each with its verdict and a Send button when an agent can go, then ready for agents, doing, needs you, held, done today. A started card names the session that holds it. Drag a card to Doing to start it, to Done to finish it, to Needs you to take it.</td>
+    <td width="50%" valign="top"><img src="docs/assets/screens/board.png" alt="The Board view on its Projects face: a centered list of projects grouped by verdict (send Claude, take picks, running), each with a lane bar, its counts, the card it is about and a Send or Take button."><br><b>Board.</b> Where is everything right now? It opens on every project and what it needs: which ones an agent can take (Send copies the line that starts one), which have picks waiting, which need your call or your hands, and which are running. <code>p</code> swaps to the lanes: ready for agents, doing, needs you, held, done today, where a card drags to the lane you mean.</td>
     <td width="50%" valign="top"><img src="docs/assets/screens/desk.png" alt="The Desk view: the user's tasks ranked by how many others each one frees, decisions with their options as buttons, and a ring of who the open work waits on."><br><b>Desk.</b> What is waiting on me, and what does it free? My tasks ranked by how much agent work each one releases, and decisions with their options as buttons.</td>
   </tr>
   <tr>
@@ -208,8 +208,8 @@ Open a card and the pane shows what you can do, each button with its key:
 | `k` | On a card whose agent went ahead on a fork: keep its picks |
 | `a` `b` `c` | On a decision: choose another option. `o` writes your own ruling |
 
-On the Board with no card open, `g` copies the go line of the first project
-to send and `p` folds the projects away. `1` to `5` change the view, `n`
+On the Board with no card open, `p` swaps between the projects and the
+lanes, and `g` copies the go line of the first project to send. `1` to `5` change the view, `n`
 starts a new task and `/` goes to the line
 at the bottom. Type there to find a card, or with a card open say what to do:
 `high`, `mine`, `hand to agent`, `wait until friday`,

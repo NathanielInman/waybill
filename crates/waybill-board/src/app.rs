@@ -372,8 +372,18 @@ pub fn main() -> glib::ExitCode {
             if fullscreen && shot.is_none() {
                 shell.window.fullscreen();
             }
-            if let Some(tab) = arg(&args, "--tab").as_deref().and_then(Tab::parse) {
-                shell.set_tab(tab);
+            match arg(&args, "--tab").as_deref() {
+                // The Board's lanes, for a screenshot of them.
+                Some("lanes") => {
+                    shell.set_tab(Tab::Board);
+                    shell.show_lanes();
+                }
+                Some(t) => {
+                    if let Some(tab) = Tab::parse(t) {
+                        shell.set_tab(tab);
+                    }
+                }
+                None => {}
             }
             Face::Board(shell)
         };

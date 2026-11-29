@@ -189,6 +189,43 @@ impl Roster {
             .count()
     }
 
+    /// The overview's two sentences: where agents can go, then what waits
+    /// on the user.
+    pub fn headline(&self) -> (String, Option<String>) {
+        let n = |v| self.count(v);
+        let lead = match n(Verdict::Send) {
+            0 => "No project has work an agent can take.".to_string(),
+            1 => "One project has work an agent can take.".to_string(),
+            k => format!("{k} projects have work an agent can take."),
+        };
+        let mut rest = Vec::new();
+        let mut say = |k: usize, one: &str, many: &str| {
+            if k > 0 {
+                rest.push(if k == 1 {
+                    one.to_string()
+                } else {
+                    format!("{k} {many}")
+                });
+            }
+        };
+        say(
+            n(Verdict::Picks),
+            "one has picks to take",
+            "have picks to take",
+        );
+        say(n(Verdict::Call), "one needs your call", "need your call");
+        say(n(Verdict::Hands), "one needs your hands", "need your hands");
+        say(n(Verdict::Running), "one is running", "are running");
+        let rest = (!rest.is_empty()).then(|| {
+            let mut text = rest.join(", ");
+            if let Some(first) = text.get(..1) {
+                text = first.to_uppercase() + &text[1..];
+            }
+            text + "."
+        });
+        (lead, rest)
+    }
+
     /// "2 to send · 1 call · 1 running", leaving out what has none.
     pub fn tally(&self) -> String {
         let words = [
@@ -352,6 +389,13 @@ mod tests {
         assert!(r.rows.iter().all(|g| g.open() <= r.most));
         assert_eq!(r.rows[0].verdict, Verdict::Send);
         assert!(r.tally().contains("to send"));
+        assert_eq!(
+            r.headline(),
+            (
+                "3 projects have work an agent can take.".to_string(),
+                Some("One has picks to take, 3 are running.".to_string())
+            )
+        );
         let atlas = r.rows.iter().find(|g| g.project == "atlas").unwrap();
         assert_eq!(counts(atlas), "2 ready · +2 of yours");
     }

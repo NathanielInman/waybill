@@ -30,17 +30,19 @@ struct Column {
 /// Where each card stands and whether it is the user's, for a drop to read.
 type Standing = Rc<RefCell<HashMap<String, (Lane, bool)>>>;
 
+/// How wide the overview's column is.
+const OVERVIEW_WIDTH: i32 = 1000;
+
 pub struct BoardView {
     pub root: gtk::Box,
     columns: Vec<Column>,
     standing: Standing,
     tx: Tx,
-    /// The roster band over the lanes, which `p` folds away.
-    tally: gtk::Label,
-    tiles: gtk::FlowBox,
-    rest: gtk::Label,
+    /// The overview: every project and what it needs, centered.
+    projects: gtk::Box,
+    /// The overview and the lanes, one shown at a time.
+    stack: gtk::Stack,
     bars: RefCell<Vec<Split>>,
-    fold: gtk::Button,
     /// The project the first Send tile is for, for `g`.
     first_send: RefCell<Option<(String, bool)>>,
 }
@@ -134,75 +136,77 @@ impl BoardView {
                 }
             })
             .collect();
-        let roster = vbox(8);
-        roster.add_css_class("roster");
-        let head = hbox(10);
-        head.add_css_class("lane-head");
-        head.append(&label("Projects", &["lane-title"]));
-        let tally = label("", &["dim", "small"]);
-        tally.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        head.append(&tally);
-        head.append(&ui::spring());
-        let folded = Rc::new(std::cell::Cell::new(false));
-        let fold = gtk::Button::new();
-        fold.add_css_class("ghost");
-        fold.set_child(Some(&keyed_small("Fold", "p")));
-        head.append(&fold);
-        roster.append(&head);
-        let tiles = gtk::FlowBox::new();
-        tiles.add_css_class("roster-tiles");
-        tiles.set_selection_mode(gtk::SelectionMode::None);
-        tiles.set_homogeneous(true);
-        tiles.set_min_children_per_line(1);
-        tiles.set_max_children_per_line(6);
-        tiles.set_column_spacing(8);
-        tiles.set_row_spacing(8);
+        // The two faces of the Board: every project and what it needs,
+        // centered and read top to bottom, or the lanes. `p` swaps them.
+        let projects = vbox(6);
+        projects.add_css_class("overview");
+        projects.set_halign(gtk::Align::Center);
+        projects.set_size_request(OVERVIEW_WIDTH, -1);
         let scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
-            .propagate_natural_height(true)
-            .max_content_height(236)
-            .child(&tiles)
+            .child(&projects)
             .build();
-        let rest = label("", &["dim", "small"]);
-        rest.set_xalign(0.0);
-        rest.set_wrap(true);
-        let inner = vbox(8);
-        inner.append(&scroll);
-        inner.append(&rest);
-        let body = gtk::Revealer::builder()
-            .transition_type(gtk::RevealerTransitionType::SlideDown)
-            .reveal_child(true)
-            .child(&inner)
-            .build();
-        roster.append(&body);
+        scroll.set_vexpand(true);
+        let stack = gtk::Stack::new();
+        stack.set_transition_type(gtk::StackTransitionType::Crossfade);
+        stack.add_named(&scroll, Some("projects"));
+        stack.add_named(&root, Some("lanes"));
+        stack.set_visible_child_name("projects");
+
+        let modes = hbox(0);
+        modes.add_css_class("modes");
+        let mode_buttons: Vec<gtk::Button> = [("Projects", "projects"), ("Lanes", "lanes")]
+            .iter()
+            .map(|(text, name)| {
+                let b = gtk::Button::with_label(text);
+                let (stack, name) = (stack.clone(), *name);
+                b.connect_clicked(move |_| stack.set_visible_child_name(name));
+                modes.append(&b);
+                b
+            })
+            .collect();
         {
-            let (body, folded, fold) = (body.clone(), folded.clone(), fold.clone());
-            fold.clone().connect_clicked(move |_| {
-                let now = !folded.get();
-                folded.set(now);
-                body.set_reveal_child(!now);
-                fold.set_child(Some(&keyed_small(if now { "Unfold" } else { "Fold" }, "p")));
+            let buttons = mode_buttons.clone();
+            stack.connect_visible_child_name_notify(move |st| {
+                let on = st.visible_child_name().map(|n| n.to_string());
+                for (b, name) in buttons.iter().zip(["projects", "lanes"]) {
+                    if on.as_deref() == Some(name) {
+                        b.add_css_class("active");
+                    } else {
+                        b.remove_css_class("active");
+                    }
+                }
             });
+            mode_buttons[0].add_css_class("active");
         }
-        outer.append(&roster);
-        outer.append(&root);
+        let bar = hbox(8);
+        bar.add_css_class("board-bar");
+        bar.append(&ui::spring());
+        bar.append(&modes);
+        bar.append(&label("p", &["key"]));
+        outer.append(&bar);
+        outer.append(&stack);
         BoardView {
             root: outer,
             columns,
             standing,
             tx,
-            tally,
-            tiles,
-            rest,
+            projects,
+            stack,
             bars: RefCell::new(Vec::new()),
-            fold,
             first_send: RefCell::new(None),
         }
     }
 
-    /// Folds the roster away, or brings it back (`p`).
-    pub fn fold(&self) {
-        self.fold.emit_clicked();
+    /// Swaps between the projects and the lanes (`p`).
+    pub fn swap(&self) {
+        let lanes = self.stack.visible_child_name().as_deref() == Some("lanes");
+        self.show_lanes(!lanes);
+    }
+
+    pub fn show_lanes(&self, lanes: bool) {
+        self.stack
+            .set_visible_child_name(if lanes { "lanes" } else { "projects" });
     }
 
     /// Copies the go line for the first project there is to send (`g`).
@@ -214,16 +218,57 @@ impl BoardView {
         true
     }
 
-    fn set_roster(&self, s: &Snapshot) {
+    fn set_projects(&self, s: &Snapshot) {
         let r = plan::roster(s);
-        self.tally.set_label(&r.tally());
-        self.tiles.remove_all();
+        ui::clear(&self.projects);
+        let (lead, rest) = r.headline();
+        self.projects.append(&label(&lead, &["headline"]));
+        if let Some(rest) = rest {
+            self.projects
+                .append(&label(&rest, &["dim", "overview-sub"]));
+        }
         let mut bars = Vec::new();
         let first = r.rows.iter().position(|g| g.verdict == Verdict::Send);
-        for (i, g) in r.rows.iter().enumerate() {
-            let (tile, bar) = tile(s, &r, g, first == Some(i), &self.root, &self.tx);
-            self.tiles.append(&tile);
-            bars.push(bar);
+        for v in Verdict::ALL {
+            let rows: Vec<(usize, &ProjectGlance)> = r
+                .rows
+                .iter()
+                .enumerate()
+                .filter(|(_, g)| g.verdict == v)
+                .collect();
+            if rows.is_empty() {
+                continue;
+            }
+            let head = hbox(8);
+            head.add_css_class("overview-head");
+            head.append(&label(
+                &v.name().to_uppercase(),
+                &["section", verdict_class(v)],
+            ));
+            head.append(&label(&rows.len().to_string(), &["section", "dim"]));
+            self.projects.append(&head);
+            for (i, g) in rows {
+                let (row, bar) = row(s, &r, g, first == Some(i), &self.root, &self.tx);
+                self.projects.append(&row);
+                bars.push(bar);
+            }
+        }
+        if !r.waiting.is_empty() {
+            let head = hbox(8);
+            head.add_css_class("overview-head");
+            head.append(&label("WAITING", &["section", "plain"]));
+            head.append(&label(&r.waiting.len().to_string(), &["section", "dim"]));
+            self.projects.append(&head);
+            for g in &r.waiting {
+                let (row, bar) = row(s, &r, g, false, &self.root, &self.tx);
+                row.add_css_class("quiet");
+                self.projects.append(&row);
+                bars.push(bar);
+            }
+        }
+        if r.rows.is_empty() && r.waiting.is_empty() {
+            self.projects
+                .append(&label("No project has an open task.", &["empty"]));
         }
         *self.bars.borrow_mut() = bars;
         *self.first_send.borrow_mut() = r
@@ -231,13 +276,10 @@ impl BoardView {
             .iter()
             .find(|g| g.verdict == Verdict::Send)
             .map(|g| (g.project.clone(), g.trusted));
-        self.rest.set_label(&quiet_line(&r));
-        self.rest.set_visible(!r.waiting.is_empty());
-        self.tiles.set_visible(!r.rows.is_empty());
     }
 
     pub fn set(&self, s: &Snapshot) {
-        self.set_roster(s);
+        self.set_projects(s);
         let pal = theme::current();
         *self.standing.borrow_mut() = s
             .cards
@@ -345,15 +387,10 @@ fn lane_parts(r: &Roster, g: &ProjectGlance) -> Vec<(f64, Rgba)> {
     ]
 }
 
-/// The projects with nothing to do about them yet, named in one line.
-fn quiet_line(r: &Roster) -> String {
-    let names: Vec<&str> = r.waiting.iter().map(|g| g.project.as_str()).collect();
-    format!("Waiting on a date or other work: {}", names.join(", "))
-}
-
-/// One project on the roster: its verdict, its lanes on the shared scale,
-/// the card the verdict is about, and Send when an agent can go.
-fn tile(
+/// One project on the overview: its name, its open cards on the shared
+/// scale with what they count, the card the verdict is about (a click
+/// opens it), and Send or Take when there is something to do.
+fn row(
     s: &Snapshot,
     r: &Roster,
     g: &ProjectGlance,
@@ -361,83 +398,111 @@ fn tile(
     root: &gtk::Box,
     tx: &Tx,
 ) -> (gtk::Box, Split) {
-    let t = vbox(6);
-    t.add_css_class("glance");
-    t.add_css_class(g.verdict.id());
-    let head = hbox(8);
-    head.append(&chip(g.verdict.name(), verdict_class(g.verdict)));
+    let line = hbox(18);
+    line.add_css_class("glance-row");
+    line.add_css_class(g.verdict.id());
+
     let name = ui::project(&g.project);
     name.add_css_class("glance-name");
-    name.set_max_width_chars(16);
-    head.append(&name);
-    head.append(&ui::spring());
-    if g.verdict == Verdict::Picks {
-        let b = gtk::Button::new();
-        b.add_css_class("ghost");
-        b.add_css_class("take");
-        b.set_label(if g.picks.len() == 1 {
-            "Take it"
-        } else {
-            "Take all"
-        });
-        let tip: Vec<String> = g
-            .picks
-            .iter()
-            .map(|p| {
-                let title = s.card(&p.uuid).map(|c| c.title.as_str()).unwrap_or("");
-                format!("{title}: {}", p.option)
-            })
-            .collect();
-        b.set_tooltip_text(Some(&tip.join("\n")));
-        let (tx, picks) = (tx.clone(), g.picks.clone());
-        b.connect_clicked(move |_| {
-            for p in &picks {
-                let _ = tx.send_blocking(Msg::Do(Action::Rule(p.uuid.clone(), p.option.clone())));
-            }
-        });
-        head.append(&b);
-    }
-    if g.verdict == Verdict::Send {
-        let b = gtk::Button::new();
-        b.add_css_class("ghost");
-        b.add_css_class("send");
-        if first {
-            b.set_child(Some(&keyed_small("Send", "g")));
-        } else {
-            b.set_label("Send");
-        }
-        b.set_tooltip_text(Some("Copy the line that sets a new session to work here"));
-        let (tx, root, p, trusted) = (tx.clone(), root.clone(), g.project.clone(), g.trusted);
-        b.connect_clicked(move |_| send(&root, &tx, &p, trusted));
-        head.append(&b);
-    }
-    t.append(&head);
-    let bar = Canvas::new(0, 6, lane_parts(r, g), |f, parts: &Vec<(f64, Rgba)>| {
-        charts::split(f, parts)
-    });
-    t.append(&bar.area);
+    name.set_width_chars(18);
+    name.set_max_width_chars(18);
+    line.append(&name);
+
+    let mid = vbox(5);
+    mid.set_valign(gtk::Align::Center);
+    let bar = Canvas::new(
+        BAR_WIDTH,
+        7,
+        lane_parts(r, g),
+        |f, parts: &Vec<(f64, Rgba)>| charts::split(f, parts),
+    );
+    mid.append(&bar.area);
     let counts = label(&plan::counts(g), &["small", "num"]);
     counts.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    counts.set_max_width_chars(26);
+    counts.set_width_chars(34);
+    counts.set_max_width_chars(34);
     counts.set_tooltip_text(Some(&plan::counts(g)));
-    t.append(&counts);
-    if let Some(c) = g.lead.as_deref().and_then(|u| s.card(u)) {
-        let text = match &c.pick {
+    mid.append(&counts);
+    line.append(&mid);
+
+    let lead = g.lead.as_deref().and_then(|u| s.card(u));
+    let text = match lead {
+        Some(c) => match &c.pick {
             Some(p) if g.verdict == Verdict::Picks => format!("{}: {p}", c.title),
             _ => c.title.clone(),
-        };
-        let l = label(&text, &["small", "dim"]);
-        l.set_xalign(0.0);
-        l.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        l.set_max_width_chars(26);
-        let b = ui::row_button(&l, &["lead"]);
-        let (tx, uuid) = (tx.clone(), c.uuid.clone());
-        b.connect_clicked(move |_| open(&tx, &uuid));
-        t.append(&b);
+        },
+        None => String::new(),
+    };
+    let l = label(&text, &["lead-title"]);
+    l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    l.set_hexpand(true);
+    l.set_valign(gtk::Align::Center);
+    if let Some(c) = lead {
+        l.set_tooltip_text(Some(&format!("{}: open it", c.title)));
     }
-    t.set_valign(gtk::Align::Start);
-    (t, bar)
+    line.append(&l);
+
+    let act = gtk::Button::new();
+    act.add_css_class("ghost");
+    act.set_valign(gtk::Align::Center);
+    match g.verdict {
+        Verdict::Send => {
+            act.add_css_class("send");
+            if first {
+                act.set_child(Some(&keyed_small("Send", "g")));
+            } else {
+                act.set_label("Send");
+            }
+            act.set_tooltip_text(Some("Copy the line that sets a new session to work here"));
+            let (tx, root, p, trusted) = (tx.clone(), root.clone(), g.project.clone(), g.trusted);
+            act.connect_clicked(move |_| send(&root, &tx, &p, trusted));
+        }
+        Verdict::Picks => {
+            act.add_css_class("take");
+            act.set_label(if g.picks.len() == 1 {
+                "Take it"
+            } else {
+                "Take all"
+            });
+            let tip: Vec<String> = g
+                .picks
+                .iter()
+                .map(|p| {
+                    let title = s.card(&p.uuid).map(|c| c.title.as_str()).unwrap_or("");
+                    format!("{title}: {}", p.option)
+                })
+                .collect();
+            act.set_tooltip_text(Some(&tip.join("\n")));
+            let (tx, picks) = (tx.clone(), g.picks.clone());
+            act.connect_clicked(move |_| {
+                for p in &picks {
+                    let _ =
+                        tx.send_blocking(Msg::Do(Action::Rule(p.uuid.clone(), p.option.clone())));
+                }
+            });
+        }
+        _ => {
+            // Keeps the column of buttons lined up.
+            act.set_label("Send");
+            act.set_opacity(0.0);
+            act.set_can_target(false);
+            act.set_can_focus(false);
+        }
+    }
+    line.append(&act);
+
+    // A click anywhere else on the row opens the card it is about.
+    if let Some(c) = lead {
+        let click = gtk::GestureClick::new();
+        let (tx, uuid) = (tx.clone(), c.uuid.clone());
+        click.connect_released(move |_, _, _, _| open(&tx, &uuid));
+        line.add_controller(click);
+    }
+    (line, bar)
 }
+
+/// How wide each project's lane bar is drawn.
+const BAR_WIDTH: i32 = 260;
 
 /// One task as a card. The whole card is a button that opens it, and it can
 /// be dragged to another lane.
