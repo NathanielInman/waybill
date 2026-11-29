@@ -78,6 +78,33 @@ fun Options(uuid: String, options: List<String>, acts: Acts, limit: Int = 4, pic
     }
 }
 
+/** Keep a card's heads-ups, or overturn one with another of its options. */
+@Composable
+fun HeadsUpButtons(card: Card, acts: Acts) {
+    val c = LocalColors.current
+    FlowRow(
+        Modifier.fillMaxWidth().padding(start = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        val choices = listOf("Keep the picks" to "keep") + card.heads_ups.flatMap { h ->
+            h.options.filter { it != h.pick }.map { "Overturn: $it" to "overturn $it" }
+        }
+        choices.forEachIndexed { i, (label, words) ->
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, c.violet, RoundedCornerShape(8.dp))
+                    .background(c.violet.copy(alpha = if (i == 0) 0.3f else 0.08f))
+                    .clickable { acts.say(words, card.uuid) }
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+            ) {
+                T(label, Type.small.copy(fontSize = 12.sp), c.bright, lines = 2)
+            }
+        }
+    }
+}
+
 /** One of your tasks: how many it frees, its title, and what comes after it. */
 @Composable
 fun DeskRow(screen: Screen, card: Card, most: Int, acts: Acts) {
@@ -143,6 +170,24 @@ fun DeskView(screen: Screen, acts: Acts) {
                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         DeskRow(screen, card, d.most, acts)
                         Options(card.uuid, screen.options[card.uuid].orEmpty(), acts, pick = card.pick)
+                    }
+                }
+            }
+        }
+        val headsUps = screen.cards(d.heads_ups)
+        if (headsUps.isNotEmpty()) {
+            item { Section("Picks to look over") }
+            headsUps.forEach { card ->
+                item(key = "headsup" + card.uuid) {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        DeskRow(screen, card, d.most, acts)
+                        card.heads_ups.forEach { h ->
+                            T(
+                                "${h.question}: went with ${h.pick}." + (h.why?.let { " Why: $it" } ?: ""),
+                                Type.small, c.fg, Modifier.padding(start = 4.dp),
+                            )
+                        }
+                        HeadsUpButtons(card, acts)
                     }
                 }
             }

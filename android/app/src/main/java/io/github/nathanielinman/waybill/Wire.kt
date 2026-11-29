@@ -57,6 +57,8 @@ data class Card(
     val pick: String? = null,
     /** On an open decision: left to you on purpose, with no pick. */
     val left_open: Boolean = false,
+    /** Forks its agent settled itself, waiting for you to look them over. */
+    val heads_ups: List<HeadsUp> = emptyList(),
 ) {
     val short: String get() = uuid.take(8)
     val open: Boolean get() = ended == null
@@ -208,6 +210,8 @@ data class DeskPlan(
     val frees: List<String> = emptyList(),
     val decisions: List<String> = emptyList(),
     val hands: List<String> = emptyList(),
+    /** Cards whose agents went ahead on a fork, waiting to be looked over. */
+    val heads_ups: List<String> = emptyList(),
     val most: Int = 1,
 )
 
@@ -282,6 +286,17 @@ data class Screen(
     fun cards(uuids: List<String>): List<Card> = uuids.mapNotNull { byUuid[it] }
 }
 
+/** A fork an agent settled with its own pick, as `note::HeadsUp` sends it. */
+@Serializable
+data class HeadsUp(
+    val question: String,
+    val date: String = "",
+    val pick: String,
+    /** Every option, the pick first. */
+    val options: List<String> = emptyList(),
+    val why: String? = null,
+)
+
 /** A decision and the option its asking agent would take. */
 @Serializable
 data class Pick(val uuid: String, val option: String)
@@ -306,6 +321,8 @@ data class RosterRow(
     val who: String? = null,
     /** The open decisions that carry a pick, each with it. */
     val picks: List<Pick> = emptyList(),
+    /** Forks its agents settled themselves, waiting to be looked over. */
+    val heads_ups: Int = 0,
     /** The verdict's chip: "Send Claude". */
     val name: String,
     /** The line under its bar. */

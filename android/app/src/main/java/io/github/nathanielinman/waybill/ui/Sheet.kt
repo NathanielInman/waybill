@@ -235,6 +235,15 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
                     }
                 }
             }
+            // Forks its agent settled itself: what it went with and why.
+            val headsUp = offers.filter { it.group == "headsup" }
+            if (headsUp.isNotEmpty()) {
+                Section("Went ahead")
+                card.heads_ups.forEach { h ->
+                    T("${h.question}: went with ${h.pick}." + (h.why?.let { " Why: $it" } ?: ""), Type.small, c.fg)
+                }
+                headsUp.forEach { o -> Button(o.label, o.style) { acts.say(o.words, card.uuid) } }
+            }
             val decide = offers.filter { it.group == "decide" }
             if (decide.isNotEmpty()) {
                 Section("Decide")
