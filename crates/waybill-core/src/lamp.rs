@@ -104,6 +104,34 @@ pub struct BarLine {
     pub class: &'static str,
 }
 
+/// How many projects have ready work and nobody on it.
+fn send_count(s: &Snapshot) -> usize {
+    crate::model::glance(s)
+        .iter()
+        .filter(|g| g.verdict == crate::model::Verdict::Send)
+        .count()
+}
+
+/// "Send Claude: atlas, android and 3 more", in the roster's order.
+pub fn send_line(s: &Snapshot) -> Option<String> {
+    let r = crate::plan::roster(s);
+    let names: Vec<&str> = r
+        .rows
+        .iter()
+        .filter(|g| g.verdict == crate::model::Verdict::Send)
+        .map(|g| g.project.as_str())
+        .collect();
+    match names.len() {
+        0 => None,
+        n if n <= 4 => Some(format!("Send Claude: {}", names.join(", "))),
+        n => Some(format!(
+            "Send Claude: {} and {} more",
+            names[..3].join(", "),
+            n - 3
+        )),
+    }
+}
+
 pub fn bar_line(s: &Snapshot, cfg: &BarCfg) -> BarLine {
     let lamp = lamp(s);
     let p = &s.pulse;
@@ -122,7 +150,8 @@ pub fn bar_line(s: &Snapshot, cfg: &BarCfg) -> BarLine {
         .replace("{doing}", &p.lanes.doing.to_string())
         .replace("{done}", &p.lanes.done.to_string())
         .replace("{dropped}", &p.lanes.dropped.to_string())
-        .replace("{alarms}", &alarms(s).len().to_string());
+        .replace("{alarms}", &alarms(s).len().to_string())
+        .replace("{send}", &send_count(s).to_string());
     let mut tooltip = vec![lamp.why.clone()];
     if let Some(e) = &s.error {
         tooltip.push(e.clone());
@@ -139,6 +168,9 @@ pub fn bar_line(s: &Snapshot, cfg: &BarCfg) -> BarLine {
             today.push_str(&format!(" · {} dropped", p.lanes.dropped));
         }
         tooltip.push(today);
+        if let Some(line) = send_line(s) {
+            tooltip.push(line);
+        }
     }
     BarLine {
         text,
@@ -163,6 +195,12 @@ mod tests {
         assert_eq!(line.class, "needs-you");
         assert_eq!(line.text, format!("● {}", s.pulse.holding));
         assert!(line.tooltip.contains("finished today"));
+        assert!(
+            line.tooltip
+                .contains("Send Claude: atlas, android, homelab"),
+            "{}",
+            line.tooltip
+        );
 
         s.pulse.holding = 0;
         s.pulse.decisions_open = 1;

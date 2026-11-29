@@ -356,7 +356,7 @@ not parse is ignored with a message and the defaults are used.
 | `lint.title` | `50` | The longest a card title may be. |
 | `lint.tags` | `["research", "bug", "verify"]` | Tags allowed besides the hands and decision tags. |
 | `lint.projects` | `[]` | Known projects; empty allows any. |
-| `bar.format` | `"● {holding}"` | The bar module's text when something waits on the user. Fields: `{lamp}` `{holding}` `{you}` `{ready}` `{doing}` `{done}` `{dropped}` `{alarms}`. |
+| `bar.format` | `"● {holding}"` | The bar module's text when something waits on the user. Fields: `{lamp}` `{holding}` `{you}` `{ready}` `{doing}` `{done}` `{dropped}` `{alarms}` `{send}` (projects with ready work and nobody on it). |
 | `bar.format_calm` | `"●"` | The same, when nothing does. |
 | `bar.format_alarm` | `"● {alarms}"` | The same, while an alarm is open. |
 | `board.fullscreen` | `false` | Open the window fullscreen. |
@@ -586,6 +586,10 @@ anything else, such as a nightly job that failed. Whatever files it (a
 script, a hook) adds the tag and closes the task when the thing works
 again; Waybill only shows it. It is not a hands tag: an agent may pick an
 alarm up, find the cause and refile it under the right project.
+
+The tooltip ends with the projects an agent can be sent to ("Send Claude:
+atlas, android, homelab"), the first three and a count when there are more
+than four.
 
 `waybill toggle` asks the compositor where the pointer is (`bar-anchor`, a
 copy of Tablet's) and sends `{"toggle": <anchor>}` to
