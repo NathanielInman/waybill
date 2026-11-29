@@ -10,6 +10,10 @@ serialization = "1.10.0"
 work = "2.10.3"
 junit = "4.13.2"
 robolectric = "4.16.1"
+# The framework jar Robolectric runs the tests on, for the sdk in ScreensTest's
+# @Config. A Robolectric upgrade may name a new one: the tests then fail
+# offline with the file name they wanted.
+robolectricAndroidAll = "15-robolectric-13954326-i7"
 roborazzi = "1.26.0"
 
 [libraries]
@@ -29,6 +33,7 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-android-all = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectricAndroidAll" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 

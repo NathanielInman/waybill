@@ -80,7 +80,28 @@ roborazzi {
     outputDir.set(rootProject.file("../docs/assets/screens/android"))
 }
 
+// Left alone, Robolectric downloads the Android framework jar from Maven
+// Central while the tests run, outside Gradle's cache and retries, and a
+// refused download fails the run. Gradle fetches it instead and Robolectric
+// runs offline from that copy.
+val robolectricRuntime: Configuration by configurations.creating {
+    isTransitive = false
+}
+val robolectricJars = tasks.register<Sync>("robolectricJars") {
+    from(robolectricRuntime)
+    into(layout.buildDirectory.dir("robolectric-jars"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty(
+        "robolectric.dependency.dir",
+        robolectricJars.get().destinationDir.absolutePath,
+    )
+}
+
 dependencies {
+    robolectricRuntime(libs.robolectric.android.all)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

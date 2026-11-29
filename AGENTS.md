@@ -56,6 +56,11 @@ lowprio ./gradlew --no-daemon --max-workers=4 testDebugUnitTest assembleDebug
 lowprio ./gradlew --no-daemon --max-workers=4 recordRoborazziDebug   # the README's phone shots
 ```
 
+Robolectric runs offline on the framework jar Gradle fetches
+(`robolectricAndroidAll` in `gradle/libs.versions.toml`): after a
+Robolectric upgrade or an sdk change in `ScreensTest`, set it to the jar
+the failing test names.
+
 Its tests read `android/app/src/test/resources/demo/*.json`, which a Rust
 test writes from the demo list. When the wire changes, `cargo test` says
 the files are stale: run `WAYBILL_BLESS=1 cargo test -p waybill-core
