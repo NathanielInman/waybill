@@ -349,6 +349,17 @@ impl Shell {
                 s.new_task("");
                 return glib::Propagation::Stop;
             }
+            // The roster's keys, on the Board with no card open.
+            if s.tab.get() == Tab::Board && s.opened.borrow().is_none() {
+                match ch {
+                    'p' => {
+                        s.board.fold();
+                        return glib::Propagation::Stop;
+                    }
+                    'g' if s.board.send_first() => return glib::Propagation::Stop,
+                    _ => {}
+                }
+            }
             match ch
                 .to_digit(10)
                 .and_then(|d| Tab::ALL.get((d as usize).wrapping_sub(1)))

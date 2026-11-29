@@ -11,14 +11,19 @@ use gtk::{gdk, glib};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use waybill_core::agent::go_line;
 use waybill_core::claim::HoldState;
-use waybill_core::model::{Card, Lane, Outcome, Snapshot};
+use waybill_core::model::{Card, Lane, Outcome, ProjectGlance, Snapshot, Verdict};
+use waybill_core::plan::{self, Roster};
 use waybill_core::say::dropped;
+
+/// A bar split into colored parts.
+type Split = Canvas<Vec<(f64, Rgba)>>;
 
 struct Column {
     lane: Lane,
     count: gtk::Label,
-    mix: Canvas<Vec<(f64, Rgba)>>,
+    mix: Split,
     list: gtk::Box,
 }
 
@@ -30,6 +35,14 @@ pub struct BoardView {
     columns: Vec<Column>,
     standing: Standing,
     tx: Tx,
+    /// The roster band over the lanes, which `p` folds away.
+    tally: gtk::Label,
+    tiles: gtk::FlowBox,
+    rest: gtk::Label,
+    bars: RefCell<Vec<Split>>,
+    fold: gtk::Button,
+    /// The project the first Send tile is for, for `g`.
+    first_send: RefCell<Option<String>>,
 }
 
 const COLUMNS: [(Lane, &str, &str, &str); 5] = [
@@ -62,9 +75,11 @@ const COLUMNS: [(Lane, &str, &str, &str); 5] = [
 
 impl BoardView {
     pub fn new(tx: Tx) -> BoardView {
+        let outer = vbox(12);
         let root = hbox(12);
         root.add_css_class("board");
         root.set_homogeneous(true);
+        root.set_vexpand(true);
         let standing: Standing = Rc::new(RefCell::new(HashMap::new()));
         let columns = COLUMNS
             .iter()
@@ -119,15 +134,110 @@ impl BoardView {
                 }
             })
             .collect();
+        let roster = vbox(8);
+        roster.add_css_class("roster");
+        let head = hbox(10);
+        head.add_css_class("lane-head");
+        head.append(&label("Projects", &["lane-title"]));
+        let tally = label("", &["dim", "small"]);
+        tally.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        head.append(&tally);
+        head.append(&ui::spring());
+        let folded = Rc::new(std::cell::Cell::new(false));
+        let fold = gtk::Button::new();
+        fold.add_css_class("ghost");
+        fold.set_child(Some(&keyed_small("Fold", "p")));
+        head.append(&fold);
+        roster.append(&head);
+        let tiles = gtk::FlowBox::new();
+        tiles.add_css_class("roster-tiles");
+        tiles.set_selection_mode(gtk::SelectionMode::None);
+        tiles.set_homogeneous(true);
+        tiles.set_min_children_per_line(1);
+        tiles.set_max_children_per_line(6);
+        tiles.set_column_spacing(8);
+        tiles.set_row_spacing(8);
+        let scroll = gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .max_content_height(236)
+            .child(&tiles)
+            .build();
+        let rest = label("", &["dim", "small"]);
+        rest.set_xalign(0.0);
+        rest.set_wrap(true);
+        let inner = vbox(8);
+        inner.append(&scroll);
+        inner.append(&rest);
+        let body = gtk::Revealer::builder()
+            .transition_type(gtk::RevealerTransitionType::SlideDown)
+            .reveal_child(true)
+            .child(&inner)
+            .build();
+        roster.append(&body);
+        {
+            let (body, folded, fold) = (body.clone(), folded.clone(), fold.clone());
+            fold.clone().connect_clicked(move |_| {
+                let now = !folded.get();
+                folded.set(now);
+                body.set_reveal_child(!now);
+                fold.set_child(Some(&keyed_small(if now { "Unfold" } else { "Fold" }, "p")));
+            });
+        }
+        outer.append(&roster);
+        outer.append(&root);
         BoardView {
-            root,
+            root: outer,
             columns,
             standing,
             tx,
+            tally,
+            tiles,
+            rest,
+            bars: RefCell::new(Vec::new()),
+            fold,
+            first_send: RefCell::new(None),
         }
     }
 
+    /// Folds the roster away, or brings it back (`p`).
+    pub fn fold(&self) {
+        self.fold.emit_clicked();
+    }
+
+    /// Copies the go line for the first project there is to send (`g`).
+    pub fn send_first(&self) -> bool {
+        let Some(p) = self.first_send.borrow().clone() else {
+            return false;
+        };
+        send(&self.root, &self.tx, &p);
+        true
+    }
+
+    fn set_roster(&self, s: &Snapshot) {
+        let r = plan::roster(s);
+        self.tally.set_label(&r.tally());
+        self.tiles.remove_all();
+        let mut bars = Vec::new();
+        let first = r.rows.iter().position(|g| g.verdict == Verdict::Send);
+        for (i, g) in r.rows.iter().enumerate() {
+            let (tile, bar) = tile(s, &r, g, first == Some(i), &self.root, &self.tx);
+            self.tiles.append(&tile);
+            bars.push(bar);
+        }
+        *self.bars.borrow_mut() = bars;
+        *self.first_send.borrow_mut() = r
+            .rows
+            .iter()
+            .find(|g| g.verdict == Verdict::Send)
+            .map(|g| g.project.clone());
+        self.rest.set_label(&quiet_line(&r));
+        self.rest.set_visible(!r.waiting.is_empty());
+        self.tiles.set_visible(!r.rows.is_empty());
+    }
+
     pub fn set(&self, s: &Snapshot) {
+        self.set_roster(s);
         let pal = theme::current();
         *self.standing.borrow_mut() = s
             .cards
@@ -188,7 +298,115 @@ impl BoardView {
         for c in &self.columns {
             c.mix.play();
         }
+        for b in self.bars.borrow().iter() {
+            b.play();
+        }
     }
+}
+
+fn keyed_small(text: &str, key: &str) -> gtk::Box {
+    let inner = hbox(6);
+    inner.append(&label(text, &[]));
+    inner.append(&label(key, &["key"]));
+    inner
+}
+
+/// Copies a project's go line and says so in the footer.
+fn send(w: &impl IsA<gtk::Widget>, tx: &Tx, project: &str) {
+    w.as_ref().clipboard().set_text(&go_line(project));
+    let _ = tx.send_blocking(Msg::Said(format!(
+        "Copied the go line for {project}: paste it into a new session"
+    )));
+}
+
+/// The chip color for a verdict.
+pub fn verdict_class(v: Verdict) -> &'static str {
+    match v {
+        Verdict::Send => "ok",
+        Verdict::Call => "violet",
+        Verdict::Hands => "warn",
+        Verdict::Running => "accent",
+        Verdict::Waiting => "plain",
+    }
+}
+
+/// A project's open cards by lane, drawn to the roster's one scale.
+fn lane_parts(r: &Roster, g: &ProjectGlance) -> Vec<(f64, Rgba)> {
+    let pal = theme::current();
+    let n = |v: usize| v as f64;
+    vec![
+        (n(g.doing), pal.ok),
+        (n(g.ready), pal.accent),
+        (n(g.decisions), pal.violet),
+        (n(g.hands), pal.warn),
+        (n(g.held), pal.fg.with_alpha(0.3)),
+        (n(g.parked), pal.dim.with_alpha(0.3)),
+        (n(r.most.saturating_sub(g.open())), pal.fg.with_alpha(0.0)),
+    ]
+}
+
+/// The projects with nothing to do about them yet, named in one line.
+fn quiet_line(r: &Roster) -> String {
+    let names: Vec<&str> = r.waiting.iter().map(|g| g.project.as_str()).collect();
+    format!("Waiting on a date or other work: {}", names.join(", "))
+}
+
+/// One project on the roster: its verdict, its lanes on the shared scale,
+/// the card the verdict is about, and Send when an agent can go.
+fn tile(
+    s: &Snapshot,
+    r: &Roster,
+    g: &ProjectGlance,
+    first: bool,
+    root: &gtk::Box,
+    tx: &Tx,
+) -> (gtk::Box, Split) {
+    let t = vbox(6);
+    t.add_css_class("glance");
+    t.add_css_class(g.verdict.id());
+    let head = hbox(8);
+    head.append(&chip(g.verdict.name(), verdict_class(g.verdict)));
+    let name = ui::project(&g.project);
+    name.add_css_class("glance-name");
+    name.set_max_width_chars(16);
+    head.append(&name);
+    head.append(&ui::spring());
+    if g.verdict == Verdict::Send {
+        let b = gtk::Button::new();
+        b.add_css_class("ghost");
+        b.add_css_class("send");
+        if first {
+            b.set_child(Some(&keyed_small("Send", "g")));
+        } else {
+            b.set_label("Send");
+        }
+        b.set_tooltip_text(Some("Copy the line that sets a new session to work here"));
+        let (tx, root, p) = (tx.clone(), root.clone(), g.project.clone());
+        b.connect_clicked(move |_| send(&root, &tx, &p));
+        head.append(&b);
+    }
+    t.append(&head);
+    let bar = Canvas::new(0, 6, lane_parts(r, g), |f, parts: &Vec<(f64, Rgba)>| {
+        charts::split(f, parts)
+    });
+    t.append(&bar.area);
+    let counts = label(&plan::counts(g), &["small", "num"]);
+    counts.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    counts.set_max_width_chars(26);
+    counts.set_tooltip_text(Some(&plan::counts(g)));
+    t.append(&counts);
+    if let Some(c) = g.lead.as_deref().and_then(|u| s.card(u)) {
+        let l = label(&c.title, &["small", "dim"]);
+        l.set_xalign(0.0);
+        l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        l.set_max_width_chars(26);
+        let b = ui::row_button(&l, &["lead"]);
+        let (tx, uuid) = (tx.clone(), c.uuid.clone());
+        b.connect_clicked(move |_| open(&tx, &uuid));
+        t.append(&b);
+    }
+    t.set_valign(gtk::Align::Start);
+    (t, bar)
 }
 
 /// One task as a card. The whole card is a button that opens it, and it can

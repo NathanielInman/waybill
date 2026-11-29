@@ -364,3 +364,30 @@ window.waybill.drawer { background: transparent; }
 .panel .big { font-size: 19px; }
 .panel button.row { padding: 7px 10px; }
 .panel .options { padding: 0 0 4px 10px; }
+
+/* ---- the roster ---- */
+.roster {
+  background: @wb_well;
+  border-radius: 16px;
+  padding: 12px 10px 10px 10px;
+}
+.roster-tiles { padding: 0 2px; }
+.glance {
+  background: @wb_tile;
+  border: 1px solid @wb_border;
+  border-radius: 12px;
+  padding: 9px 11px 6px 11px;
+  min-width: 230px;
+}
+.glance.send { border-color: alpha(@wb_ok, 0.4); }
+.glance.call { border-color: alpha(@wb_violet, 0.45); }
+.glance.hands { border-color: alpha(@wb_warn, 0.34); }
+.glance-name { color: @wb_bright; font-size: 13.5px; font-weight: bold; }
+button.ghost.send { color: @wb_ok; border-color: alpha(@wb_ok, 0.5); }
+button.ghost.send:hover { background: alpha(@wb_ok, 0.12); color: @wb_ok; }
+button.lead {
+  background: transparent; background-image: none; box-shadow: none; outline: none;
+  border: none; min-height: 0; padding: 1px 0; border-radius: 6px; color: @wb_fg;
+}
+button.lead:hover { background: alpha(@wb_fg, 0.06); }
+button.lead:focus-visible { box-shadow: 0 0 0 2px alpha(@wb_accent, 0.6); }

@@ -46,6 +46,10 @@ can take, and work that needs **my hands**.
 - **Your queue, shortest first.** 30 of my 76 open tasks wait on me, and four
   of those hold up seven others. Desk sorts my tasks by what closes behind
   them.
+- **Which project can an agent take?** The Board opens with every project
+  and one verdict each: send an agent, your call, your hands, running, or
+  waiting. Send copies the line that sets a fresh session working through
+  that project's ready lane.
 - **It redraws itself.** The board watches the task database and rereads it
   when a session writes, so cards move while you look at them.
 - **A ruling is one click.** An agent files a decision with its options. I
@@ -77,7 +81,7 @@ can take, and work that needs **my hands**.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/assets/screens/board.png" alt="The Board view: five lanes of cards for ready, doing, needs you, held and done today."><br><b>Board.</b> Where is everything right now? Ready for agents, doing, needs you, held, done today. A started card names the session that holds it. Drag a card to Doing to start it, to Done to finish it, to Needs you to take it.</td>
+    <td width="50%" valign="top"><img src="docs/assets/screens/board.png" alt="The Board view: five lanes of cards for ready, doing, needs you, held and done today."><br><b>Board.</b> Where is everything right now? The projects on top, each with its verdict and a Send button when an agent can go, then ready for agents, doing, needs you, held, done today. A started card names the session that holds it. Drag a card to Doing to start it, to Done to finish it, to Needs you to take it.</td>
     <td width="50%" valign="top"><img src="docs/assets/screens/desk.png" alt="The Desk view: the user's tasks ranked by how many others each one frees, decisions with their options as buttons, and a ring of who the open work waits on."><br><b>Desk.</b> What is waiting on me, and what does it free? My tasks ranked by how much agent work each one releases, and decisions with their options as buttons.</td>
   </tr>
   <tr>
@@ -201,7 +205,9 @@ Open a card and the pane shows what you can do, each button with its key:
 | `y` | Copy its short uuid, to name the task to an agent |
 | `a` `b` `c` | On a decision: choose that option. `o` writes your own ruling |
 
-`1` to `5` change the view, `n` starts a new task and `/` goes to the line
+On the Board with no card open, `g` copies the go line of the first project
+to send and `p` folds the projects away. `1` to `5` change the view, `n`
+starts a new task and `/` goes to the line
 at the bottom. Type there to find a card, or with a card open say what to do:
 `high`, `mine`, `hand to agent`, `wait until friday`,
 `visit tried it, feels slow`, `done shipped in a1b2c3d`,

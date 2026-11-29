@@ -286,6 +286,14 @@ reflows. `Esc` closes it, after leaving any field in it (a note being
 edited, the new-task form), and with no card open closes the board. It shows the card's state, what it frees and
 waits on (each a button to that card), the note and the visits.
 
+The Board view opens with the **roster**: a tile per project with its
+verdict, its lanes as one bar, the line `plan::counts` writes ("6 ready ·
+frees 9 · +1 decision") and the card the verdict is about, which opens on a
+click. A Send tile has a Send button that copies the go line. The tiles
+scroll past two rows; the waiting projects are named in one line under
+them. With no card open, `p` folds the roster away and back, and `g` copies
+the go line of the first project to send.
+
 The note is laid out by `note.rs`, which reads headings, paragraphs,
 bullets, `- [ ]` checkboxes, fenced code, inline code and bold. It is not a
 Markdown implementation and does not try to be.
