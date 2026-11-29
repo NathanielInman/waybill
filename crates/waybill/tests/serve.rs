@@ -79,7 +79,12 @@ fn a_phone_settles_a_decision() {
 
     let asked = waybill(&dir)
         .args(["ask", "--json", "--project", "storefront"])
-        .args(["--pick", "Keep 4 s", "--why", "every class was balanced on it"])
+        .args([
+            "--pick",
+            "Keep 4 s",
+            "--why",
+            "every class was balanced on it",
+        ])
         .args(["--option", "Lower it to 2 s"])
         .args(["--", "Settle the global cooldown"])
         .output()
@@ -150,7 +155,10 @@ fn a_phone_settles_a_decision() {
         .unwrap();
     let tags = task["tags"].as_array().cloned().unwrap_or_default();
     assert!(!tags.contains(&"decision".into()), "back to the agents");
-    assert_eq!(task["annotations"][0]["description"], "Nate: Keep 4 s");
+    assert_eq!(
+        task["annotations"][0]["description"],
+        "Nate: Keep 4 s (the pick)"
+    );
 
     // The screen is already the new one: nothing waits on the user.
     let (_, screen) = call(port, &token, "GET", "/v1/screen", "");

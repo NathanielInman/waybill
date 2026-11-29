@@ -256,7 +256,9 @@ Counted over 42 local days ending today:
   as they are now);
 - visits by weekday and hour over the last four weeks;
 - per project: open, yours, started, finished this week, finished and
-  dropped over the six weeks, and a two-week sparkline of finished per day;
+  dropped over the six weeks, a two-week sparkline of finished per day, and
+  how many rulings took the asking agent's pick and how many took another
+  option (counted from the rulings' marks, below);
 - how long closed tasks lived from added to closed, in six buckets, finished
   and dropped apart;
 - the share of visits that name a commit, the median hours a decision stayed
@@ -367,6 +369,7 @@ not parse is ignored with a message and the defaults are used.
 | `tags.hands` | `["me"]` | Tags that mean the task needs the user. |
 | `tags.decision` | `"decision"` | The tag for a task blocked on a choice. |
 | `tags.alarm` | `"alarm"` | The tag for something broken to look at first: the lamp turns red while one is open. |
+| `tags.heads_up` | `"headsup"` | The tag on a task whose note holds a fork its agent settled itself, waiting to be looked over. |
 | `lint.title` | `50` | The longest a card title may be. |
 | `lint.tags` | `["research", "bug", "verify"]` | Tags allowed besides the hands and decision tags. |
 | `lint.projects` | `[]` | Known projects; empty allows any. |
@@ -453,9 +456,14 @@ they return.
 3. The pick is the first card of the Ready lane (highest urgency), within
    `--project` when given. A family name matches every project under it
    (`plos` matches `plos.db`).
-4. It is started and claimed, and returned as a **brief**: uuid, title,
+4. Heads-ups that waited `SETTLE_DAYS` (3) with nobody looking are
+   settled as kept: each gets "Settled <date>: nobody overturned it." in
+   the note and a visit, its card loses the tag once nothing waits, and
+   they come back as `settled`.
+5. It is started and claimed, and returned as a **brief**: uuid, title,
    project, priority, tags, marker, the note's path and whether it exists,
-   the visits, what it frees and waits on, and who holds it.
+   the visits, what it frees and waits on, who holds it, and the asking
+   rule.
 
 A task that was just cleared is not picked in the same call: somebody should
 look at its repo first.
@@ -499,6 +507,48 @@ A choice that really needs the user's judgment says so instead with `--open
 
 Why: every class was balanced against 4 s.
 ```
+
+A ruling on a decision with a pick says how it went, so the Pulse can
+count how often the picks are taken: "Nate: Keep 4 s (the pick)", or
+"Nate: Lower it to 2 s (not the pick: Keep 4 s)". The Desk shows "35 of 39
+rulings took the agent's pick". A project is **trusted** once at least 20
+rulings over six weeks took the pick 90% of the time or more; its go line
+then tells the session to go ahead on its own pick unless a fork is costly
+to undo.
+
+#### Heads-ups
+
+Most forks are cheap to undo and the user would take the pick anyway, so
+the agent need not wait. `waybill ask ID --proceed --pick O --why TEXT
+--option ... -- QUESTION` writes the fork into the note of the task the
+agent is working, tags it `tags.heads_up`, logs "went ahead: QUESTION: O"
+and returns; the agent keeps working on O.
+
+```markdown
+## Went ahead 2026-11-29: Pick the rounding rule
+
+- Round half to even (pick)
+- Give the odd cent to the largest line
+
+Why: the ledger already rounds that way.
+```
+
+A heads-up blocks nothing and does not light the lamp. Each read fills in
+`heads_ups` on tagged cards: the ones with no closing line, filed in the
+last `SETTLE_DAYS`. The Desk lists them under "Picks to look over", the
+card pane under "Went ahead", and the roster's line counts them. The user:
+
+- **keeps** them (`k` in the card pane, `keep` on the `/` line, `waybill
+  keep ID`): each gets "Kept <date>." and a ruling "Nate: kept O for
+  QUESTION (the pick)";
+- or **overturns** one (`overturn <option>`, `waybill overturn ID OPTION`):
+  it gets "Overturned <date>: OPTION.", a ruling marked "(not the pick:
+  O)", and a new task "Rework: QUESTION" in the same project, with a note
+  saying what to redo. While the card is still open the rework waits on
+  it, so it starts once the first pass is done.
+
+The tag comes off once nothing on the card waits. One nobody looks at for
+three days settles itself at the next `waybill next`.
 
 `note::choices` reads the section; each read of the list fills in
 `pick` (and `left_open`) on open decision cards from their notes, so the
@@ -546,7 +596,8 @@ each with its outcome. One export feeds the search and the lane each hit reports
 characters), `title-period`, `tag-unknown` (not a hands tag, the decision
 tag or one of `lint.tags`), `no-project`, `project-unknown` (when
 `lint.projects` is set; a dotted project passes if its family is listed) and
-`no-priority`. It flags `ask-no-pick` on an open decision whose note
+`no-priority` (the hands, decision, alarm and heads-up tags are always
+allowed). It flags `ask-no-pick` on an open decision whose note
 neither marks a pick nor says `Open:` why. It also reads the closing line of every task closed as done in
 the last 14 days and flags `done-as-drop` when it reads like a drop
 ("superseded", "won't do", "already fixed", "duplicate of" and the like),
@@ -720,6 +771,8 @@ and exits 1.
 
 `waybill glance` prints the roster: the tally, then a line per project with
 its verdict, what it counts and the card the verdict is about.
+`waybill keep ID` and `waybill overturn ID OPTION` record what the user
+said about a heads-up, the way `waybill rule` records a ruling.
 `waybill go PROJECT` prints the go line, for a launcher or a shell alias
 (`claude "$(waybill go waybill)"`).
 

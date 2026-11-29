@@ -75,6 +75,27 @@ pub struct ProjectStat {
     pub dropped_span: u32,
     /// Finished per day over the last two weeks, oldest first.
     pub spark: Vec<u32>,
+    /// Rulings over the six weeks that took the asking agent's pick, and
+    /// that took another option.
+    #[serde(default)]
+    pub picks_taken: u32,
+    #[serde(default)]
+    pub picks_passed: u32,
+}
+
+/// A project's picks are trusted once the user has taken this share of
+/// them...
+pub const TRUST: f32 = 0.9;
+/// ...over at least this many rulings.
+pub const TRUST_AFTER: u32 = 20;
+
+impl ProjectStat {
+    /// The user takes this project's picks so reliably that its agents may
+    /// go ahead on them.
+    pub fn trusted(&self) -> bool {
+        let n = self.picks_taken + self.picks_passed;
+        n >= TRUST_AFTER && self.picks_taken as f32 >= TRUST * n as f32
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -137,6 +158,12 @@ pub struct Pulse {
     /// How many of the user's tasks hold others up, and how many they hold.
     pub holding: u32,
     pub held_up: u32,
+    /// Rulings over the six weeks that took the asking agent's pick, and
+    /// that took another option.
+    #[serde(default)]
+    pub picks_taken: u32,
+    #[serde(default)]
+    pub picks_passed: u32,
 }
 
 const CYCLE: [(&str, i64); 6] = [
@@ -193,6 +220,14 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
                 days[i].visits += 1;
                 visits_span += 1;
                 visits_with_commit += u32::from(!crate::model::shas(&a.description).is_empty());
+                if crate::model::is_ruling(&a.description, rules.you()) {
+                    let p = projects.entry(name.clone()).or_default();
+                    if a.description.contains(crate::model::TOOK_PICK) {
+                        p.picks_taken += 1;
+                    } else if a.description.contains(crate::model::PASSED_PICK) {
+                        p.picks_passed += 1;
+                    }
+                }
             }
             visits_week += u32::from(a.entry >= week);
             if a.entry >= now - 28 * DAY {
@@ -295,7 +330,12 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
             }
             p
         })
-        .filter(|p| p.open > 0 || p.done_span > 0 || p.dropped_span > 0)
+        .filter(|p| {
+            p.open > 0
+                || p.done_span > 0
+                || p.dropped_span > 0
+                || p.picks_taken + p.picks_passed > 0
+        })
         .collect();
     projects.sort_by(|a, b| {
         (b.done_week + b.open, b.done_span)
@@ -304,7 +344,11 @@ pub fn build(tasks: &[Task], cards: &[Card], rules: &Rules, now: i64, zone: Zone
     });
 
     decision_hours.sort_by(f32::total_cmp);
+    let picks_taken = projects.iter().map(|p| p.picks_taken).sum();
+    let picks_passed = projects.iter().map(|p| p.picks_passed).sum();
     Pulse {
+        picks_taken,
+        picks_passed,
         days,
         punch,
         projects,

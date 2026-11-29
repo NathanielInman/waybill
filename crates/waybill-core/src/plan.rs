@@ -79,6 +79,10 @@ pub struct Desk<'a> {
     /// The rest of your hands, grouped by project, the busiest first.
     #[serde(serialize_with = "uuids")]
     pub hands: Vec<&'a Card>,
+    /// Cards whose agents went ahead on a fork, waiting to be looked over,
+    /// the oldest first.
+    #[serde(serialize_with = "uuids")]
+    pub heads_ups: Vec<&'a Card>,
     /// The most any one card frees, for the bars (at least 1).
     pub most: usize,
 }
@@ -114,10 +118,16 @@ pub fn desk(s: &Snapshot) -> Desk<'_> {
         .iter()
         .flat_map(|p| rest.iter().filter(move |c| c.project == *p).copied())
         .collect();
+    let mut heads_ups: Vec<&Card> = s.cards.iter().filter(|c| !c.heads_ups.is_empty()).collect();
+    heads_ups.sort_by(|a, b| {
+        let first = |c: &Card| c.heads_ups.iter().map(|h| h.date.clone()).min();
+        first(a).cmp(&first(b)).then(a.title.cmp(&b.title))
+    });
     Desk {
         frees,
         decisions,
         hands,
+        heads_ups,
         most,
     }
 }
@@ -233,6 +243,9 @@ pub fn counts(g: &ProjectGlance) -> String {
     if !matches!(g.verdict, Verdict::Hands | Verdict::Waiting) && g.hands > 0 {
         parts.push(format!("+{} of yours", g.hands));
     }
+    if g.heads_ups > 0 {
+        parts.push(format!("+{}", plural(g.heads_ups, "heads-up", "heads-ups")));
+    }
     parts.join(" · ")
 }
 
@@ -303,6 +316,8 @@ mod tests {
         assert_eq!(d.frees[0].title, "Playtest the lantern level");
         assert_eq!(d.most, 3);
         assert!(d.decisions.iter().all(|c| c.decision));
+        assert_eq!(d.heads_ups.len(), 1);
+        assert_eq!(d.heads_ups[0].title, "Batch the invoice export");
         let json = serde_json::to_value(&d).unwrap();
         assert_eq!(json["frees"][0], d.frees[0].uuid.as_str());
     }

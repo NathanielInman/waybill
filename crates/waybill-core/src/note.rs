@@ -176,6 +176,152 @@ pub fn choices(md: &str) -> Choices {
     out
 }
 
+/// What opens a heads-up's section: `## Went ahead 2026-11-29: <question>`.
+pub const WENT_AHEAD: &str = "## Went ahead ";
+
+/// A fork an agent settled itself with its own pick and kept working: the
+/// user looks it over later and keeps the pick or overturns it.
+///
+/// ```text
+/// ## Went ahead 2026-11-29: Pick the rounding rule
+///
+/// - Round half to even (pick)
+/// - Give the odd cent to the largest line
+///
+/// Why: the ledger already rounds that way.
+/// ```
+///
+/// A line that starts `Kept`, `Overturned` or `Settled` closes it.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct HeadsUp {
+    pub question: String,
+    /// The day it was filed: 2026-11-29.
+    pub date: String,
+    pub pick: String,
+    /// Every option, the pick first.
+    pub options: Vec<String>,
+    pub why: Option<String>,
+    /// The line that closed it, once one has.
+    pub closed: Option<String>,
+}
+
+impl HeadsUp {
+    /// The day it was filed, as days since 1970, when the date reads.
+    pub fn day(&self) -> Option<i64> {
+        let mut parts = self.date.splitn(3, '-').map(|p| p.parse::<i64>().ok());
+        let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
+        Some(crate::clock::days_from_civil(y, m, d))
+    }
+}
+
+/// The words a closing line starts with.
+const CLOSERS: [&str; 3] = ["Kept", "Overturned", "Settled"];
+
+/// Every heads-up in a note, in order.
+pub fn heads_ups(md: &str) -> Vec<HeadsUp> {
+    let mut out: Vec<HeadsUp> = Vec::new();
+    let mut inside = false;
+    for line in md.lines() {
+        if let Some(rest) = line.strip_prefix(WENT_AHEAD) {
+            let (date, question) = rest.split_once(':').unwrap_or(("", rest));
+            out.push(HeadsUp {
+                question: question.trim().to_string(),
+                date: date.trim().to_string(),
+                pick: String::new(),
+                options: Vec::new(),
+                why: None,
+                closed: None,
+            });
+            inside = true;
+            continue;
+        }
+        if line.starts_with('#') {
+            inside = false;
+            continue;
+        }
+        let Some(h) = out.last_mut().filter(|_| inside) else {
+            continue;
+        };
+        let t = line.trim();
+        if let Some(o) = t.strip_prefix("- ") {
+            match o.trim().strip_suffix(PICK_MARK) {
+                Some(p) => {
+                    h.pick = p.trim().to_string();
+                    h.options.insert(0, p.trim().to_string());
+                }
+                None => h.options.push(o.trim().to_string()),
+            }
+        } else if let Some(w) = t.strip_prefix("Why:") {
+            h.why = Some(w.trim().to_string());
+        } else if CLOSERS.iter().any(|c| t.starts_with(c)) {
+            h.closed = Some(t.to_string());
+        }
+    }
+    out.retain(|h| !h.pick.is_empty());
+    out
+}
+
+/// A heads-up's section, ready to append to a note.
+pub fn heads_up_section(
+    date: &str,
+    question: &str,
+    pick: &str,
+    others: &[String],
+    why: Option<&str>,
+) -> String {
+    let mut out = format!(
+        "{WENT_AHEAD}{date}: {}\n\n- {} {PICK_MARK}\n",
+        question.trim(),
+        pick.trim()
+    );
+    for o in others
+        .iter()
+        .filter(|o| o.trim() != pick.trim() && !o.trim().is_empty())
+    {
+        out.push_str(&format!("- {}\n", o.trim()));
+    }
+    if let Some(w) = why.map(str::trim).filter(|w| !w.is_empty()) {
+        out.push_str(&format!("\nWhy: {w}\n"));
+    }
+    out
+}
+
+/// Closes the first open heads-up on `question` with `line` ("Kept
+/// 2026-11-30."), written at the end of its section. `None` when no open
+/// heads-up asks that.
+pub fn close_heads_up(md: &str, question: &str, line: &str) -> Option<String> {
+    let lines: Vec<&str> = md.lines().collect();
+    let mut start = None;
+    for (i, l) in lines.iter().enumerate() {
+        if let Some(rest) = l.strip_prefix(WENT_AHEAD) {
+            let q = rest.split_once(':').map(|(_, q)| q).unwrap_or(rest).trim();
+            let end = lines[i + 1..]
+                .iter()
+                .position(|x| x.starts_with('#'))
+                .map_or(lines.len(), |p| i + 1 + p);
+            let closed = lines[i + 1..end]
+                .iter()
+                .any(|x| CLOSERS.iter().any(|c| x.trim().starts_with(c)));
+            if q == question.trim() && !closed {
+                start = Some(end);
+                break;
+            }
+        }
+    }
+    let end = start?;
+    let mut body: Vec<String> = lines[..end].iter().map(|s| s.to_string()).collect();
+    while body.last().is_some_and(|l| l.trim().is_empty()) {
+        body.pop();
+    }
+    body.push(String::new());
+    body.push(line.trim().to_string());
+    if end < lines.len() {
+        body.push(String::new());
+        body.extend(lines[end..].iter().map(|s| s.to_string()));
+    }
+    Some(body.join("\n") + "\n")
+}
+
 /// The choices a decision offers: the bullets under an "Options" heading.
 pub fn options(md: &str) -> Vec<String> {
     choices(md).options
@@ -235,6 +381,49 @@ mod tests {
             (None, Some("cost against offline use"))
         );
         assert_eq!(options(md), ["Keep 4 s", "Lower it to 2 s"]);
+    }
+
+    #[test]
+    fn a_heads_up_opens_and_closes() {
+        let md = format!(
+            "# Wire the cart\n\nNotes.\n\n{}\n## Later\n\nmore\n",
+            heads_up_section(
+                "2026-11-29",
+                "Pick the rounding rule",
+                "Round half to even",
+                &["Odd cent to the largest line".into()],
+                Some("the ledger rounds that way"),
+            )
+        );
+        let h = heads_ups(&md);
+        assert_eq!(h.len(), 1);
+        assert_eq!(h[0].question, "Pick the rounding rule");
+        assert_eq!(h[0].pick, "Round half to even");
+        assert_eq!(
+            h[0].options,
+            ["Round half to even", "Odd cent to the largest line"]
+        );
+        assert_eq!(h[0].why.as_deref(), Some("the ledger rounds that way"));
+        assert_eq!(
+            h[0].day(),
+            Some(crate::clock::days_from_civil(2026, 11, 29))
+        );
+        assert_eq!(h[0].closed, None);
+        assert!(
+            choices(&md).pick.is_none(),
+            "a heads-up is not a decision's options"
+        );
+
+        let kept = close_heads_up(&md, "Pick the rounding rule", "Kept 2026-11-30.").unwrap();
+        assert_eq!(
+            heads_ups(&kept)[0].closed.as_deref(),
+            Some("Kept 2026-11-30.")
+        );
+        assert!(kept.contains("## Later\n\nmore"), "{kept}");
+        assert!(
+            close_heads_up(&kept, "Pick the rounding rule", "Kept again.").is_none(),
+            "a closed heads-up stays closed"
+        );
     }
 
     #[test]

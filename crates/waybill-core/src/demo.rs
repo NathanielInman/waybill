@@ -283,7 +283,12 @@ pub fn tasks(now: i64, offset: i64) -> Vec<Task> {
                 t.annotations.push(Annotation {
                     entry: at,
                     description: if decision && v == visits - 1 {
-                        "Me: the simple version; revisit after launch".into()
+                        // Most rulings take the asking agent's pick.
+                        if t.entry.rem_euclid(9) == 0 {
+                            "Me: the full version now (not the pick: the simple version)".into()
+                        } else {
+                            "Me: the simple version; revisit after launch (the pick)".into()
+                        }
                     } else {
                         visit(&mut rng)
                     },
@@ -503,6 +508,10 @@ pub fn tasks(now: i64, offset: i64) -> Vec<Task> {
     ] {
         let i = add(r, o, project, title, priority, &[], &[], 30);
         o[i].start = Some(now - mins * 60);
+        // Its agent went ahead on a fork and left a heads-up.
+        if title == "Batch the invoice export" {
+            o[i].tags.push("headsup".into());
+        }
     }
     // The user's own desk.
     for (project, title, priority, tags) in [
@@ -706,6 +715,13 @@ pub fn note(title: &str) -> String {
             the last sale lifted orders for nine days.\n\n## Options\n\n- 10% for the first week (pick)\n\
             - Free shipping, no discount\n- No offer at launch\n\nWhy: it matches the last sale, which \
             lifted orders for nine days, and keeps the margin above 30%.\n"
+            .into();
+    }
+    if title == "Batch the invoice export" {
+        return "# Batch the invoice export\n\nExports run one invoice at a time and time out past \
+            2,000. Batch them in pages of 500 behind `ledger/export.rs`.\n\n\
+            ## Went ahead today: Date format in the CSV\n\n- ISO 8601 (pick)\n- The account's \
+            locale\n\nWhy: the importers on the other end all parse ISO dates.\n"
             .into();
     }
     if title == "Choose the rounding rule for refunds" {

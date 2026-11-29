@@ -14,6 +14,7 @@ pub struct Rules {
     pub hands: Vec<String>,
     pub decision: String,
     pub alarm: String,
+    pub heads_up: String,
 }
 
 impl Default for Rules {
@@ -22,6 +23,7 @@ impl Default for Rules {
             hands: vec!["me".into()],
             decision: "decision".into(),
             alarm: "alarm".into(),
+            heads_up: "headsup".into(),
         }
     }
 }
@@ -205,6 +207,13 @@ pub struct Card {
     /// said why.
     #[serde(default)]
     pub left_open: bool,
+    /// Carries the heads-up tag: its note holds forks to look over.
+    #[serde(default)]
+    pub flagged: bool,
+    /// The forks its agent settled itself that the user has not looked
+    /// over, from the last `SETTLE_DAYS`. Filled in from the note.
+    #[serde(default)]
+    pub heads_ups: Vec<crate::note::HeadsUp>,
 }
 
 impl Card {
@@ -296,18 +305,45 @@ impl Snapshot {
     }
 }
 
-/// Fills in each open decision's pick from its note. `read` gives a
-/// card's note text.
+/// How a ruling says it took the asking agent's pick.
+pub const TOOK_PICK: &str = "(the pick)";
+/// How a ruling that took another option starts its mark; the pick follows.
+pub const PASSED_PICK: &str = "(not the pick: ";
+
+/// How many days a heads-up waits to be looked over. After that it counts
+/// as kept, and `waybill next` writes it down.
+pub const SETTLE_DAYS: i64 = 3;
+
+/// The user's day number, from the snapshot's own clock.
+fn today(snap: &Snapshot) -> i64 {
+    (snap.now + snap.offset).div_euclid(DAY)
+}
+
+/// The heads-ups in `md` still waiting on the user on day `today`.
+pub fn waiting_heads_ups(md: &str, today: i64) -> Vec<crate::note::HeadsUp> {
+    crate::note::heads_ups(md)
+        .into_iter()
+        .filter(|h| h.closed.is_none() && h.day().is_none_or(|d| today - d < SETTLE_DAYS))
+        .collect()
+}
+
+/// Fills in what the notes say about choices: each open decision's pick,
+/// and the heads-ups waiting on flagged cards. `read` gives a card's note.
 pub fn read_choices(snap: &mut Snapshot, read: impl Fn(&Card) -> Option<String>) {
+    let day = today(snap);
     for c in snap
         .cards
         .iter_mut()
-        .filter(|c| c.decision && c.ended.is_none() && c.has_note)
+        .filter(|c| c.has_note && ((c.decision && c.ended.is_none()) || c.flagged))
     {
-        if let Some(md) = read(c) {
+        let Some(md) = read(c) else { continue };
+        if c.decision && c.ended.is_none() {
             let ch = crate::note::choices(&md);
             c.left_open = ch.pick.is_none() && ch.open.is_some();
             c.pick = ch.pick;
+        }
+        if c.flagged {
+            c.heads_ups = waiting_heads_ups(&md, day);
         }
     }
 }
@@ -392,6 +428,10 @@ pub struct ProjectGlance {
     pub who: Option<String>,
     /// The open decisions that carry a pick, each with it.
     pub picks: Vec<Pick>,
+    /// Forks its agents settled themselves that wait to be looked over.
+    pub heads_ups: usize,
+    /// The user nearly always takes its agents' picks (`ProjectStat::trusted`).
+    pub trusted: bool,
 }
 
 /// A decision and the option its asking agent would take.
@@ -500,6 +540,13 @@ pub fn glance(s: &Snapshot) -> Vec<ProjectGlance> {
                     .map(|h| h.who.clone())
                     .filter(|w| !w.is_empty()),
                 picks,
+                heads_ups: s
+                    .cards
+                    .iter()
+                    .filter(|c| c.project == p)
+                    .map(|c| c.heads_ups.len())
+                    .sum(),
+                trusted: s.pulse.projects.iter().any(|x| x.name == p && x.trusted()),
             }
         })
         .collect()
@@ -682,7 +729,12 @@ pub fn build(
             tags: t
                 .tags
                 .iter()
-                .filter(|g| !rules.hands.contains(g) && **g != rules.decision && **g != rules.alarm)
+                .filter(|g| {
+                    !rules.hands.contains(g)
+                        && **g != rules.decision
+                        && **g != rules.alarm
+                        && **g != rules.heads_up
+                })
                 .cloned()
                 .collect(),
             yours: rules.yours(t),
@@ -708,6 +760,8 @@ pub fn build(
             hold: None,
             pick: None,
             left_open: false,
+            flagged: t.has_tag(&rules.heads_up),
+            heads_ups: Vec::new(),
         });
     }
     // Newest first; within one second, a close reads above its visit.

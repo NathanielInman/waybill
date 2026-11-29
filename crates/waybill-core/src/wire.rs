@@ -128,7 +128,8 @@ pub fn roster(s: &Snapshot) -> RosterLine {
             .map(|g| RosterRow {
                 name: g.verdict.name(),
                 counts: plan::counts(&g),
-                go: (g.verdict == Verdict::Send).then(|| crate::agent::go_line(&g.project)),
+                go: (g.verdict == Verdict::Send)
+                    .then(|| crate::agent::go_line(&g.project, g.trusted)),
                 glance: g,
             })
             .collect(),

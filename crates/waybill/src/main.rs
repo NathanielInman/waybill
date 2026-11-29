@@ -46,7 +46,14 @@ Changing the list:
               --option O... [--context TEXT] [-- TITLE]
                                         File a decision for the user: the option you
                                         would take and why, or why it is theirs alone
+  waybill ask ID --proceed --pick O [--why TEXT] --option O... -- QUESTION
+                                        Note a fork you settled with your pick on
+                                        the task you are working, for the user to
+                                        look over; keep working
   waybill rule ID TEXT...               Record the user's ruling on a decision
+  waybill keep ID                       Keep every heads-up waiting on a task
+  waybill overturn ID OPTION...         Overturn a heads-up: file a task to redo
+                                        the work with OPTION
 
 Looking:
   waybill glance                        Each project's verdict: send an agent,
@@ -290,6 +297,13 @@ fn run() -> anyhow::Result<()> {
                     );
                     println!("  Check its repo for leftover work before resuming it.");
                 }
+                for s in &n.settled {
+                    println!(
+                        "Settled heads-ups nobody overturned: {} {}",
+                        &s.uuid[..8],
+                        s.title
+                    );
+                }
                 for l in &n.long_running {
                     println!(
                         "Started over 12 hours ago, left alone: {} {}",
@@ -417,6 +431,25 @@ fn run() -> anyhow::Result<()> {
                         f.title
                     );
                 }
+            })
+        }
+        "keep" => {
+            let id = a.words.first().context("which task? waybill keep ID")?;
+            let n = agent::keep(&desk(), id, now)?;
+            print(json, &n, || {
+                println!("Kept the picks on {} {}", &n.uuid[..8], n.title)
+            })
+        }
+        "overturn" => {
+            let (id, option) = a.id_and_text("overturn")?;
+            let o = agent::overturn(&desk(), id, &option, now)?;
+            print(json, &o, || {
+                println!("Overturned {}: {} instead of {}", o.question, o.now, o.was);
+                println!(
+                    "  filed     {} {}",
+                    &o.follow_up.uuid[..8],
+                    o.follow_up.title
+                );
             })
         }
         "rule" => {
@@ -550,6 +583,20 @@ fn run() -> anyhow::Result<()> {
                 context: a.one("--context").map(String::from),
             };
             ask.choices()?;
+            if a.has("--proceed") {
+                let Some(id) = a.words.first() else {
+                    bail!(
+                        "a heads-up goes on the task you are working: waybill ask ID --proceed ..."
+                    );
+                };
+                let question = a.words[1..].join(" ");
+                let asked = agent::heads_up(&desk, id, &question, &ask, now)?;
+                return print(json, &asked, || {
+                    println!("Went ahead on {}: {}", &asked.uuid[..8], question.trim());
+                    println!("  with      {}", asked.pick.as_deref().unwrap_or(""));
+                    println!("  {} can keep it or overturn it from the Desk.", desk.you());
+                });
+            }
             let existing = a
                 .words
                 .first()
@@ -646,7 +693,11 @@ fn run() -> anyhow::Result<()> {
             let Some(project) = a.words.first() else {
                 bail!("which project? waybill go PROJECT");
             };
-            println!("{}", agent::go_line(project));
+            let s = snapshot(demo);
+            let trusted = waybill_core::model::glance(&s)
+                .iter()
+                .any(|g| g.project == *project && g.trusted);
+            println!("{}", agent::go_line(project, trusted));
             Ok(())
         }
         "lanes" => {

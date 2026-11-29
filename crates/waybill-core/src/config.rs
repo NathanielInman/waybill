@@ -132,6 +132,9 @@ pub struct TagsCfg {
     /// The tag for something broken that should be looked at first, such as
     /// a nightly job that failed. Any open task with it turns the lamp red.
     pub alarm: String,
+    /// The tag on a task whose note holds a fork the agent settled itself
+    /// (`waybill ask ID --proceed`), for the user to look over.
+    pub heads_up: String,
 }
 
 impl Default for TagsCfg {
@@ -140,6 +143,7 @@ impl Default for TagsCfg {
             hands: vec!["me".into()],
             decision: "decision".into(),
             alarm: "alarm".into(),
+            heads_up: "headsup".into(),
         }
     }
 }

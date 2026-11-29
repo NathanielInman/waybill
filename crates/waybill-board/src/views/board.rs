@@ -42,7 +42,7 @@ pub struct BoardView {
     bars: RefCell<Vec<Split>>,
     fold: gtk::Button,
     /// The project the first Send tile is for, for `g`.
-    first_send: RefCell<Option<String>>,
+    first_send: RefCell<Option<(String, bool)>>,
 }
 
 const COLUMNS: [(Lane, &str, &str, &str); 5] = [
@@ -207,10 +207,10 @@ impl BoardView {
 
     /// Copies the go line for the first project there is to send (`g`).
     pub fn send_first(&self) -> bool {
-        let Some(p) = self.first_send.borrow().clone() else {
+        let Some((p, trusted)) = self.first_send.borrow().clone() else {
             return false;
         };
-        send(&self.root, &self.tx, &p);
+        send(&self.root, &self.tx, &p, trusted);
         true
     }
 
@@ -230,7 +230,7 @@ impl BoardView {
             .rows
             .iter()
             .find(|g| g.verdict == Verdict::Send)
-            .map(|g| g.project.clone());
+            .map(|g| (g.project.clone(), g.trusted));
         self.rest.set_label(&quiet_line(&r));
         self.rest.set_visible(!r.waiting.is_empty());
         self.tiles.set_visible(!r.rows.is_empty());
@@ -312,8 +312,8 @@ fn keyed_small(text: &str, key: &str) -> gtk::Box {
 }
 
 /// Copies a project's go line and says so in the footer.
-fn send(w: &impl IsA<gtk::Widget>, tx: &Tx, project: &str) {
-    w.as_ref().clipboard().set_text(&go_line(project));
+fn send(w: &impl IsA<gtk::Widget>, tx: &Tx, project: &str, trusted: bool) {
+    w.as_ref().clipboard().set_text(&go_line(project, trusted));
     let _ = tx.send_blocking(Msg::Said(format!(
         "Copied the go line for {project}: paste it into a new session"
     )));
@@ -407,8 +407,8 @@ fn tile(
             b.set_label("Send");
         }
         b.set_tooltip_text(Some("Copy the line that sets a new session to work here"));
-        let (tx, root, p) = (tx.clone(), root.clone(), g.project.clone());
-        b.connect_clicked(move |_| send(&root, &tx, &p));
+        let (tx, root, p, trusted) = (tx.clone(), root.clone(), g.project.clone(), g.trusted);
+        b.connect_clicked(move |_| send(&root, &tx, &p, trusted));
         head.append(&b);
     }
     t.append(&head);

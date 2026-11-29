@@ -2751,29 +2751,29 @@
         "check": null,
         "spans": [
           {
-            "text": "What this is for, where the code lives and what done looks like. A note carries whatever the card title cannot.",
-            "code": false,
-            "bold": false
-          }
-        ]
-      },
-      {
-        "kind": "bullet",
-        "level": 0,
-        "check": null,
-        "spans": [
-          {
-            "text": "Start in ",
+            "text": "Exports run one invoice at a time and time out past 2,000. Batch them in pages of 500 behind ",
             "code": false,
             "bold": false
           },
           {
-            "text": "src/",
+            "text": "ledger/export.rs",
             "code": true,
             "bold": false
           },
           {
-            "text": " and follow the marker.",
+            "text": ".",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "heading",
+        "level": 2,
+        "check": null,
+        "spans": [
+          {
+            "text": "Went ahead today: Date format in the CSV",
             "code": false,
             "bold": false
           }
@@ -2785,7 +2785,31 @@
         "check": null,
         "spans": [
           {
-            "text": "Done when the tests pass and the change is pushed.",
+            "text": "ISO 8601 (pick)",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "bullet",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "The account's locale",
+            "code": false,
+            "bold": false
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "level": 0,
+        "check": null,
+        "spans": [
+          {
+            "text": "Why: the importers on the other end all parse ISO dates.",
             "code": false,
             "bold": false
           }
@@ -2901,6 +2925,24 @@
         "ask": null,
         "group": "priority",
         "style": "",
+        "on": false
+      },
+      {
+        "label": "Keep the picks",
+        "key": "k",
+        "words": "keep",
+        "ask": null,
+        "group": "headsup",
+        "style": "pick",
+        "on": false
+      },
+      {
+        "label": "Overturn: The account's locale",
+        "key": null,
+        "words": "overturn The account's locale",
+        "ask": null,
+        "group": "headsup",
+        "style": "choice",
         "on": false
       }
     ]

@@ -87,6 +87,10 @@ pub enum Action {
     Park(String, String),
     /// The user's ruling on a decision.
     Rule(String, String),
+    /// Keep every heads-up waiting on the card.
+    Keep(String),
+    /// Overturn the heads-up that offers this option, and file the rework.
+    Overturn(String, String),
     SaveNote(String, String),
     Add {
         new: NewTask,
@@ -219,6 +223,14 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
             agent::rule(desk, &uuid, &choice, now)?;
             format!("Ruled: {}", choice.trim())
         }
+        Action::Keep(uuid) => {
+            agent::keep(desk, &uuid, now)?;
+            "Kept the picks".into()
+        }
+        Action::Overturn(uuid, option) => {
+            let o = agent::overturn(desk, &uuid, &option, now)?;
+            format!("Overturned: {}. Filed: {}", o.now, o.follow_up.title)
+        }
         Action::SaveNote(uuid, text) => {
             act::write_note(notes(desk)?, &uuid, &text)?;
             "Note saved".into()
@@ -288,6 +300,9 @@ pub fn parse(text: &str, uuid: Option<&str>) -> Option<(Command, String)> {
         "agent" | "agents" | "hand to agent" | "hand to agents" | "hand off" => {
             return act(Action::Hands(uuid, false), "Hand it to the agents");
         }
+        "keep" | "keep it" | "keep picks" | "keep the picks" | "fine" | "looks fine" => {
+            return act(Action::Keep(uuid), "Keep the picks");
+        }
         "park" | "someday" => {
             return act(
                 Action::Park(uuid, "someday".into()),
@@ -317,6 +332,10 @@ pub fn parse(text: &str, uuid: Option<&str>) -> Option<(Command, String)> {
         "visit" | "log" | "say" if !rest.is_empty() => Some((
             Command::Do(Action::Visit(uuid, rest.to_string())),
             format!("Log a visit: {rest}"),
+        )),
+        "overturn" | "instead" if !rest.is_empty() => Some((
+            Command::Do(Action::Overturn(uuid, rest.to_string())),
+            format!("Overturn: use {rest}"),
         )),
         "rule" | "decide" if !rest.is_empty() => Some((
             Command::Do(Action::Rule(uuid, rest.to_string())),
@@ -442,7 +461,7 @@ pub struct Offer {
     pub key: Option<char>,
     pub words: String,
     pub ask: Option<String>,
-    /// The row it sits in: "act", "priority" or "decide".
+    /// The row it sits in: "act", "priority", "decide" or "headsup".
     pub group: &'static str,
     /// "go" for start and finish, "choice" for a decision's options.
     pub style: &'static str,
@@ -578,6 +597,24 @@ pub fn offers(c: &Card, options: &[String]) -> Vec<Offer> {
             "Something else"
         };
         out.push(Offer::new("decide", label, 'o', "rule").asking("Your ruling, in your words"));
+    }
+    // Forks its agent settled itself: keep them all, or overturn one with
+    // another of its options.
+    if !c.heads_ups.is_empty() {
+        out.push(Offer::new("headsup", "Keep the picks", 'k', "keep").styled("pick"));
+        for h in &c.heads_ups {
+            for option in h.options.iter().filter(|o| **o != h.pick) {
+                let mut o = Offer::new(
+                    "headsup",
+                    &format!("Overturn: {option}"),
+                    'k',
+                    &format!("overturn {option}"),
+                )
+                .styled("choice");
+                o.key = None;
+                out.push(o);
+            }
+        }
     }
     out
 }
@@ -799,6 +836,37 @@ mod tests {
         assert_eq!(keys, ['w', 'i', 'u']);
         done.outcome = Some(Outcome::Wont);
         assert!(offers(&done, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_heads_up_is_kept_or_overturned() {
+        let mut c = card(Lane::Doing, false, false);
+        c.heads_ups = vec![crate::note::HeadsUp {
+            question: "Pick the rounding rule".into(),
+            date: "2026-11-29".into(),
+            pick: "Round half to even".into(),
+            options: vec![
+                "Round half to even".into(),
+                "Odd cent to the largest".into(),
+            ],
+            why: None,
+            closed: None,
+        }];
+        let h: Vec<Offer> = offers(&c, &[])
+            .into_iter()
+            .filter(|o| o.group == "headsup")
+            .collect();
+        assert_eq!(h[0].label, "Keep the picks");
+        assert_eq!(h[0].action("u", ""), Some(Action::Keep("u".into())));
+        assert_eq!(h[1].label, "Overturn: Odd cent to the largest");
+        assert_eq!(
+            h[1].action("u", ""),
+            Some(Action::Overturn(
+                "u".into(),
+                "Odd cent to the largest".into()
+            ))
+        );
+        assert_eq!(h.len(), 2, "no button to overturn to the pick itself");
     }
 
     #[test]

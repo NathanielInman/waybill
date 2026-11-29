@@ -48,6 +48,7 @@ fn tag_rules(tags: &[String], cfg: &Config) -> Vec<(&'static str, String)> {
             !(cfg.tags.hands.contains(tag)
                 || **tag == cfg.tags.decision
                 || **tag == cfg.tags.alarm
+                || **tag == cfg.tags.heads_up
                 || cfg.lint.tags.contains(tag))
         })
         .map(|tag| {

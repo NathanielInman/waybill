@@ -19,6 +19,9 @@ decision = "decision"
 # Something broke and should be looked at first. While one is open the lamp
 # is red and the card has a red border; whatever filed it closes it.
 alarm = "alarm"
+# The tag on a task whose note holds a fork its agent settled itself, for
+# you to look over (`waybill ask ID --proceed`).
+heads_up = "headsup"
 
 [lint]
 # What `waybill lint` and `waybill add` hold a task to.

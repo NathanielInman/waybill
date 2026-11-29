@@ -263,6 +263,12 @@ waybill ask --project etb --pick "Keep 4 s" --why "every class was balanced on i
 prints the line Send copies, so `claude "$(waybill go waybill)"` starts a
 session that works the project's ready lane until it runs dry.
 
+When a fork is cheap to undo the agent doesn't wait:
+`waybill ask ID --proceed --pick ... -- "question"` notes the fork on the
+task it is working and it keeps going. Those land under "Picks to look over"
+on the Desk, where you keep them or overturn one, which files a task to redo
+the work your way. One you never look at settles itself after three days.
+
 `waybill ask` files a decision for you with its options and the one the
 agent would take. That pick shows first on every screen, Enter takes it
 in the card, and one click on the roster takes every pick in a project. A

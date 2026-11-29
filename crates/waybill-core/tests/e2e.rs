@@ -215,7 +215,10 @@ fn an_agent_and_a_person_work_a_list() {
     let card = snap.card(&asked.uuid).unwrap();
     assert!(!card.decision && !card.yours);
     assert_eq!(card.lane, Lane::Ready);
-    assert_eq!(card.visits[0].text, "Me: 10% for a week");
+    assert_eq!(
+        card.visits[0].text, "Me: 10% for a week (the pick)",
+        "the ruling says it took the pick, for the take rate"
+    );
     assert!(
         snap.log
             .iter()
@@ -416,6 +419,96 @@ fn an_agent_and_a_person_work_a_list() {
         agent::done(&desk, &build, None, now).is_err(),
         "a drop is closed"
     );
+
+    // An agent settles two forks itself and keeps working; the person
+    // overturns one, which files the rework, and keeps the other.
+    let wire = add("Wire the cart", &[], &[], 'M');
+    let fork = |question: &str, pick: &str, other: &str| {
+        agent::heads_up(
+            &desk,
+            &wire[..8],
+            question,
+            &agent::Ask {
+                options: vec![other.into()],
+                pick: Some(pick.into()),
+                why: Some("it is what the ledger does".into()),
+                ..Default::default()
+            },
+            now,
+        )
+        .unwrap()
+    };
+    fork(
+        "Pick the rounding rule",
+        "Round half to even",
+        "Odd cent to the largest line",
+    );
+    fork("Name the total column", "total", "sum");
+    let snap = desk.snapshot(now).unwrap();
+    let card = snap.card(&wire).unwrap();
+    assert_eq!(card.lane, Lane::Ready, "a heads-up blocks nothing");
+    assert!(card.flagged && card.tags.is_empty());
+    assert_eq!(card.heads_ups.len(), 2);
+    assert_eq!(card.heads_ups[0].pick, "Round half to even");
+    assert!(
+        agent::heads_up(&desk, &wire, "Q", &agent::Ask::default(), now).is_err(),
+        "a heads-up needs a pick"
+    );
+
+    let o = agent::overturn(&desk, &wire[..8], "odd cent to the largest line", now).unwrap();
+    assert_eq!(o.now, "Odd cent to the largest line");
+    let snap = desk.snapshot(now).unwrap();
+    let rework = snap.card(&o.follow_up.uuid).unwrap();
+    assert_eq!(
+        (rework.lane, rework.waits_on.as_slice()),
+        (Lane::Held, std::slice::from_ref(&wire)),
+        "the rework waits for the task it changes"
+    );
+    let card = snap.card(&wire).unwrap();
+    assert_eq!(card.heads_ups.len(), 1, "one still waits");
+    assert!(card.flagged);
+    assert!(
+        card.visits
+            .iter()
+            .any(|v| v.text.ends_with("(not the pick: Round half to even)"))
+    );
+    agent::keep(&desk, &wire[..8], now).unwrap();
+    let snap = desk.snapshot(now).unwrap();
+    let card = snap.card(&wire).unwrap();
+    assert!(
+        card.heads_ups.is_empty() && !card.flagged,
+        "nothing waits, so no tag"
+    );
+    assert!(
+        agent::keep(&desk, &wire, now).is_err(),
+        "nothing left to keep"
+    );
+    let p = snap
+        .pulse
+        .projects
+        .iter()
+        .find(|p| p.name == "storefront")
+        .unwrap();
+    assert_eq!((p.picks_taken, p.picks_passed), (2, 1));
+
+    // One nobody looks at settles after three days, at the next pick.
+    fork("Pick the cart icon", "a basket", "a bag");
+    let later = now + (waybill_core::model::SETTLE_DAYS + 1) * clock::DAY;
+    assert!(
+        desk.snapshot(later)
+            .unwrap()
+            .card(&wire)
+            .unwrap()
+            .heads_ups
+            .is_empty(),
+        "an old heads-up no longer waits"
+    );
+    let n = agent::next(&desk, Some("nothing-here"), false, later).unwrap();
+    assert_eq!(n.settled.len(), 1);
+    let snap = desk.snapshot(later).unwrap();
+    assert!(!snap.card(&wire).unwrap().flagged);
+    let md = act::read_note(desk.notes.as_ref().unwrap(), &wire).unwrap();
+    assert!(md.contains("Settled "), "{md}");
 
     let _ = std::fs::remove_dir_all(&dir);
 }

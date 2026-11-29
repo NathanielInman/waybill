@@ -67,10 +67,12 @@ pub struct Brief {
 }
 
 /// What a brief says about asking the user.
-pub const ASKING: &str = "When the work forks on a choice that is the user's, file it with \
-    `waybill ask --pick \"<the option you would take>\" --why \"...\" --option ...` and move on to \
-    other ready work. Leave out --pick only for a choice that needs their judgment: \
-    `--open --why \"...\"`. Don't stop to ask in the chat.";
+pub const ASKING: &str = "When the work forks on a choice that is the user's and the fork is \
+    cheap to undo, take your pick and keep working: `waybill ask ID --proceed --pick \"<your \
+    pick>\" --why \"...\" --option ... -- \"<the question>\"` notes it on this task for them to \
+    look over. Otherwise file it with `waybill ask --pick \"<your pick>\" --why \"...\" --option \
+    ...` and move on to other ready work. Leave out --pick only for a choice that needs their \
+    judgment: `--open --why \"...\"`. Don't stop to ask in the chat.";
 
 /// A start that `next` found abandoned and stopped.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -96,6 +98,10 @@ pub struct Next {
     pub long_running: Vec<Named>,
     /// How many other tasks are ready.
     pub ready: usize,
+    /// Tasks whose heads-ups waited `SETTLE_DAYS` with nobody overturning
+    /// them, now settled as kept.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub settled: Vec<Named>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -347,13 +353,22 @@ pub fn find(
 }
 
 /// What the roster's Send copies: the words that set a fresh session to
-/// work through a project's ready lane on its own.
-pub fn go_line(project: &str) -> String {
+/// work through a project's ready lane on its own. A `trusted` project is
+/// one whose picks the user nearly always takes.
+pub fn go_line(project: &str, trusted: bool) -> String {
+    let forks = if trusted {
+        "I nearly always take your pick here, so unless a fork is costly to undo, take your \
+         pick and keep working: `waybill ask ID --proceed --pick ... --why ...` notes it for \
+         me to look over. For one that is costly to undo"
+    } else {
+        "When a fork is cheap to undo, take your pick and keep working: `waybill ask ID \
+         --proceed --pick ... --why ...` notes it for me to look over. Otherwise"
+    };
     format!(
         "Work the {project} project: run `waybill next --project {project}`, finish what it \
-         hands you, and keep going until nothing is ready. When the work forks on a choice \
-         that is mine, file it with `waybill ask --pick` (the option you would take, with \
-         --why) and move on to the next ready task instead of asking me here."
+         hands you, and keep going until nothing is ready. {forks}, file it with \
+         `waybill ask --pick` (the option you would take, with --why) and move on to the next \
+         ready task instead of asking me here."
     )
 }
 
@@ -401,6 +416,11 @@ pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow:
             }
         }
     }
+    let settled = if peek {
+        Vec::new()
+    } else {
+        settle(desk, &snap, now)?
+    };
     let ready: Vec<&Card> = snap
         .lane(Lane::Ready)
         .into_iter()
@@ -413,6 +433,7 @@ pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow:
             cleared,
             long_running,
             ready: 0,
+            settled,
         });
     };
     let mut brief = desk.brief(&snap, pick);
@@ -428,6 +449,7 @@ pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow:
         cleared,
         long_running,
         ready: ready.len() - 1,
+        settled,
     })
 }
 
@@ -792,7 +814,15 @@ pub fn rule(desk: &Desk, id: &str, choice: &str, now: i64) -> anyhow::Result<Nam
     }
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
-    act::annotate(&desk.cfg, &card.uuid, &format!("{}: {choice}", desk.you()))?;
+    act::annotate(
+        &desk.cfg,
+        &card.uuid,
+        &format!(
+            "{}: {choice}{}",
+            desk.you(),
+            pick_mark(card.pick.as_deref(), choice)
+        ),
+    )?;
     if let Some(dir) = &desk.notes {
         let (y, m, d) = civil_from_days(desk.zone.day(now));
         act::append_note(
@@ -805,4 +835,278 @@ pub fn rule(desk: &Desk, id: &str, choice: &str, now: i64) -> anyhow::Result<Nam
     changes.extend(desk.cfg.tags.hands.iter().cloned().map(Change::DropTag));
     act::modify(&desk.cfg, &card.uuid, &changes)?;
     Ok(Named::from(card))
+}
+
+/// What a ruling says about the asking agent's pick: " (the pick)" when it
+/// took it, " (not the pick: P)" when it took another, nothing when there
+/// was none. The Pulse counts these to say how often the picks are taken.
+pub fn pick_mark(pick: Option<&str>, choice: &str) -> String {
+    match pick.map(str::trim).filter(|p| !p.is_empty()) {
+        Some(p) if p.eq_ignore_ascii_case(choice.trim()) => format!(" {}", crate::model::TOOK_PICK),
+        Some(p) => format!(" {}{p})", crate::model::PASSED_PICK),
+        None => String::new(),
+    }
+}
+
+fn date(desk: &Desk, now: i64) -> String {
+    let (y, m, d) = civil_from_days(desk.zone.day(now));
+    format!("{y:04}-{m:02}-{d:02}")
+}
+
+/// Notes a fork the agent settled itself on the task it is working, for
+/// the user to look over: a "Went ahead" section in the note, the heads-up
+/// tag and a visit. The agent keeps working on its pick.
+pub fn heads_up(
+    desk: &Desk,
+    id: &str,
+    question: &str,
+    ask: &Ask,
+    now: i64,
+) -> anyhow::Result<Asked> {
+    let Some(pick) = ask.pick.as_deref().map(str::trim).filter(|p| !p.is_empty()) else {
+        bail!("a heads-up goes ahead with your pick: give it with --pick");
+    };
+    if ask.open {
+        bail!("a heads-up goes ahead with a pick; an open question is an ask without --proceed");
+    }
+    if question.trim().is_empty() {
+        bail!(
+            "say what the fork was after --: waybill ask ID --proceed --pick ... -- \"question\""
+        );
+    }
+    let options = ask.choices()?;
+    let dir = desk
+        .notes
+        .as_ref()
+        .context("there is no notes folder to write the heads-up in")?;
+    let snap = desk.snapshot(now)?;
+    let card = resolve(&snap, id)?;
+    let section = crate::note::heads_up_section(
+        &date(desk, now),
+        question,
+        pick,
+        &options,
+        ask.why.as_deref(),
+    );
+    act::append_note(dir, &card.uuid, &section)?;
+    act::modify(
+        &desk.cfg,
+        &card.uuid,
+        &[Change::AddTag(desk.cfg.tags.heads_up.clone())],
+    )?;
+    act::annotate(
+        &desk.cfg,
+        &card.uuid,
+        &format!("went ahead: {}: {pick}", question.trim()),
+    )?;
+    claim::touch(&card.uuid, now);
+    Ok(Asked {
+        uuid: card.uuid.clone(),
+        title: card.title.clone(),
+        options,
+        pick: Some(pick.to_string()),
+    })
+}
+
+/// Writes `line` under every heads-up of the card's note that `close`
+/// picks, then drops the tag once none waits. Returns the heads-ups closed.
+fn close_heads_ups(
+    desk: &Desk,
+    card: &Card,
+    now: i64,
+    close: impl Fn(&crate::note::HeadsUp) -> Option<String>,
+) -> anyhow::Result<Vec<crate::note::HeadsUp>> {
+    let dir = desk.notes.as_ref().context("there is no notes folder")?;
+    let mut md = act::read_note(dir, &card.uuid).unwrap_or_default();
+    let today = desk.zone.day(now);
+    let open: Vec<crate::note::HeadsUp> = crate::note::heads_ups(&md)
+        .into_iter()
+        .filter(|h| h.closed.is_none())
+        .collect();
+    let mut closed = Vec::new();
+    for h in &open {
+        if let Some(line) = close(h)
+            && let Some(next) = crate::note::close_heads_up(&md, &h.question, &line)
+        {
+            md = next;
+            closed.push(h.clone());
+        }
+    }
+    if !closed.is_empty() {
+        act::write_note(dir, &card.uuid, &md)?;
+    }
+    if crate::model::waiting_heads_ups(&md, today).is_empty()
+        && crate::note::heads_ups(&md)
+            .iter()
+            .all(|h| h.closed.is_some())
+    {
+        act::modify(
+            &desk.cfg,
+            &card.uuid,
+            &[Change::DropTag(desk.cfg.tags.heads_up.clone())],
+        )?;
+    }
+    Ok(closed)
+}
+
+/// The user keeps every waiting heads-up on a card: each is closed as kept
+/// and logged as a ruling that took the pick.
+pub fn keep(desk: &Desk, id: &str, now: i64) -> anyhow::Result<Named> {
+    let snap = desk.snapshot(now)?;
+    let card = resolve(&snap, id)?;
+    let day = date(desk, now);
+    let kept = close_heads_ups(desk, card, now, |_| Some(format!("Kept {day}.")))?;
+    if kept.is_empty() {
+        bail!("{} has no heads-up waiting", card.short());
+    }
+    for h in &kept {
+        act::annotate(
+            &desk.cfg,
+            &card.uuid,
+            &format!(
+                "{}: kept {} for {}{}",
+                desk.you(),
+                h.pick,
+                h.question,
+                pick_mark(Some(&h.pick), &h.pick)
+            ),
+        )?;
+    }
+    Ok(Named::from(card))
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Overturned {
+    pub task: Named,
+    /// What the agent went ahead with, and what the user wants instead.
+    pub question: String,
+    pub was: String,
+    pub now: String,
+    /// The task filed for an agent to redo the work on the user's choice.
+    pub follow_up: Named,
+}
+
+/// The user overturns a heads-up: the fork whose options include `option`
+/// is closed as overturned, the ruling is logged, and a task is filed for
+/// an agent to redo the work on `option`. While the card is open the new
+/// task waits for it.
+pub fn overturn(desk: &Desk, id: &str, option: &str, now: i64) -> anyhow::Result<Overturned> {
+    let option = option.trim();
+    let snap = desk.snapshot(now)?;
+    let card = resolve(&snap, id)?;
+    let dir = desk.notes.as_ref().context("there is no notes folder")?;
+    let md = act::read_note(dir, &card.uuid).unwrap_or_default();
+    let found = crate::note::heads_ups(&md).into_iter().find(|h| {
+        h.closed.is_none()
+            && h.options
+                .iter()
+                .any(|o| o.eq_ignore_ascii_case(option) && !o.eq_ignore_ascii_case(&h.pick))
+    });
+    let Some(h) = found else {
+        bail!("no waiting heads-up on {} offers {option:?}", card.short());
+    };
+    let chosen = h
+        .options
+        .iter()
+        .find(|o| o.eq_ignore_ascii_case(option))
+        .cloned()
+        .unwrap_or_else(|| option.to_string());
+    let day = date(desk, now);
+    let question = h.question.clone();
+    close_heads_ups(desk, card, now, |x| {
+        (x.question == question).then(|| format!("Overturned {day}: {chosen}."))
+    })?;
+    act::annotate(
+        &desk.cfg,
+        &card.uuid,
+        &format!(
+            "{}: {chosen} for {}{}",
+            desk.you(),
+            h.question,
+            pick_mark(Some(&h.pick), &chosen)
+        ),
+    )?;
+    let limit = desk.cfg.lint.title.max(20);
+    let mut title = format!("Rework: {}", h.question);
+    if title.chars().count() > limit {
+        title = title
+            .chars()
+            .take(limit - 1)
+            .collect::<String>()
+            .trim_end()
+            .to_string()
+            + "…";
+    }
+    let new = NewTask {
+        title: title.clone(),
+        project: Some(card.project.clone()).filter(|p| !p.is_empty()),
+        priority: Some('M'),
+        after: if card.ended.is_none() {
+            vec![card.uuid.clone()]
+        } else {
+            Vec::new()
+        },
+        ..Default::default()
+    };
+    let uuid = act::add(&desk.cfg, &new)?;
+    act::write_note(
+        dir,
+        &uuid,
+        &format!(
+            "# {title}\n\nWhile working {} ({}), an agent went ahead with **{}** on: {}\n\n\
+             {} overturned it on {day}: use **{chosen}** instead. Rework whatever was built on the \
+             first choice. The fork is under \"Went ahead\" in that task's note.\n",
+            card.title,
+            card.short(),
+            h.pick,
+            h.question,
+            desk.you(),
+        ),
+    )?;
+    Ok(Overturned {
+        task: Named::from(card),
+        question: h.question.clone(),
+        was: h.pick.clone(),
+        now: chosen,
+        follow_up: Named {
+            uuid,
+            title,
+            project: card.project.clone(),
+        },
+    })
+}
+
+/// Settles every heads-up that waited `SETTLE_DAYS` with nobody looking:
+/// it is kept, written down as settled, and its card loses the tag once
+/// nothing waits.
+pub fn settle(desk: &Desk, snap: &Snapshot, now: i64) -> anyhow::Result<Vec<Named>> {
+    let Some(dir) = desk.notes.as_ref() else {
+        return Ok(Vec::new());
+    };
+    let today = desk.zone.day(now);
+    let day = date(desk, now);
+    let mut out = Vec::new();
+    for c in snap.cards.iter().filter(|c| c.flagged) {
+        let md = act::read_note(dir, &c.uuid).unwrap_or_default();
+        let due = |h: &crate::note::HeadsUp| {
+            h.closed.is_none()
+                && h.day()
+                    .is_some_and(|d| today - d >= crate::model::SETTLE_DAYS)
+        };
+        if !crate::note::heads_ups(&md).iter().any(due) {
+            continue;
+        }
+        let settled = close_heads_ups(desk, c, now, |h| {
+            due(h).then(|| format!("Settled {day}: nobody overturned it."))
+        })?;
+        for h in &settled {
+            act::annotate(
+                &desk.cfg,
+                &c.uuid,
+                &format!("settled: nobody overturned {} for {}", h.pick, h.question),
+            )?;
+        }
+        out.push(Named::from(c));
+    }
+    Ok(out)
 }
