@@ -250,6 +250,10 @@ waybill ask --project etb --option "Keep 4 s" --option "Lower it to 2 s" \
   --context "The MUD waits 4 s between basic attacks." -- "Settle the global cooldown"
 ```
 
+`waybill glance` prints every project's verdict, and `waybill go PROJECT`
+prints the line Send copies, so `claude "$(waybill go waybill)"` starts a
+session that works the project's ready lane until it runs dry.
+
 `waybill ask` files a decision for you with its options. `waybill add` adds a
 task with its note in one command, `waybill find` searches titles, visits and
 notes before you add, `waybill edit` changes a task's priority, tags, project,

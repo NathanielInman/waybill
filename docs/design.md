@@ -672,8 +672,13 @@ link in the app. `--new` makes a new token, which unpairs the old phone.
 ## Command line
 
 `waybill --help` lists every command. All of them take `--json`; `snapshot`
-and `lanes` also take `--demo`. A failed command prints one line to stderr
+`lanes` and `glance` also take `--demo`. A failed command prints one line to stderr
 and exits 1.
+
+`waybill glance` prints the roster: the tally, then a line per project with
+its verdict, what it counts and the card the verdict is about.
+`waybill go PROJECT` prints the go line, for a launcher or a shell alias
+(`claude "$(waybill go waybill)"`).
 
 `waybill doctor` checks the setup, one `ok`, `fail` or `info` line each:
 the config, `task _version` (3 or newer), `data.location`, an export, the

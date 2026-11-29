@@ -47,6 +47,10 @@ Changing the list:
   waybill rule ID TEXT...               Record the user's ruling on a decision
 
 Looking:
+  waybill glance                        Each project's verdict: send an agent,
+                                        your call, your hands, running, waiting
+  waybill go PROJECT                    The line that sets a session to work
+                                        through a project's ready lane
   waybill lanes                         Each lane's count and its first cards
   waybill lint [--strict]               Open tasks that break the house rules,
                                         and recent drops closed as done
@@ -220,6 +224,41 @@ fn show_brief(b: &Brief) {
     for v in b.visits.iter().rev().take(5).rev() {
         println!("  visit     {}", v.text);
     }
+}
+
+/// What one roster row says after its verdict and project.
+fn glance_line(s: &Snapshot, g: &waybill_core::model::ProjectGlance) -> String {
+    use waybill_core::model::Verdict;
+    let lead = g
+        .lead
+        .as_deref()
+        .and_then(|u| s.card(u))
+        .map(|c| format!("  {} {}", c.short(), c.title))
+        .unwrap_or_default();
+    let plural =
+        |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+    let count = match g.verdict {
+        Verdict::Running => g.who.clone().unwrap_or_else(|| "no claim".into()),
+        Verdict::Send => plural(g.ready, "ready", "ready"),
+        Verdict::Call => plural(g.decisions, "decision", "decisions"),
+        Verdict::Hands => plural(g.hands, "of yours", "of yours"),
+        Verdict::Waiting => [
+            (g.parked, "parked"),
+            (g.held, "held"),
+            (g.hands, "of yours, blocked"),
+        ]
+        .iter()
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, w)| format!("{n} {w}"))
+        .collect::<Vec<_>>()
+        .join(", "),
+    };
+    let frees = match (g.verdict, g.frees) {
+        (_, 0) => String::new(),
+        (Verdict::Send, n) => format!(", frees {n}"),
+        (_, n) => format!(", holds {n}"),
+    };
+    format!("{count}{frees}{lead}")
 }
 
 fn snapshot(demo: bool) -> Snapshot {
@@ -589,6 +628,31 @@ fn run() -> anyhow::Result<()> {
                 Some(e) => bail!(e),
                 None => Ok(()),
             }
+        }
+        "glance" => {
+            let s = snapshot(demo);
+            if let Some(e) = &s.error {
+                bail!(e.clone());
+            }
+            let r = waybill_core::plan::roster(&s);
+            print(json, &r, || {
+                println!("{}", r.tally());
+                for g in r.rows.iter().chain(&r.waiting) {
+                    println!(
+                        "  {:<11} {:<14} {}",
+                        g.verdict.name(),
+                        g.project,
+                        glance_line(&s, g)
+                    );
+                }
+            })
+        }
+        "go" => {
+            let Some(project) = a.words.first() else {
+                bail!("which project? waybill go PROJECT");
+            };
+            println!("{}", agent::go_line(project));
+            Ok(())
         }
         "lanes" => {
             let s = snapshot(demo);
