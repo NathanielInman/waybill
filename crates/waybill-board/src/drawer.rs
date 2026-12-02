@@ -10,9 +10,10 @@ use crate::theme::{self, Rgba};
 use crate::ui::{self, chip, hbox, label, vbox};
 use crate::views::Tx;
 use bar_anchor::Anchor;
+use bar_anchor::outside::Outside;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
-use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
+use gtk4_layer_shell::{Edge, Layer, LayerShell};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::mpsc;
@@ -28,6 +29,9 @@ const GAP: f64 = 8.0;
 
 pub struct Drawer {
     window: gtk::ApplicationWindow,
+    /// Closes the drawer on an outside press, which still lands. Only a
+    /// layer surface has one.
+    outside: Option<Rc<Outside>>,
     stage: Stage,
     spring: Spring,
     lamp: gtk::Label,
@@ -82,7 +86,6 @@ impl Drawer {
                 window.set_anchor(e, true);
             }
             window.set_exclusive_zone(0);
-            window.set_keyboard_mode(KeyboardMode::Exclusive);
         }
 
         let panel = vbox(10);
@@ -136,8 +139,10 @@ impl Drawer {
         }
         window.set_child(Some(&stage));
 
+        let outside = layer.then(|| Outside::new(&window, "waybill"));
         let d = Rc::new(Drawer {
             window,
+            outside,
             stage,
             spring,
             lamp,
@@ -159,8 +164,23 @@ impl Drawer {
                 d.hide("a click outside");
             }
         });
-        let s = d.spring.clone();
-        d.stage.connect_placed(move |(x, y)| s.set_origin(x, y));
+        if let Some(outside) = &d.outside {
+            let w = Rc::downgrade(&d);
+            outside.connect(move || {
+                if let Some(d) = w.upgrade() {
+                    d.hide("a click outside");
+                }
+            });
+        }
+        let w = Rc::downgrade(&d);
+        d.stage.connect_placed(move |(x, y)| {
+            if let Some(d) = w.upgrade() {
+                d.spring.set_origin(x, y);
+                if let Some(o) = &d.outside {
+                    o.placed(d.stage.rect());
+                }
+            }
+        });
         let w = Rc::downgrade(&d);
         board.connect_clicked(move |_| {
             open_board(None);
@@ -201,7 +221,7 @@ impl Drawer {
                 }
                 if self.visible.get() {
                     self.hide("a toggle");
-                } else {
+                } else if !self.swallow_toggle() {
                     self.show(anchor);
                 }
             }
@@ -391,6 +411,9 @@ impl Drawer {
     }
 
     fn show(self: &Rc<Self>, anchor: Option<Anchor>) {
+        if let Some(o) = &self.outside {
+            o.opened();
+        }
         if let Some(name) = anchor.as_ref().and_then(|a| a.monitor.clone())
             && let Some(m) = find_monitor(&name)
         {
@@ -409,9 +432,18 @@ impl Drawer {
         }
     }
 
+    /// Whether a toggle is the rest of the click on the bar icon that closed
+    /// the drawer.
+    fn swallow_toggle(&self) -> bool {
+        self.outside.as_ref().is_some_and(|o| o.swallow_toggle())
+    }
+
     fn hide(self: &Rc<Self>, why: &str) {
         if !self.visible.replace(false) {
             return;
+        }
+        if let Some(o) = &self.outside {
+            o.closing();
         }
         if std::env::var_os("WAYBILL_TRACE").is_some() {
             eprintln!("waybill-board: drawer closes ({why})");

@@ -701,8 +701,17 @@ sibling boards. Its header carries the roster's tally ("3 to send · 1
 running"), with the projects to send in its tooltip. Open alarms come first, under a red "Something broke." in the
 headline, then decisions, each with up to three option buttons, then the
 user's tasks by what they free. A click on a row opens the
-board on that card (`waybill-board --card <uuid>`). Esc or a click outside
-closes it. Under a compositor without layer-shell it opens as a plain window.
+board on that card (`waybill-board --card <uuid>`). Esc closes it.
+Under a compositor without layer-shell it opens as a plain window.
+
+A click anywhere outside the panel, on any monitor, closes the drawer and
+still lands where it was aimed (`bar_anchor::outside`). The surface takes the
+pointer on the panel only; while the drawer is open Hyprland binds the mouse
+buttons to a non-consuming event, which reports presses elsewhere, and closing
+gives up the keyboard and the pointer before the close animation. A press on
+the bar icon closes the drawer, and the toggle the bar then sends for that
+press is dropped. Without Hyprland's Lua config (0.55) the surface takes the
+pointer everywhere: a click on its own monitor closes it and is spent.
 
 ## The phone
 
