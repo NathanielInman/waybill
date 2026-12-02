@@ -30,9 +30,13 @@ env:
 
 jobs:
   test:
-    name: test
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -40,11 +44,21 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - name: Format
+        if: runner.os == 'Linux'
         run: cargo fmt --all -- --check
       - name: Linux libraries
+        if: runner.os == 'Linux'
         run: |
           .github/scripts/gtk4-layer-shell.sh
           sudo apt-get install -y taskwarrior
+      # Taskwarrior 3, so the end-to-end tests (claims included) run here
+      # too. Windows has no Taskwarrior package; those tests skip there.
+      - name: Taskwarrior
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install task
       - name: Build
         env:
           PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
@@ -57,3 +71,6 @@ jobs:
         env:
           PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Doctor
+        run: cargo run -q -p waybill -- doctor
+        continue-on-error: true
