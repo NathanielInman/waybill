@@ -4,7 +4,7 @@
 # none), so a Windows or macOS break shows up here instead of in CI. Linux is built by the normal
 # checks. Turned on per clone with `git config core.hooksPath .githooks`.
 # Needs `rustup target add x86_64-pc-windows-gnu aarch64-apple-darwin` and,
-# for crates with C code, mingw-w64-gcc.
+# for crates with C code, mingw-w64-gcc (Windows) and clang (macOS).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 if ! cargo fmt --all -- --check >/dev/null; then
@@ -22,7 +22,15 @@ command -v lowprio >/dev/null && run=(lowprio)
 for p in $platforms; do
   case $p in
     windows) target=x86_64-pc-windows-gnu ;;
-    macos) target=aarch64-apple-darwin ;;
+    macos)
+      target=aarch64-apple-darwin
+      # ring's C needs a macOS SDK; clang and the stand-in headers in
+      # .githooks/macos-headers are enough to check it from Linux.
+      if [[ $(uname) == Linux && -z ${CC_aarch64_apple_darwin:-} ]] && command -v clang >/dev/null; then
+        export CC_aarch64_apple_darwin=clang
+        export CFLAGS_aarch64_apple_darwin="--target=arm64-apple-macos11 -ffreestanding -I$PWD/.githooks/macos-headers"
+      fi
+      ;;
     *) continue ;;
   esac
   if ! rustup target list --installed | grep -qx "$target"; then
