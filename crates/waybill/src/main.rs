@@ -773,11 +773,28 @@ fn run() -> anyhow::Result<()> {
 
 /// Everything `waybill doctor` checks, in the order it prints them.
 fn doctor() -> Vec<waybill_core::doctor::Check> {
-    use waybill_core::doctor::{self, Check};
+    use waybill_core::doctor;
     let (cfg, config) = doctor::config();
     let mut checks = vec![config];
     checks.extend(doctor::taskwarrior(&cfg));
-    checks.extend(doctor::waybar());
+    #[cfg(target_os = "linux")]
+    checks.extend(desktop());
+    #[cfg(not(target_os = "linux"))]
+    checks.push(doctor::not_here(match std::env::consts::OS {
+        "macos" => "macOS",
+        "windows" => "Windows",
+        other => other,
+    }));
+    checks.push(serve::check(&cfg));
+    checks
+}
+
+/// The Linux desktop's pieces: the waybar module, the compositor, the
+/// board, its libraries and its launcher entry.
+#[cfg(target_os = "linux")]
+fn desktop() -> Vec<waybill_core::doctor::Check> {
+    use waybill_core::doctor::{self, Check};
+    let mut checks = doctor::waybar();
     checks.push(match bar_anchor::compositor() {
         Some(wm @ ("Hyprland" | "sway")) => Check::ok(
             "compositor",
@@ -805,12 +822,12 @@ fn doctor() -> Vec<waybill_core::doctor::Check> {
     });
     checks.extend(doctor::libraries());
     checks.push(doctor::desktop_entry(launcher_path().as_deref()));
-    checks.push(serve::check(&cfg));
     checks
 }
 
 /// The `PATH` desktop launchers run programs with: the systemd user
 /// manager's, which a login shell's additions (`~/.local/bin`) often miss.
+#[cfg(target_os = "linux")]
 fn launcher_path() -> Option<String> {
     let out = std::process::Command::new("systemctl")
         .args(["--user", "show-environment"])

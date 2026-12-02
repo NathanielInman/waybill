@@ -195,6 +195,29 @@ something is broken.
 
 Then `waybill-board`, or `waybill-board --demo` to look around first.
 
+### Windows and macOS
+
+The `waybill` command builds and runs on Windows and macOS: every command
+agents use (`next`, `start`, `visit`, `done`, `drop`, `ask`, `lint`, `show`
+and the rest), claims and `waybill serve` for the phone. It needs
+Taskwarrior 3 as `task` on the `PATH` (or `task.command` in the config).
+`cargo build --release -p waybill` builds just the command.
+
+| Piece | Linux | Windows | macOS |
+|---|---|---|---|
+| `waybill` CLI and agent protocol | yes | yes | yes |
+| Claims (who holds a task) | `/proc` | Toolhelp and process times | `proc_pidinfo` |
+| `waybill serve` (the phone) | yes | yes | yes |
+| Board window (`waybill-board`) | GTK 4 | not yet | not yet |
+| Desk drawer (`waybill toggle`) | layer-shell | not yet | not yet |
+| Bar lamp (`waybill bar`) | waybar | no bar to sit in | no bar to sit in |
+
+The board and the drawer are GTK 4 and layer-shell pieces of a Linux
+desktop, so `waybill-board` says so and exits, `waybill toggle` says the
+drawer is not here, and `waybill doctor` reports the desktop as not on this
+platform. The config lives in `%APPDATA%\waybill` on Windows and
+`~/.config/waybill` on macOS.
+
 ## Doing things on the board
 
 Open a card and the pane shows what you can do, each button with its key:

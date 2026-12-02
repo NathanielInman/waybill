@@ -36,9 +36,11 @@ pub fn token_file() -> PathBuf {
 
 fn random_hex(bytes: usize) -> anyhow::Result<String> {
     let mut buf = vec![0u8; bytes];
-    std::fs::File::open("/dev/urandom")
-        .and_then(|mut f| f.read_exact(&mut buf))
-        .context("could not read /dev/urandom")?;
+    // The TLS provider's generator is the system's on every platform.
+    rustls::crypto::ring::default_provider()
+        .secure_random
+        .fill(&mut buf)
+        .map_err(|_| anyhow::anyhow!("the system's random number generator failed"))?;
     Ok(buf.iter().map(|b| format!("{b:02x}")).collect())
 }
 

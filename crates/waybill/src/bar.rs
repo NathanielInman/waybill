@@ -1,10 +1,8 @@
 //! `waybill bar`, the waybar module, and `waybill toggle`, which opens the
 //! Desk drawer from the icon that was clicked.
 
-use anyhow::Context;
 use std::io::Write;
-use std::os::unix::net::UnixStream;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 use waybill_core::clock::{self, Zone};
 use waybill_core::config::Config;
@@ -65,8 +63,7 @@ pub fn run(demo: bool) -> anyhow::Result<()> {
         for _ in 0..30 {
             std::thread::sleep(Duration::from_secs(2));
             // Waybar went away without closing the pipe in our face.
-            // SAFETY: getppid has no failure mode.
-            if unsafe { libc::getppid() } == 1 {
+            if orphaned() {
                 return Ok(());
             }
             if signature(&dirs) != seen {
@@ -78,14 +75,28 @@ pub fn run(demo: bool) -> anyhow::Result<()> {
     }
 }
 
-fn send(socket: &Path, line: &str) -> std::io::Result<()> {
-    let mut s = UnixStream::connect(socket)?;
+/// This process's parent is gone and init adopted it.
+fn orphaned() -> bool {
+    #[cfg(unix)]
+    // SAFETY: getppid has no failure mode.
+    let adopted = unsafe { libc::getppid() } == 1;
+    // Windows does not reparent; a closed pipe is the only sign there.
+    #[cfg(not(unix))]
+    let adopted = false;
+    adopted
+}
+
+#[cfg(target_os = "linux")]
+fn send(socket: &std::path::Path, line: &str) -> std::io::Result<()> {
+    let mut s = std::os::unix::net::UnixStream::connect(socket)?;
     writeln!(s, "{line}")
 }
 
 /// Asks the drawer to open at the bar icon under the pointer, starting the
 /// drawer first if it is not running.
+#[cfg(target_os = "linux")]
 pub fn toggle() -> anyhow::Result<()> {
+    use anyhow::Context;
     // Ask the compositor first: the pointer is still on the icon.
     let anchor = bar_anchor::anchor("waybar", bar_anchor::BarHint::default(), false);
     let line = serde_json::json!({ "toggle": anchor }).to_string();
@@ -112,4 +123,11 @@ pub fn toggle() -> anyhow::Result<()> {
         }
     }
     anyhow::bail!("the drawer did not come up")
+}
+
+/// The drawer is a GTK layer-shell surface over waybar, a Linux desktop
+/// piece; the board is not built here.
+#[cfg(not(target_os = "linux"))]
+pub fn toggle() -> anyhow::Result<()> {
+    anyhow::bail!("the drawer is a Linux (layer-shell) piece and is not on this platform yet")
 }
