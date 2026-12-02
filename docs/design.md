@@ -389,6 +389,8 @@ not parse is ignored with a message and the defaults are used.
 
 `WAYBILL_CONFIG_DIR` moves the config folder and `WAYBILL_RUNTIME_DIR` the
 claims and the drawer's socket.
+The config folder is `$XDG_CONFIG_HOME/waybill` (`~/.config/waybill`) on
+Linux and macOS and `%APPDATA%\waybill` on Windows.
 
 ## Changing the list
 
@@ -421,15 +423,19 @@ same in the log.
 
 | Field | Meaning |
 |---|---|
-| `pid`, `born` | The session's process and its start time (from `/proc/<pid>/stat`), so a reused pid is not mistaken for it. |
+| `pid`, `born` | The session's process and its start time, so a reused pid is not mistaken for it. Linux reads `/proc/<pid>/stat`, macOS `proc_pidinfo`, Windows a Toolhelp snapshot and the process times (`process.rs`). |
 | `who` | "claude in waybill (main)": the command, the folder and the branch. |
 | `session` | `WAYBILL_SESSION`, else `T3CODE_THREAD_ID`, else `CLAUDE_SESSION_ID`. |
 | `since`, `touched` | When it was taken and last used. |
 
 The session's process is the nearest ancestor of the `waybill` command that
 is not a shell or a wrapper (`bash`, `env`, `timeout`, `lowprio` and the
-like). The branch is read from `.git/HEAD`, following a worktree's `.git`
-file.
+like; on Windows also `cmd`, `powershell`, `pwsh` and `conhost`). The
+branch is read from `.git/HEAD`, following a worktree's `.git` file.
+
+On Windows the claims live in `%LOCALAPPDATA%\waybill\run\claims`, which a
+reboot does not empty; a claim there is judged by its process, which a
+reboot ends anyway, and the boot time comes from the uptime.
 
 A started card is one of three things:
 

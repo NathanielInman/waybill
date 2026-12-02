@@ -15,7 +15,8 @@ for whatever you change.
   `act.rs` is every change to the list (each one a `task` command),
   `say.rs` is what the user can say to it from any screen (the actions,
   the buttons a card offers, the `/` line's words, what a drop means),
-  `claim.rs` is who holds a started task, `agent.rs` is the pick-up protocol
+  `claim.rs` is who holds a started task (`process.rs` is how it
+  looks up a process on each platform), `agent.rs` is the pick-up protocol
   built on both, `lint.rs` the house rules. A new rule about where a task
   sits belongs in `model.rs` with a test; a new way to change the list
   belongs in `act.rs` with a case in `tests/e2e.rs`.

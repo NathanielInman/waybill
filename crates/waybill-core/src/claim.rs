@@ -5,6 +5,7 @@
 //! is a start somebody left behind.
 
 use crate::model::{Lane, Snapshot};
+use crate::process;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -13,8 +14,8 @@ pub struct Claim {
     pub uuid: String,
     /// The session's process, when one could be found.
     pub pid: Option<i32>,
-    /// That process's start time (clock ticks since boot), so a reused pid
-    /// is not mistaken for it.
+    /// That process's start time, so a reused pid is not mistaken for it.
+    /// Its unit is the platform's own (see `process`).
     pub born: Option<u64>,
     /// "claude in waybill (main)".
     pub who: String,
@@ -90,26 +91,6 @@ pub fn remove(uuid: &str) {
     remove_in(&dir(), uuid);
 }
 
-/// `/proc/<pid>/stat`: the command, the parent and the start time.
-fn stat(pid: i32) -> Option<(String, i32, u64)> {
-    parse_stat(&std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?)
-}
-
-/// The command sits in parentheses and may itself hold spaces and
-/// parentheses, so everything is counted from the last `)`.
-fn parse_stat(text: &str) -> Option<(String, i32, u64)> {
-    let open = text.find('(')?;
-    let close = text.rfind(')')?;
-    let comm = text.get(open + 1..close)?.to_string();
-    let rest: Vec<&str> = text.get(close + 1..)?.split_whitespace().collect();
-    // After the command: state, ppid, ... and starttime is the 22nd field.
-    Some((
-        comm,
-        rest.get(1)?.parse().ok()?,
-        rest.get(19)?.parse().ok()?,
-    ))
-}
-
 /// Programs that only pass a command along. The session is above them.
 const WRAPPERS: [&str; 16] = [
     "sh",
@@ -130,21 +111,33 @@ const WRAPPERS: [&str; 16] = [
     "waybill",
 ];
 
+/// Windows shells and launchers, which pass a command along the same way.
+#[cfg(windows)]
+const WINDOWS_WRAPPERS: [&str; 4] = ["cmd", "powershell", "pwsh", "conhost"];
+
+/// Whether `comm` only passes a command along. Windows names programs
+/// without regard to case.
+fn wrapper(comm: &str) -> bool {
+    #[cfg(windows)]
+    return WRAPPERS
+        .iter()
+        .chain(&WINDOWS_WRAPPERS)
+        .any(|w| w.eq_ignore_ascii_case(comm));
+    #[cfg(not(windows))]
+    WRAPPERS.contains(&comm)
+}
+
 /// The process that asked: the nearest ancestor that is not a shell or a
 /// wrapper. `None` when the chain runs out (a command typed at a login
 /// shell has no session above it).
 pub fn holder() -> Option<(i32, u64, String)> {
-    #[cfg(unix)]
-    // SAFETY: getppid has no failure mode.
-    let mut pid = unsafe { libc::getppid() };
-    #[cfg(not(unix))]
-    let mut pid = 0;
+    let mut pid = process::parent();
     for _ in 0..32 {
         if pid <= 1 {
             return None;
         }
-        let (comm, parent, born) = stat(pid)?;
-        if !WRAPPERS.contains(&comm.as_str()) {
+        let (comm, parent, born) = process::stat(pid)?;
+        if !wrapper(&comm) {
             return Some((pid, born, comm));
         }
         pid = parent;
@@ -238,20 +231,14 @@ pub fn touch(uuid: &str, now: i64) {
 /// Whether the claim's process is still the one that made it.
 pub fn alive(c: &Claim, now: i64) -> bool {
     match (c.pid, c.born) {
-        (Some(pid), Some(born)) => stat(pid).is_some_and(|(_, _, b)| b == born),
+        (Some(pid), Some(born)) => process::stat(pid).is_some_and(|(_, _, b)| b == born),
         _ => now - c.touched < QUIET,
     }
 }
 
-/// When this machine booted, from `/proc/stat`.
+/// When this machine booted.
 pub fn boot_time() -> Option<i64> {
-    std::fs::read_to_string("/proc/stat")
-        .ok()?
-        .lines()
-        .find_map(|l| l.strip_prefix("btime "))?
-        .trim()
-        .parse()
-        .ok()
+    process::boot_time()
 }
 
 /// What a started task's card should say, given its claim (and whether the
@@ -308,16 +295,6 @@ mod tests {
             since: 1_000,
             touched: 1_000,
         }
-    }
-
-    #[test]
-    fn reads_a_stat_line_with_a_strange_command() {
-        let line = "1521414 (tmux: server (1)) S 1521404 1521404 1521404 0 -1 4194560 100 0 0 0 1 2 0 0 20 0 1 0 30545967 1000 200 18446744073709551615 0 0 0 0 0 0 0 0 0 0 0 0 17 3 0 0";
-        assert_eq!(
-            parse_stat(line),
-            Some(("tmux: server (1)".into(), 1521404, 30545967))
-        );
-        assert_eq!(parse_stat("garbage"), None);
     }
 
     #[test]

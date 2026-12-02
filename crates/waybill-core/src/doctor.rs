@@ -279,6 +279,18 @@ pub fn running(procs: &[Vec<String>]) -> (bool, bool) {
     )
 }
 
+/// What `waybill doctor` says on a platform without the Linux desktop
+/// pieces: the CLI and the phone's server work, the rest does not exist.
+pub fn not_here(os: &str) -> Check {
+    Check::info(
+        "desktop",
+        format!(
+            "the board, the drawer and the waybar module are Linux (GTK4, layer-shell, \
+             waybar) pieces and are not on {os} yet; the CLI and `waybill serve` are"
+        ),
+    )
+}
+
 /// The waybar module: in the config, and running.
 pub fn waybar() -> Vec<Check> {
     let mut out = vec![];
@@ -435,6 +447,8 @@ pub fn launcher_runs(entry: &str, launcher_path: Option<&str>) -> Result<(), Str
 mod tests {
     use super::*;
 
+    /// Desktop entries and `PATH` lists with `:` are Unix shapes.
+    #[cfg(unix)]
     #[test]
     fn a_launcher_finds_the_board() {
         let dir = std::env::temp_dir().join(format!("waybill-doctor-{}", std::process::id()));

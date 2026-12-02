@@ -5,7 +5,9 @@
 use std::path::PathBuf;
 
 pub fn home() -> PathBuf {
-    std::env::var_os("HOME")
+    let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    std::env::var_os(var)
+        .or_else(|| std::env::var_os("HOME"))
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/"))
 }
@@ -14,7 +16,7 @@ pub fn home() -> PathBuf {
 pub fn tilde(p: &std::path::Path) -> String {
     match p.strip_prefix(home()) {
         Ok(rest) if rest.as_os_str().is_empty() => "~".into(),
-        Ok(rest) => format!("~/{}", rest.display()),
+        Ok(rest) => format!("~{}{}", std::path::MAIN_SEPARATOR, rest.display()),
         Err(_) => p.display().to_string(),
     }
 }
@@ -24,7 +26,7 @@ pub fn expand(s: &str) -> PathBuf {
     let s = s.trim();
     if s == "~" {
         home()
-    } else if let Some(rest) = s.strip_prefix("~/") {
+    } else if let Some(rest) = s.strip_prefix("~/").or_else(|| s.strip_prefix("~\\")) {
         home().join(rest)
     } else {
         PathBuf::from(s)
@@ -42,7 +44,16 @@ fn xdg_config() -> PathBuf {
 }
 
 pub fn config_dir() -> PathBuf {
-    env_dir("WAYBILL_CONFIG_DIR").unwrap_or_else(|| xdg_config().join("waybill"))
+    if let Some(d) = env_dir("WAYBILL_CONFIG_DIR") {
+        return d;
+    }
+    if cfg!(windows) {
+        return env_dir("APPDATA")
+            .unwrap_or_else(|| home().join("AppData").join("Roaming"))
+            .join("waybill");
+    }
+    // XDG layout on macOS too: it is where developers keep dot-files.
+    xdg_config().join("waybill")
 }
 
 pub fn config_file() -> PathBuf {
@@ -59,6 +70,14 @@ pub fn style_file() -> PathBuf {
 pub fn runtime_dir() -> PathBuf {
     if let Some(d) = env_dir("WAYBILL_RUNTIME_DIR") {
         return d;
+    }
+    // Windows has no per-user temporary folder a reboot empties; claims
+    // there are judged by their process, which a reboot ends anyway.
+    if cfg!(windows) {
+        return env_dir("LOCALAPPDATA")
+            .unwrap_or_else(|| home().join("AppData").join("Local"))
+            .join("waybill")
+            .join("run");
     }
     if let Some(d) = env_dir("XDG_RUNTIME_DIR") {
         return d.join("waybill");
