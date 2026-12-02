@@ -1,0 +1,4 @@
+# Check text out with LF everywhere, Windows included: tests compare the
+# phone's fixtures byte for byte, and the board embeds its stylesheet.
+* text=auto eol=lf
+*.bat text eol=crlf
