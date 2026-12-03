@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+# Only the job that publishes may write.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/aarch64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
+
+jobs:
+  # What ships is what is tagged.
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: The tag is the version everywhere
+        run: |
+          python3 - <<'PY'
+          import os, re, tomllib
+          tag = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          found = {
+              "Cargo.toml": tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"],
+              "PKGBUILD": re.search(r"^pkgver=(.*)$", open("packaging/aur/PKGBUILD").read(), re.M).group(1),
+              "build.gradle.kts": re.search(r'versionName = "(.*)"', open("android/app/build.gradle.kts").read()).group(1),
+          }
+          wrong = {k: v for k, v in found.items() if v != tag}
+          if wrong:
+              raise SystemExit(f"error: the tag is {tag} and {wrong} differ")
+          PY
+
+  build:
+    needs: version
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          # The command line only: the board is a Linux desktop piece.
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Libraries
+        if: runner.os == 'Linux'
+        run: .github/scripts/gtk4-layer-shell.sh
+      # Homebrew is on GitHub's x86 Linux images only; the tests that need
+      # Taskwarrior run there and on macOS.
+      - name: Taskwarrior
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: .github/scripts/taskwarrior.sh
+      - name: Test
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: cargo test --workspace --locked
+      - name: Build
+        shell: bash
+        run: cargo build --release --locked --target ${{ matrix.target }} --workspace
+      - name: Package
+        shell: bash
+        run: |
+          mkdir dist
+          out="target/${{ matrix.target }}/release"
+          case "${{ matrix.target }}" in
+            *linux*) cp "$out/waybill" "$out/waybill-board" dist/ && cp packaging/*.desktop packaging/*.service dist/ ;;
+            *windows*) cp "$out/waybill.exe" dist/ ;;
+            *) cp "$out/waybill" dist/ ;;
+          esac
+          cp README.md LICENSE packaging/examples/config.toml dist/
+          tar -czf "waybill-${{ matrix.target }}.tar.gz" -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waybill-${{ matrix.target }}
+          path: waybill-${{ matrix.target }}.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd artifacts
+          sha256sum waybill-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Waybill ${GITHUB_REF_NAME#v}" \
+            --generate-notes \
+            --verify-tag

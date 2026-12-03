@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Before a push: formatting, then clippy for every platform this repo
 # claims (`platforms` in docs/assets/suite.toml; all three when there is
-# none), so a Windows or macOS break shows up here instead of in CI. Linux is built by the normal
-# checks. Turned on per clone with `git config core.hooksPath .githooks`.
+# none), so a break on any of them shows up here instead of in CI. Turned on per clone with `git config core.hooksPath .githooks`.
 # Needs `rustup target add x86_64-pc-windows-gnu aarch64-apple-darwin` and,
 # for crates with C code, mingw-w64-gcc (Windows) and clang (macOS).
 set -euo pipefail
@@ -31,6 +30,7 @@ for p in $platforms; do
         export CFLAGS_aarch64_apple_darwin="--target=arm64-apple-macos11 -ffreestanding -I$PWD/.githooks/macos-headers"
       fi
       ;;
+    linux) target=x86_64-unknown-linux-gnu ;;
     *) continue ;;
   esac
   if ! rustup target list --installed | grep -qx "$target"; then
@@ -38,7 +38,10 @@ for p in $platforms; do
     continue
   fi
   echo "pre-push: clippy for $p ($target)" >&2
-  if ! "${run[@]}" cargo clippy --workspace --all-targets --locked --target "$target" -- -D warnings; then
+  # This machine's own platform shares its normal build folder.
+  flag=(--target "$target")
+  [[ $target == "$(rustc -vV | sed -n 's/host: //p')" ]] && flag=()
+  if ! "${run[@]}" cargo clippy --workspace --all-targets --locked "${flag[@]}" -- -D warnings; then
     echo "error: the $p build is broken; fix it before pushing" >&2
     exit 1
   fi

@@ -46,7 +46,17 @@ for whatever you change.
 `cargo clippy --workspace --all-targets -- -D warnings` and
 `cargo fmt --all -- --check`. CI runs all four. The board needs GTK 4.12 or
 newer and gtk4-layer-shell (`.github/scripts/gtk4-layer-shell.sh` is how CI
-gets it). The end-to-end test needs a `task` binary and skips without one.
+gets it). The end-to-end tests need Taskwarrior 3 and skip without it, except
+in CI, where a skip outside Windows is a failure
+(`.github/scripts/taskwarrior.sh` is how Linux gets it there).
+
+A release is a `chore: release X.Y.Z` commit that moves the version in
+`Cargo.toml`, `Cargo.lock`, `packaging/aur/PKGBUILD` and
+`android/app/build.gradle.kts` (its `versionCode` too), and a tag `vX.Y.Z` on
+it. `release.yml` checks the tag against all of them, runs the tests, builds
+the binaries and publishes them. The APK is built here and added with
+`gh release upload`, because an upgrade on a phone must be signed with the
+same key as the install.
 
 The app builds with Gradle in `android/`. Run it under `lowprio`, one build
 at a time:
@@ -141,7 +151,7 @@ what a port still owes; CI and the pre-push hook hold it to `platforms`.
 
 - Turn the hook on once per clone: `git config core.hooksPath .githooks`.
   Before a push it checks formatting and runs clippy for every platform
-  listed (needs `rustup target add x86_64-pc-windows-gnu
+  listed, this machine's own included (needs `rustup target add x86_64-pc-windows-gnu
   aarch64-apple-darwin` and, for ring's C code, `mingw-w64-gcc` and
   `clang`; the macOS check builds ring with the stand-in headers in
   `.githooks/macos-headers`). A failure there is a broken build on
