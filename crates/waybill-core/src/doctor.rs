@@ -339,6 +339,8 @@ fn lib_dirs() -> Vec<PathBuf> {
         "/usr/local/lib",
         "/usr/lib/x86_64-linux-gnu",
         "/usr/lib/aarch64-linux-gnu",
+        "/usr/local/lib/x86_64-linux-gnu",
+        "/usr/local/lib/aarch64-linux-gnu",
     ] {
         dirs.push(PathBuf::from(d));
     }
