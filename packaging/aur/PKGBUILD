@@ -1,6 +1,6 @@
 # Maintainer: Nathaniel Inman
 pkgname=waybill
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="A board for Taskwarrior on a desk where agents do the building"
 arch=('x86_64' 'aarch64')
