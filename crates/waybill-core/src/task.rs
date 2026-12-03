@@ -107,12 +107,39 @@ fn uuids<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
 
 /// Parses the JSON array `task export` prints.
 pub fn parse(json: &str) -> anyhow::Result<Vec<Task>> {
-    Ok(serde_json::from_str(json)?)
+    Ok(serde_json::from_str(&printable(json))?)
+}
+
+/// Taskwarrior writes control characters into its JSON unescaped, which
+/// JSON forbids, so one pasted color code would make the whole list
+/// unreadable. Inside a string each becomes a space; outside one it is
+/// whitespace already.
+pub(crate) fn printable(json: &str) -> std::borrow::Cow<'_, str> {
+    if !json
+        .bytes()
+        .any(|b| b < 0x20 && !matches!(b, b'\n' | b'\r' | b'\t'))
+    {
+        return json.into();
+    }
+    json.chars()
+        .map(|c| if (c as u32) < 0x20 { ' ' } else { c })
+        .collect::<String>()
+        .into()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_control_character_does_not_hide_the_list() {
+        let tasks = parse(
+            "[\n{\"description\":\"plain \u{1b}[31mred\",\"entry\":\"20261118T151505Z\",\
+             \"status\":\"pending\",\"uuid\":\"u\"}\n]\n",
+        )
+        .unwrap();
+        assert_eq!(tasks[0].description, "plain  [31mred");
+    }
 
     #[test]
     fn reads_an_export() {

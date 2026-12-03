@@ -17,7 +17,7 @@ use waybill_core::model::{Lane, Outcome, Snapshot};
 const HELP: &str = "\
 waybill: a board for Taskwarrior
 
-Working a task (add --json to any of these for JSON):
+Working a task (add --json to any of these, or to a Looking command, for JSON):
   waybill next [--project P] [--peek]   Clear abandoned starts, pick the most urgent
                                         ready task and start it under a claim
   waybill start ID [--take]             Start a named task under a claim
@@ -79,58 +79,140 @@ The phone:
   waybill pair [--url URL] [--new]      Show the link and QR code that pair a
                                         phone; --new unpairs the old one
 
-ID is a task's uuid or its first 8 characters. --demo reads a made-up list.
-The board itself is `waybill-board`.";
+ID is a task's uuid or its first 8 characters. A value may be written
+--project=P. Text that starts with -- goes after a bare --: everything from
+there on is words. --demo makes glance, go, lanes, snapshot, bar and serve
+read a made-up list. The board itself is `waybill-board`.";
 
-/// Flags that take a value. Everything else starting with `--` is a switch.
-const VALUED: [&str; 19] = [
-    "--pick",
-    "--why",
-    "--dup-of",
-    "--listen",
-    "--url",
-    "--set",
-    "--set-file",
-    "--append",
-    "--untag",
-    "--title",
-    "--project",
-    "--priority",
-    "--tag",
-    "--ref",
-    "--after",
-    "--note",
-    "--note-file",
-    "--option",
-    "--context",
+/// What each command takes: flags with a value, then switches. Anything
+/// else is refused before the list is touched, so a typo or a `--help`
+/// never finishes a task.
+const COMMANDS: &[(&str, &[&str], &[&str])] = &[
+    ("next", &["--project"], &["--peek", "--json"]),
+    ("start", &[], &["--take", "--json"]),
+    ("visit", &[], &["--json"]),
+    ("done", &[], &["--json"]),
+    ("drop", &["--dup-of"], &["--wont", "--invalid", "--json"]),
+    ("stop", &[], &["--json"]),
+    ("show", &[], &["--json"]),
+    ("find", &["--project"], &["--all", "--json"]),
+    (
+        "add",
+        &[
+            "--project",
+            "--priority",
+            "--tag",
+            "--ref",
+            "--after",
+            "--note",
+            "--note-file",
+        ],
+        &["--force", "--json"],
+    ),
+    (
+        "edit",
+        &[
+            "--priority",
+            "--tag",
+            "--untag",
+            "--project",
+            "--title",
+            "--ref",
+        ],
+        &["--force", "--json"],
+    ),
+    ("note", &["--set", "--set-file", "--append"], &["--json"]),
+    (
+        "ask",
+        &[
+            "--project",
+            "--priority",
+            "--tag",
+            "--pick",
+            "--why",
+            "--option",
+            "--context",
+        ],
+        &["--open", "--proceed", "--force", "--json"],
+    ),
+    ("rule", &[], &["--json"]),
+    ("keep", &[], &["--json"]),
+    ("overturn", &[], &["--json"]),
+    ("glance", &[], &["--demo", "--json"]),
+    ("go", &[], &["--demo", "--json"]),
+    ("lanes", &[], &["--demo", "--json"]),
+    ("lint", &[], &["--strict", "--json"]),
+    ("snapshot", &[], &["--demo", "--json"]),
+    ("whoami", &[], &["--json"]),
+    ("doctor", &[], &["--json"]),
+    ("bar", &[], &["--demo"]),
+    ("toggle", &[], &[]),
+    ("serve", &["--listen"], &["--demo"]),
+    ("pair", &["--url"], &["--new"]),
 ];
 
 struct Args {
     values: HashMap<String, Vec<String>>,
     switches: Vec<String>,
     words: Vec<String>,
+    /// How many of the words came before a bare `--`.
+    before: usize,
+    /// `--help` or `-h` was among the flags.
+    help: bool,
 }
 
 impl Args {
-    fn parse(raw: &[String]) -> anyhow::Result<Args> {
+    fn parse(command: &str, raw: &[String]) -> anyhow::Result<Args> {
+        let Some((_, valued, switches)) = COMMANDS.iter().find(|c| c.0 == command) else {
+            bail!("unknown command {command:?}; try waybill --help");
+        };
         let mut a = Args {
             values: HashMap::new(),
             switches: vec![],
             words: vec![],
+            before: 0,
+            help: false,
         };
         let mut it = raw.iter();
+        let mut ended = false;
         while let Some(arg) = it.next() {
             if arg == "--" {
+                a.before = a.words.len();
+                ended = true;
                 a.words.extend(it.cloned());
                 break;
-            } else if VALUED.contains(&arg.as_str()) {
-                let v = it.next().with_context(|| format!("{arg} needs a value"))?;
-                a.values.entry(arg.clone()).or_default().push(v.clone());
+            }
+            let (name, given) = match arg.split_once('=') {
+                Some((n, v)) if n.starts_with("--") => (n, Some(v)),
+                _ => (arg.as_str(), None),
+            };
+            if arg == "-h" || arg == "--help" {
+                a.help = true;
+            } else if valued.contains(&name) {
+                let v = match given {
+                    Some(v) => v.to_string(),
+                    None => it
+                        .next()
+                        .filter(|v| !v.starts_with("--"))
+                        .cloned()
+                        .with_context(|| {
+                            format!("{name} needs a value ({name}=... for one that starts with --)")
+                        })?,
+                };
+                a.values.entry(name.to_string()).or_default().push(v);
+            } else if switches.contains(&name) && given.is_none() {
+                a.switches.push(name.to_string());
             } else if arg.starts_with("--") {
-                a.switches.push(arg.clone());
+                bail!(
+                    "waybill {command} does not take {name}; nothing was changed. Text that \
+                     starts with -- goes after a bare --"
+                );
             } else {
                 a.words.push(arg.clone());
             }
+        }
+        if !ended {
+            a.before = a.words.len();
         }
         Ok(a)
     }
@@ -282,7 +364,22 @@ fn run() -> anyhow::Result<()> {
         println!("{HELP}");
         return Ok(());
     };
-    let a = Args::parse(&raw[1..])?;
+    match command.as_str() {
+        "--version" | "-V" => {
+            println!("waybill {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
+        "--help" | "-h" | "help" => {
+            println!("{HELP}");
+            return Ok(());
+        }
+        _ => {}
+    }
+    let a = Args::parse(&command, &raw[1..])?;
+    if a.help {
+        println!("{HELP}");
+        return Ok(());
+    }
     let (json, demo, now) = (a.has("--json"), a.has("--demo"), clock::now());
     match command.as_str() {
         "next" => {
@@ -533,8 +630,13 @@ fn run() -> anyhow::Result<()> {
                 after,
             };
             house_rules(&new, &desk.cfg, a.has("--force"))?;
-            let uuid = act::add(&desk.cfg, &new)?;
+            if let Some(p) = &new.project {
+                act::project_word(p)?;
+            }
+            // Read before the task is added: a note that is not there must
+            // not leave a task behind.
             let note = match (a.one("--note"), a.one("--note-file")) {
+                (Some(_), Some(_)) => bail!("give one of --note and --note-file"),
                 (Some(text), _) => Some(text.to_string()),
                 (None, Some(file)) => Some(
                     std::fs::read_to_string(file)
@@ -542,14 +644,9 @@ fn run() -> anyhow::Result<()> {
                 ),
                 _ => None,
             };
+            let uuid = act::add(&desk.cfg, &new)?;
             if let (Some(text), Some(dir)) = (&note, &desk.notes) {
-                // A note that does not open with a heading gets the title.
-                let text = if text.trim_start().starts_with('#') {
-                    text.clone()
-                } else {
-                    format!("# {}\n\n{text}", title.trim())
-                };
-                act::write_note(dir, &uuid, &text)?;
+                act::write_note(dir, &uuid, &agent::headed(&title, text))?;
             }
             let path = desk
                 .notes
@@ -575,7 +672,7 @@ fn run() -> anyhow::Result<()> {
         }
         "ask" => {
             let desk = desk();
-            let ask = agent::Ask {
+            let mut ask = agent::Ask {
                 options: a.all("--option"),
                 pick: a.one("--pick").map(String::from),
                 why: a.one("--why").map(String::from),
@@ -597,12 +694,24 @@ fn run() -> anyhow::Result<()> {
                     println!("  {} can keep it or overturn it from the Desk.", desk.you());
                 });
             }
-            let existing = a
-                .words
-                .first()
-                .filter(|w| w.len() >= 6 && w.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-'));
+            // A task already on the list, with the question after it, or a
+            // new decision's title.
+            let hex =
+                |w: &str| w.len() >= 6 && w.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-');
+            let snap = desk.snapshot(now)?;
+            let existing = a.words.first().filter(|w| {
+                hex(w) && a.before >= 1 && (a.words.len() == 1 || agent::resolve(&snap, w).is_ok())
+            });
             let asked = match existing {
-                Some(id) if a.words.len() == 1 => agent::ask_about(&desk, id, &ask, now)?,
+                Some(id) => {
+                    let question = a.words[1..].join(" ");
+                    ask.context = [Some(question), ask.context.take()]
+                        .into_iter()
+                        .flatten()
+                        .filter(|t| !t.trim().is_empty())
+                        .reduce(|q, c| format!("{q}\n\n{c}"));
+                    agent::ask_about(&desk, id, &ask, now)?
+                }
                 _ => {
                     let title = a.words.join(" ");
                     if title.trim().is_empty() {
@@ -697,22 +806,37 @@ fn run() -> anyhow::Result<()> {
             let trusted = waybill_core::model::glance(&s)
                 .iter()
                 .any(|g| g.project == *project && g.trusted);
-            println!("{}", agent::go_line(project, trusted));
-            Ok(())
+            let line = agent::go_line(project, trusted);
+            print(
+                json,
+                &serde_json::json!({ "project": project, "trusted": trusted, "line": line }),
+                || println!("{line}"),
+            )
         }
         "lanes" => {
             let s = snapshot(demo);
             if let Some(e) = &s.error {
                 bail!(e.clone());
             }
-            for (lane, name) in [
+            let lanes = [
                 (Lane::Ready, "Ready for agents"),
                 (Lane::Doing, "Doing"),
                 (Lane::Yours, "Needs you"),
                 (Lane::Held, "Held"),
                 (Lane::Parked, "Parked"),
                 (Lane::Done, "Done today"),
-            ] {
+            ];
+            if json {
+                let all: Vec<serde_json::Value> = lanes
+                    .iter()
+                    .map(|(lane, name)| {
+                        serde_json::json!({ "lane": lane, "name": name, "cards": s.lane(*lane) })
+                    })
+                    .collect();
+                println!("{}", serde_json::to_string_pretty(&all)?);
+                return Ok(());
+            }
+            for (lane, name) in lanes {
                 let cards = s.lane(lane);
                 println!("{name}: {}", cards.len());
                 for c in cards.iter().take(5) {
@@ -734,14 +858,27 @@ fn run() -> anyhow::Result<()> {
         "whoami" => {
             let found = waybill_core::claim::holder();
             let cwd = std::env::current_dir().unwrap_or_default();
-            match &found {
-                Some((pid, _, comm)) => println!("{comm} (pid {pid}) in {}", cwd.display()),
-                None => println!("a shell with no session above it, in {}", cwd.display()),
-            }
-            if let Some(b) = waybill_core::claim::branch(&cwd) {
-                println!("branch {b}");
-            }
-            Ok(())
+            let branch = waybill_core::claim::branch(&cwd);
+            print(
+                json,
+                &serde_json::json!({
+                    "pid": found.as_ref().map(|f| f.0),
+                    "command": found.as_ref().map(|f| &f.2),
+                    "folder": cwd,
+                    "branch": branch,
+                }),
+                || {
+                    match &found {
+                        Some((pid, _, comm)) => println!("{comm} (pid {pid}) in {}", cwd.display()),
+                        None => {
+                            println!("a shell with no session above it, in {}", cwd.display())
+                        }
+                    }
+                    if let Some(b) = &branch {
+                        println!("branch {b}");
+                    }
+                },
+            )
         }
         "doctor" => {
             let checks = doctor();
@@ -759,14 +896,6 @@ fn run() -> anyhow::Result<()> {
         "serve" => serve::run(demo, a.one("--listen")),
         "pair" => serve::pair(a.has("--new"), a.one("--url")),
         "toggle" => bar::toggle(),
-        "--version" | "-V" => {
-            println!("waybill {}", env!("CARGO_PKG_VERSION"));
-            Ok(())
-        }
-        "--help" | "-h" | "help" => {
-            println!("{HELP}");
-            Ok(())
-        }
         other => bail!("unknown command {other:?}; try waybill --help"),
     }
 }

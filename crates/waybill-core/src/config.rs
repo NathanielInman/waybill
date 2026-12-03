@@ -13,6 +13,10 @@ pub struct Config {
     pub bar: BarCfg,
     pub board: BoardCfg,
     pub serve: ServeCfg,
+    /// Why `config.toml` did not load, when these are the defaults standing
+    /// in for it. Nothing is written then: the defaults name another list.
+    #[serde(skip)]
+    pub broken: Option<String>,
 }
 
 /// `waybill serve`, which the phone app reads the list from.
@@ -173,15 +177,37 @@ impl Config {
         toml::from_str(text).map_err(|e| e.to_string())
     }
 
-    /// The config and, when the file would not parse, why. A broken file
-    /// falls back to the defaults so the board still opens.
+    /// The config and, when the file would not load, why. A broken file
+    /// falls back to the defaults so the board still opens, marked `broken`
+    /// so that nothing is written through them.
     pub fn load() -> (Config, Option<String>) {
-        match std::fs::read_to_string(crate::paths::config_file()) {
-            Ok(text) => match Config::parse(&text) {
-                Ok(c) => (c, None),
-                Err(e) => (Config::default(), Some(e)),
+        let problem = match std::fs::read(crate::paths::config_file()) {
+            Ok(bytes) => match String::from_utf8(bytes) {
+                Ok(text) => match Config::parse(&text) {
+                    Ok(c) => return (c, None),
+                    Err(e) => e,
+                },
+                Err(_) => "it is not UTF-8 text".to_string(),
             },
-            Err(_) => (Config::default(), None),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (Config::default(), None),
+            Err(e) => e.to_string(),
+        };
+        let cfg = Config {
+            broken: Some(problem.clone()),
+            ..Config::default()
+        };
+        (cfg, Some(problem))
+    }
+
+    /// Refuses a write through a config that did not load.
+    pub fn writable(&self) -> anyhow::Result<()> {
+        match &self.broken {
+            Some(why) => anyhow::bail!(
+                "nothing was changed: {} did not load ({})",
+                crate::paths::tilde(&crate::paths::config_file()),
+                why.trim()
+            ),
+            None => Ok(()),
         }
     }
 }

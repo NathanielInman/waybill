@@ -30,7 +30,6 @@ fn status(checks: &[doctor::Check], what: &str) -> Status {
 
 #[test]
 fn taskwarrior_checks() {
-    // CI's Ubuntu ships Taskwarrior 2, which the doctor rightly fails.
     let major = std::process::Command::new("task")
         .arg("--version")
         .output()
@@ -38,6 +37,10 @@ fn taskwarrior_checks() {
         .and_then(|o| String::from_utf8(o.stdout).ok())
         .and_then(|v| v.trim().split('.').next()?.parse::<u32>().ok());
     if major.is_none_or(|m| m < 3) {
+        assert!(
+            cfg!(windows) || std::env::var_os("CI").is_none(),
+            "CI needs Taskwarrior 3 for this test"
+        );
         eprintln!("skipped: no Taskwarrior 3 binary");
         return;
     }

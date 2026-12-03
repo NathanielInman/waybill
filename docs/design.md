@@ -71,7 +71,7 @@ flowchart LR
   S["waybar style.css"] -. "palette" .-> B
 ```
 
-Three crates:
+Three crates, and one shared with the sibling apps:
 
 - **`waybill-core`**: pure functions from exported tasks to a `Snapshot`.
   No UI and no clock of its own: callers pass `now` and a `Zone`, which is
@@ -81,9 +81,11 @@ Three crates:
 - **`bar-anchor`**: where the bar icon is, for the drawer, from the
   shared [bar-anchor](https://github.com/NathanielInman/bar-anchor) crate.
 
-There is no daemon. The board reads the list itself on a worker thread,
-claims are files that anyone can judge, and the only resident process is
-`waybill bar`, which waybar keeps running.
+There is no daemon to ask. The board reads the list itself on a worker
+thread, claims are files that anyone can judge, and what stays running only
+reads: `waybill bar`, which waybar keeps alive, the drawer once it has been
+opened, and `waybill serve` when there is a phone. A change goes straight to
+`task` from whichever of them made it, under the write lock (below).
 
 ### Reading the list
 
@@ -103,7 +105,9 @@ names another. Only the names of the note files are read up front; a note's
 text is read when its card is opened.
 
 A failed read becomes a snapshot with `error` set, and the board shows the
-reason in a banner over whatever it drew last.
+reason in a banner over whatever it drew last. A control character in the
+export (Taskwarrior writes them unescaped, which JSON forbids) reads as a
+space rather than failing the whole list.
 
 ### Staying current
 
@@ -112,14 +116,18 @@ folder. A change wakes the loader thread, which waits 350 ms for the burst
 to finish and reads once. It also rereads every 60 seconds so that elapsed
 times ("held 12 min") keep counting.
 
-Reading the database can touch its files (SQLite's journal), which would
-wake the watch and loop forever. So the loader keeps a `quiet` deadline:
-watch events are ignored while a read is running and for 1.5 seconds after
-it. A real change that lands inside that window is picked up by the next
-60-second read.
+Reading the database touches its files: the shared-memory index (`-shm`)
+every time, and an empty journal. Those never count as a change
+(`load::reader_file`, for the board, the bar and `serve` alike), or two
+readers would wake each other forever on an idle list. The loader also keeps
+a `quiet` deadline: watch events are ignored while a read is running and for
+1.5 seconds after it. A real change that lands inside that window is picked
+up by the next 60-second read.
 
 Views that are not on screen are marked stale and redrawn when they are
-next shown.
+next shown. A reread that found nothing new redraws nothing until the minute
+turns, and a redraw keeps each list's scroll and the row the keyboard is on
+(`ui::Place`). What pulses does so only while it is on screen.
 
 ## The model
 
@@ -399,15 +407,35 @@ Every change is a `task` command, built in `act.rs`: `start`, `stop`, `done`,
 dupof:<uuid>` followed by `delete`. Taskwarrior stays in charge of urgency, hooks
 and its sync format, and `task` and vit see exactly what Waybill did.
 
-Three rules keep a write from touching more than it should:
+A change reads the list, decides and writes under the **write lock**
+(`act::lock`, an exclusive lock on `write.lock` in the runtime directory), so
+two sessions cannot pick up one task or write over each other's lines. It
+waits up to 30 seconds for the one before it. `task` itself does not take the
+lock, so a pick-up still tries the next card when one will not start.
 
+These rules keep a write from touching more than it should:
+
+- **A config that did not load writes nothing.** Its defaults name another
+  list. Looking still works, with a warning; `waybill serve` does not start,
+  and keeps the config it had when one breaks while it runs.
 - A task is named by its **full uuid**, checked for shape before the command
   runs. A number or a filter in that position could match many tasks.
+- **A closed card stays closed.** Start, stop, park, priority, hands and a
+  ruling act on an open card as it stands now, not as the screen last showed
+  it, and `start` filters on the open statuses because Taskwarrior would
+  reopen a finished one. A ruling also needs a decision still waiting.
 - Text (a visit, a title) goes after `--`, so nothing in it is read as an
-  attribute.
+  attribute, as one line with control characters taken out. Taskwarrior
+  decodes backslashes, `U+` codes and outer quotes there, each only
+  sometimes, so such text goes in with stand-ins and is then set word for
+  word through `task import`.
 - Each attribute change is one checked argument: a priority is `H`, `M`, `L`
-  or empty, a tag is letters, digits and underscores, a date or project has
-  no spaces.
+  or empty, a tag is letters, digits and underscores and starts with a
+  letter, a project or marker is one word that is not the name of one of
+  Taskwarrior's fields (`project:status` would file it under "pending"), and
+  a date to park until is later than now.
+- A field the taskrc does not define is refused (`ref`, `resolution`,
+  `dupof`): Taskwarrior would write it over the title.
 
 The command line takes the first 8 characters of a uuid and resolves them
 against the snapshot; an ambiguous or unknown prefix is an error.
@@ -427,9 +455,12 @@ same in the log.
 | `who` | "claude in waybill (main)": the command, the folder and the branch. |
 | `session` | `WAYBILL_SESSION`, else `T3CODE_THREAD_ID`, else `CLAUDE_SESSION_ID`. |
 | `since`, `touched` | When it was taken and last used. |
+| `ns` | The pid namespace `pid` counts in (Linux). |
+| `person` | The user started it themselves, at a screen. |
 
-The session's process is the nearest ancestor of the `waybill` command that
-is not a shell or a wrapper (`bash`, `env`, `timeout`, `lowprio` and the
+The session's process is the nearest agent above the `waybill` command
+(`claude`, `codex` and the like), else the nearest ancestor that is not a
+shell or a wrapper (`bash`, `env`, `timeout`, `bwrap`, `lowprio` and the
 like; on Windows also `cmd`, `powershell`, `pwsh` and `conhost`). The
 branch is read from `.git/HEAD`, following a worktree's `.git` file.
 
@@ -441,9 +472,12 @@ A started card is one of three things:
 
 | State | When |
 |---|---|
-| **Held** | Its claim's process is alive (same pid, same start time). A claim with no process (a start made on the board) is alive for 12 hours after its last touch. |
+| **Held** | Its claim's process is alive (same pid, same start time), or the user started it at a screen, which holds until they stop it. A claim whose process cannot be looked up (none was found, or it is in another pid namespace) is alive for 12 hours after its last touch. |
 | **Unclaimed** | It has no claim and was started since the machine booted: started by hand, or by a session that does not use Waybill. |
 | **Stale** | Its claim is dead, or it has no claim and was started before the boot. |
+
+A claim taken before the card's current start was for an earlier one and
+says nothing about it.
 
 The runtime directory is emptied by a reboot, so no claim outlives the
 machine's session, and nothing that started before the boot can still be
@@ -462,8 +496,8 @@ they return.
    `cleared`. The user's own starts are never stopped for them.
 2. Started tasks with no visit and no start in the last 12 hours come back
    as `long_running`, untouched: a long session can still own one.
-3. The pick is the first card of the Ready lane (highest urgency), within
-   `--project` when given. A family name matches every project under it
+3. The pick is the first card of the Ready lane (highest urgency) that
+   starts, within `--project` when given. A family name matches every project under it
    (`plos` matches `plos.db`).
 4. Heads-ups that waited `SETTLE_DAYS` (3) with nobody looking are
    settled as kept: each gets "Settled <date>: nobody overturned it." in
@@ -500,7 +534,9 @@ never with `done`.
 `waybill ask` files a decision for the user: a task with the first hands tag
 and the decision tag, and a note whose `## Options` section lists the
 choices. Given an existing task instead of a title, it tags that task and
-appends the options to its note.
+appends the options to its note, under the question when one follows `--`. A
+started task is put back first, so that it reaches the user. A second ask on
+a task starts over: the last `## Options` section is the question.
 
 Almost every time, the user takes the option the asking agent would have
 taken, so an ask carries that **pick**: `--pick O` (with `--why TEXT`) puts
@@ -550,8 +586,9 @@ card pane under "Went ahead", and the roster's line counts them. The user:
 - **keeps** them (`k` in the card pane, `keep` on the `/` line, `waybill
   keep ID`): each gets "Kept <date>." and a ruling "Nate: kept O for
   QUESTION (the pick)";
-- or **overturns** one (`overturn <option>`, `waybill overturn ID OPTION`):
-  it gets "Overturned <date>: OPTION.", a ruling marked "(not the pick:
+- or **overturns** one (`overturn <option>`, `waybill overturn ID OPTION`;
+  `OPTION :: QUESTION` when two forks on the card offer the same option, as
+  the buttons always say): it gets "Overturned <date>: OPTION.", a ruling marked "(not the pick:
   O)", and a new task "Rework: QUESTION" in the same project, with a note
   saying what to redo. While the card is still open the rework waits on
   it, so it starts once the first pass is done.
@@ -580,15 +617,17 @@ A ruling (`waybill rule`, an option button, or `o` in the card pane):
 change is judged on its own field (`lint::change`), so a card that already
 breaks a rule elsewhere can still be edited; `--force` skips the check. It
 logs a visit, "edited: priority H, +bug", and touches the claim. A title goes
-to Taskwarrior as one `description:` argument, so words like `+bug` or
-`project:x` in it stay words.
+to Taskwarrior after `--`, so words like `+bug` or `project:x` in it stay
+words.
 
 ### Note
 
 `waybill note ID` prints the note's path without creating it (`--json` adds
 the text). `--set TEXT` or `--set-file F` replaces the note and `--append
 TEXT` adds a section to its end. A note that does not open with a heading
-gets the card title as one, as `add` does. Writing touches the claim but logs
+gets the card title as one, as `add` does. `--set` refuses to drop what
+still waits on the user: an open heads-up, or an open decision's options.
+Writing touches the claim but logs
 no visit: the note is the state, visits are the history.
 
 ### Find
@@ -627,9 +666,10 @@ it; the keys work while the pane is open and nothing is being typed.
 | `v` | Log a visit |
 | `w` | Park until a date, or unpark |
 | `h` `m` `l` | Priority |
-| `t` | Add the hands tag, or drop it |
+| `t` | Add the hands tag, or drop it. Handing over an open decision hands over the choice: the decision tag goes too, with a visit that says so |
 | `e` | Edit the note in place |
-| Enter | On a decision with a pick: take the pick |
+| `y` | Copy the short uuid |
+| Enter | On a decision with a pick: take the pick. On a button: press it |
 | `k` | On a card with heads-ups: keep its agent's picks |
 | `a` `b` `c`, `o` | On a decision: rule with that option, or in your own words |
 
@@ -663,16 +703,20 @@ The buttons, the words and the drops all live in `say.rs` in the core:
 acts on the list calls these, so a new button or word is added once.
 
 Actions run on a worker thread and come back as one line in the footer; the
-list is reread at once. While the user is typing in the pane a reread does
-not rebuild it. The demo list and a saved snapshot are read-only.
+list is reread at once. While the user is typing in the pane, or Drop's
+reasons are open, a reread does not rebuild it. What was typed (a prompt, the
+note, a new task) stays until the action it was sent with has gone through,
+and any other action leaves it alone. A note saved over one that changed
+meanwhile keeps what was added to its end and refuses anything else. The
+demo list and a saved snapshot are read-only.
 
 ## The bar and the drawer
 
-`waybill bar` is the waybar module. It is the resident process: it reads the
+`waybill bar` is the waybar module. It stays running: it reads the
 list, prints one JSON line (`text`, `tooltip`, `class`), then checks the
 modification times of the database files and the claims every 2 seconds and
-reads again when they change, or after a minute. The baseline is taken
-after its own read, because reading can touch the database's files. It
+reads again when they change, or after a minute, leaving out the files that
+reading touches. It
 prints only when the line changes and exits when waybar is gone.
 
 The lamp follows one rule, shared with the window's header (`lamp.rs`):
@@ -745,7 +789,7 @@ Three things moved into the core so every screen shares them:
 | Payload | Holds |
 |---|---|
 | `Screen` | The snapshot, the lamp, the headline, the columns, the Desk, the drawer, the views, every open decision's options, the palette, each project's color, each outcome's name, mark and color, and the roster: each project's verdict, counts, chip name, line and, for Send, its go line. The phone shows the roster at the top of the Desk. |
-| `Glance` | The drawer's cards in full, the lamp, the lane counts, the week's finished and dropped and two weeks of finished tasks: what the widget, the tile and notifications need. |
+| `Glance` | Every alarm and open decision in full (a missing one means it is settled), the drawer's other cards, the lamp, the lane counts, the week's finished and dropped and two weeks of finished tasks: what the widget, the tile and notifications need. |
 | `Page` | One card's note, laid out by `note.rs` into blocks of spans, and the buttons it offers (Drop with its three reasons as `choices`). |
 
 Every field the outcomes added is optional on the phone's side, so an older
@@ -758,22 +802,26 @@ older phone.
 
 A small HTTP/1.1 server in the `waybill` binary, one thread per request.
 Every request carries `Authorization: Bearer <token>`; the token is made on
-first use and kept in `phone.token` beside the config (mode 0600).
+first use and kept in `phone.token` beside the config (mode 0600), and read
+from there for each request, so a new one counts at once. A request's head is
+at most 16 KiB, it has 20 seconds to arrive, and 48 are served at a time.
 
 | Route | Answers |
 |---|---|
 | `GET /v1/hello` | The wire version, the list's version, who the user is, whether it is the read-only demo. |
-| `GET /v1/screen?after=N` | The `Screen`. With `after`, it waits up to 25 seconds for a version newer than `N`, so an open app follows the list without polling. |
+| `GET /v1/screen?after=N` | The `Screen`. With `after`, it waits up to 25 seconds for a version other than `N`, so an open app follows the list without polling. |
 | `GET /v1/glance` | The `Glance`. |
 | `GET /v1/card/<uuid>` | The card's `Page`. |
-| `POST /v1/say` | `{"text", "card"}`: the words go through `say::parse`; an action runs through `say::perform` and the answer says what happened. A view's name answers with the view. |
-| `POST /v1/add` | `{"title", "project", "priority", "mine", "note"}`: a new task. |
+| `POST /v1/say` | `{"text", "card", "id"}`: the words go through `say::parse`; an action runs through `say::perform` and the answer says what happened. A view's name answers with the view. The optional `id` names the request: one that went through is answered the same when it is sent again, and not done twice. |
+| `POST /v1/add` | `{"title", "project", "priority", "mine", "note", "id"}`: a new task. |
 
 It rereads the list the way the bar module does: when a file under
 `data.location`, the notes folder or the claims changes (checked every 2
 seconds), after each write it runs, and every minute. A reread that finds
 nothing new keeps the version, so a waiting phone is not woken for
-nothing.
+nothing; the phone moves the desk's time on by itself between readings. The
+version starts from the clock, so a number from before a restart is never
+this run's.
 
 With `serve.cert` and `serve.key` it speaks HTTPS (rustls). Without them
 it is plain HTTP, which anyone on the network can read; `waybill pair` says
@@ -781,13 +829,19 @@ so. `--demo` serves the made-up list read-only, for screenshots.
 
 `waybill pair` prints `waybill://pair?url=<url>&token=<token>` and, when
 `qrencode` is installed, a QR code of it. The phone's camera opens the
-link in the app. `--new` makes a new token, which unpairs the old phone.
+link in the app, which says which desk it is for and pairs on a yes: any
+page or app can open such a link. `--new` makes a new token, which unpairs
+the old phone.
 
 ## Command line
 
-`waybill --help` lists every command. All of them take `--json`; `snapshot`
-`lanes` and `glance` also take `--demo`. A failed command prints one line to stderr
-and exits 1.
+`waybill --help` lists every command. Those that work a task or look at the
+list take `--json`; `snapshot`, `lanes`, `glance`, `go`, `bar` and `serve`
+also take `--demo`. Each command lists what it takes (`COMMANDS` in
+`main.rs`) and refuses any other flag before it touches the list; `--help`
+anywhere only prints the help. A value may be written `--project=P`, and text
+that starts with `--` goes after a bare `--`. A failed command prints one
+line to stderr and exits 1.
 
 `waybill glance` prints the roster: the tally, then a line per project with
 its verdict, what it counts and the card the verdict is about.

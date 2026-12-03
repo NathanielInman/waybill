@@ -23,6 +23,17 @@ pub fn parent() -> i32 {
     pid
 }
 
+/// The pid namespace this process is in ("pid:[4026531836]"), or nothing
+/// where there is no such thing.
+pub fn namespace() -> String {
+    #[cfg(target_os = "linux")]
+    return std::fs::read_link("/proc/self/ns/pid")
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    #[cfg(not(target_os = "linux"))]
+    String::new()
+}
+
 /// `/proc/<pid>/stat`: the command, the parent and the start time.
 #[cfg(target_os = "linux")]
 pub fn stat(pid: i32) -> Option<Stat> {

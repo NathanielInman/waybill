@@ -91,7 +91,12 @@ pub enum Action {
     Keep(String),
     /// Overturn the heads-up that offers this option, and file the rework.
     Overturn(String, String),
-    SaveNote(String, String),
+    /// Save a note edited from `base`, what it said when it was opened.
+    SaveNote {
+        uuid: String,
+        text: String,
+        base: String,
+    },
     Add {
         new: NewTask,
         note: String,
@@ -119,13 +124,28 @@ fn notes(desk: &Desk) -> anyhow::Result<&Path> {
 /// Runs one action and says what happened.
 pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> {
     let cfg = &desk.cfg;
+    let _one = desk.lock()?;
+    // What the user pressed may be a minute old: these act on an open card
+    // only, as it stands now.
+    let open = |uuid: &str| -> anyhow::Result<Card> {
+        let snap = desk.snapshot(now)?;
+        agent::open_card(&snap, uuid).cloned()
+    };
     Ok(match action {
         Action::Start(uuid) => {
+            let c = open(&uuid)?;
+            if c.lane == Lane::Doing {
+                anyhow::bail!("{:?} is already started", c.title);
+            }
             act::start(cfg, &uuid)?;
             claim::take_as(&uuid, &format!("{}, at the board", desk.you()), now);
             "Started".into()
         }
         Action::Stop(uuid) => {
+            let c = open(&uuid)?;
+            if c.lane != Lane::Doing {
+                anyhow::bail!("{:?} is not started", c.title);
+            }
             act::stop(cfg, &uuid)?;
             claim::remove(&uuid);
             "Stopped".into()
@@ -176,6 +196,7 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
             "Visit logged".into()
         }
         Action::Priority(uuid, p) => {
+            open(&uuid)?;
             act::modify(cfg, &uuid, &[Change::Priority(p)])?;
             format!(
                 "Priority {}",
@@ -187,7 +208,8 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
             )
         }
         Action::Hands(uuid, mine) => {
-            let changes: Vec<Change> = if mine {
+            let c = open(&uuid)?;
+            let mut changes: Vec<Change> = if mine {
                 cfg.tags
                     .hands
                     .first()
@@ -203,15 +225,30 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
                     .map(Change::DropTag)
                     .collect()
             };
+            // A decision is the user's whatever its hands tags say, so
+            // handing one over leaves the choice to the agents.
+            let undecided = !mine && c.decision;
+            if undecided {
+                changes.push(Change::DropTag(cfg.tags.decision.clone()));
+            }
             act::modify(cfg, &uuid, &changes)?;
-            if mine {
-                "It is on your desk"
-            } else {
-                "Handed to the agents"
+            if undecided {
+                act::annotate(
+                    cfg,
+                    &uuid,
+                    &format!("{}: no ruling; decide it yourselves", desk.you()),
+                )?;
+            }
+            match (mine, undecided) {
+                (true, _) => "It is on your desk",
+                (_, true) => "Handed to the agents, with the decision",
+                _ => "Handed to the agents",
             }
             .into()
         }
         Action::Park(uuid, until) => {
+            open(&uuid)?;
+            act::later(cfg, &until)?;
             act::modify(cfg, &uuid, &[Change::Wait(until.clone())])?;
             if until.is_empty() {
                 "Back on the board".into()
@@ -231,9 +268,12 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
             let o = agent::overturn(desk, &uuid, &option, now)?;
             format!("Overturned: {}. Filed: {}", o.now, o.follow_up.title)
         }
-        Action::SaveNote(uuid, text) => {
-            act::write_note(notes(desk)?, &uuid, &text)?;
-            "Note saved".into()
+        Action::SaveNote { uuid, text, base } => {
+            if act::save_note(notes(desk)?, &uuid, &text, &base)? {
+                "Note saved, with what was added while you wrote".into()
+            } else {
+                "Note saved".into()
+            }
         }
         Action::Add {
             mut new,
@@ -243,14 +283,12 @@ pub fn perform(desk: &Desk, action: Action, now: i64) -> anyhow::Result<String> 
             if mine && let Some(tag) = cfg.tags.hands.first() {
                 new.tags.push(tag.clone());
             }
+            if let Some(p) = &new.project {
+                act::project_word(p)?;
+            }
             let uuid = act::add(cfg, &new)?;
             if !note.trim().is_empty() {
-                let text = if note.trim_start().starts_with('#') {
-                    note
-                } else {
-                    format!("# {}\n\n{note}", new.title.trim())
-                };
-                act::write_note(notes(desk)?, &uuid, &text)?;
+                act::write_note(notes(desk)?, &uuid, &agent::headed(&new.title, &note))?;
             }
             format!("Added: {}", new.title.trim())
         }
@@ -270,10 +308,12 @@ pub enum Command {
 pub fn parse(text: &str, uuid: Option<&str>) -> Option<(Command, String)> {
     let text = text.trim();
     let lower = text.to_lowercase();
-    let (word, rest) = match lower.split_once(char::is_whitespace) {
-        Some((w, _)) => (w, text[w.len()..].trim()),
-        None => (lower.as_str(), ""),
+    // Lowering can change how long a word is, so it is split first.
+    let (word, rest) = match text.split_once(char::is_whitespace) {
+        Some((w, rest)) => (w.to_lowercase(), rest.trim()),
+        None => (lower.clone(), ""),
     };
+    let word = word.as_str();
     if let Some(view) = View::parse(&lower) {
         return Some((Command::View(view), format!("Go to {}", view.name())));
     }
@@ -516,7 +556,7 @@ impl Offer {
 pub fn drop_offer() -> Offer {
     let mut o = Offer::new("act", "Drop", 'x', "drop").styled("drop");
     o.choices = vec![
-        Offer::new("drop", "Won't do", 'w', "drop wont")
+        Offer::new("drop", "Won't do", 'w', "drop wont do")
             .asking("Why not, in a line, or just Enter")
             .styled("wont"),
         Offer::new("drop", "Invalid", 'i', "drop invalid")
@@ -602,13 +642,19 @@ pub fn offers(c: &Card, options: &[String]) -> Vec<Offer> {
     // another of its options.
     if !c.heads_ups.is_empty() {
         out.push(Offer::new("headsup", "Keep the picks", 'k', "keep").styled("pick"));
+        let several = c.heads_ups.len() > 1;
         for h in &c.heads_ups {
             for option in h.options.iter().filter(|o| **o != h.pick) {
+                let label = if several {
+                    format!("{}: {option}", h.question)
+                } else {
+                    option.clone()
+                };
                 let mut o = Offer::new(
                     "headsup",
-                    &format!("Overturn: {option}"),
+                    &format!("Overturn: {label}"),
                     'k',
-                    &format!("overturn {option}"),
+                    &format!("overturn {}", h.overturn_with(option)),
                 )
                 .styled("choice");
                 o.key = None;
@@ -669,6 +715,19 @@ mod tests {
             })
         };
         assert_eq!(act("drop wont"), drop(Outcome::Wont, None, ""));
+        let wont = &drop_offer().choices[0];
+        assert_eq!(
+            wont.action("u", "Do we even need this?"),
+            drop(Outcome::Wont, None, "Do we even need this?"),
+            "the prompt's line is kept whole"
+        );
+        assert_eq!(
+            act("visit ẞ é"),
+            Some(Action::Visit("u".into(), "ẞ é".into()))
+        );
+        for odd in ["SPAẞ x", "ẞ é", "\u{130}\u{130} é"] {
+            assert_eq!(act(odd), None, "{odd} is a search, not a crash");
+        }
         assert_eq!(
             act("Won\u{2019}t do: plans changed"),
             drop(Outcome::Wont, None, "plans changed")
@@ -863,7 +922,7 @@ mod tests {
             h[1].action("u", ""),
             Some(Action::Overturn(
                 "u".into(),
-                "Odd cent to the largest".into()
+                "Odd cent to the largest :: Pick the rounding rule".into()
             ))
         );
         assert_eq!(h.len(), 2, "no button to overturn to the pick itself");

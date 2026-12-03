@@ -31,12 +31,42 @@ pub(crate) fn run(mut c: Command) -> anyhow::Result<String> {
     let out = c
         .output()
         .with_context(|| format!("could not run {:?}", c.get_program()))?;
+    checked(&c, out)
+}
+
+/// The same, with `input` on the command's stdin.
+pub(crate) fn run_with(mut c: Command, input: &str) -> anyhow::Result<String> {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut child = c
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .with_context(|| format!("could not run {:?}", c.get_program()))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(input.as_bytes())?;
+    }
+    let out = child.wait_with_output()?;
+    checked(&c, out)
+}
+
+/// A command's output, or why it failed: Taskwarrior says some of its
+/// reasons on stdout.
+fn checked(c: &Command, out: std::process::Output) -> anyhow::Result<String> {
     if !out.status.success() {
-        bail!(
-            "{:?} failed: {}",
-            c.get_program(),
-            String::from_utf8_lossy(&out.stderr).trim()
-        );
+        let said = [&out.stderr, &out.stdout]
+            .map(|s| String::from_utf8_lossy(s).trim().to_string())
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join("; ");
+        let said = match (said.is_empty(), out.status.code()) {
+            (false, _) => said,
+            (true, Some(code)) => format!("exit status {code}, with nothing said"),
+            (true, None) => "it was stopped".to_string(),
+        };
+        bail!("{:?} failed: {said}", c.get_program());
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
@@ -48,6 +78,17 @@ pub fn export(cfg: &Config) -> anyhow::Result<Vec<Task>> {
     crate::task::parse(&run(c)?).context("task export did not print the JSON Waybill reads")
 }
 
+/// One task as Taskwarrior exports it, every field kept.
+pub(crate) fn export_raw(cfg: &Config, uuid: &str) -> anyhow::Result<serde_json::Value> {
+    let mut c = command(cfg)?;
+    c.args([uuid, "export"]);
+    let all: Vec<serde_json::Value> = serde_json::from_str(&crate::task::printable(&run(c)?))
+        .context("task export did not print the JSON Waybill reads")?;
+    all.into_iter()
+        .next()
+        .with_context(|| format!("no task {uuid}"))
+}
+
 /// Taskwarrior's `data.location`.
 pub fn data_dir(cfg: &Config) -> Option<PathBuf> {
     let mut c = command(cfg).ok()?;
@@ -55,6 +96,15 @@ pub fn data_dir(cfg: &Config) -> Option<PathBuf> {
     let out = run(c).ok()?;
     let dir = out.trim();
     (!dir.is_empty()).then(|| crate::paths::expand(dir))
+}
+
+/// A file that reading the list touches: SQLite's shared-memory index, or a
+/// journal with nothing in it. Taking one for a change would have each
+/// reader wake the others for as long as two are running.
+pub fn reader_file(path: &Path) -> bool {
+    let name = path.to_string_lossy();
+    name.ends_with("-shm")
+        || (name.ends_with("-wal") && std::fs::metadata(path).map_or(0, |m| m.len()) == 0)
 }
 
 /// The folder of `<uuid>.md` notes.

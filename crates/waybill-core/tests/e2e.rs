@@ -1,13 +1,94 @@
 //! The whole protocol against a real `task` binary and a throwaway
-//! database. Skipped when Taskwarrior is not installed.
+//! database. Skipped without Taskwarrior 3 (never
+//! in CI, outside Windows).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Once;
 use waybill_core::act::{self, Change, NewTask};
-use waybill_core::agent::{self, Desk};
+use waybill_core::agent::{self, Ask, Desk};
 use waybill_core::claim::{self, Claim, HoldState};
 use waybill_core::clock::{self, Zone};
 use waybill_core::config::Config;
-use waybill_core::model::{Kind, Lane, Outcome};
+use waybill_core::model::{Card, Kind, Lane, Outcome};
+use waybill_core::say::{self, Action};
+
+/// A throwaway folder for one test, or `None` without Taskwarrior 3 to test
+/// against. CI installs it everywhere but Windows, so a skip there is a
+/// failure: a test nobody runs looks just like one that passes.
+fn scratch(name: &str) -> Option<PathBuf> {
+    static RUNTIME: Once = Once::new();
+    RUNTIME.call_once(|| {
+        let run = std::env::temp_dir().join(format!("waybill-e2e-run-{}", std::process::id()));
+        // Claims and the write lock go to a throwaway folder too.
+        // SAFETY: every test comes through here before it reads the
+        // environment or starts a process, and waits for this to finish.
+        unsafe { std::env::set_var("WAYBILL_RUNTIME_DIR", run) };
+    });
+    let three = std::process::Command::new("task")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.stdout.starts_with(b"3"));
+    if !three {
+        assert!(
+            cfg!(windows) || std::env::var_os("CI").is_none(),
+            "CI needs Taskwarrior 3 for this test"
+        );
+        eprintln!("skipped: no Taskwarrior 3");
+        return None;
+    }
+    let dir = std::env::temp_dir().join(format!("waybill-e2e-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    Some(dir)
+}
+
+/// A list with every field the taskrc should define.
+fn full(dir: &Path) -> Desk {
+    let desk = desk(dir);
+    let rc = dir.join("taskrc");
+    let text = std::fs::read_to_string(&rc).unwrap();
+    std::fs::write(
+        rc,
+        text + "uda.resolution.type=string\nuda.dupof.type=string\n",
+    )
+    .unwrap();
+    desk
+}
+
+fn file(desk: &Desk, title: &str, tags: &[&str]) -> String {
+    act::add(
+        &desk.cfg,
+        &NewTask {
+            title: title.into(),
+            project: Some("storefront".into()),
+            priority: Some('M'),
+            tags: tags.iter().map(|t| t.to_string()).collect(),
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+fn card(desk: &Desk, uuid: &str) -> Card {
+    desk.snapshot(clock::now())
+        .unwrap()
+        .card(uuid)
+        .unwrap()
+        .clone()
+}
+
+fn pick(pick: &str, other: &str) -> Ask {
+    Ask {
+        options: vec![other.into()],
+        pick: Some(pick.into()),
+        why: Some("it is the usual one".into()),
+        ..Default::default()
+    }
+}
+
+fn says(r: anyhow::Result<impl std::fmt::Debug>, words: &str) {
+    let e = r.unwrap_err().to_string();
+    assert!(e.contains(words), "{e:?} does not say {words:?}");
+}
 
 fn desk(dir: &Path) -> Desk {
     std::fs::create_dir_all(dir.join("data")).unwrap();
@@ -30,20 +111,9 @@ fn desk(dir: &Path) -> Desk {
 
 #[test]
 fn an_agent_and_a_person_work_a_list() {
-    if std::process::Command::new("task")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
-        eprintln!("skipped: no task binary");
+    let Some(dir) = scratch("protocol") else {
         return;
-    }
-    let dir = std::env::temp_dir().join(format!("waybill-e2e-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    // Claims go to a throwaway folder too.
-    // SAFETY: this is the only test in the binary, so nothing else reads the
-    // environment while it changes.
-    unsafe { std::env::set_var("WAYBILL_RUNTIME_DIR", dir.join("run")) };
+    };
     let desk = desk(&dir);
     let cfg = &desk.cfg;
     let now = clock::now();
@@ -122,7 +192,10 @@ fn an_agent_and_a_person_work_a_list() {
     assert_eq!(finished.lane, Lane::Done);
     assert_eq!(finished.visits.len(), 2);
     assert_eq!(finished.visits[0].text, "fixed in a1b2c3d; docs next");
-    assert!(claim::list().is_empty(), "finishing drops the claim");
+    assert!(
+        claim::list().iter().all(|c| c.uuid != free),
+        "finishing drops the claim"
+    );
 
     // The person finishes their playtest, which frees the build.
     let closed = agent::done(&desk, &play, None, now).unwrap();
@@ -157,6 +230,8 @@ fn an_agent_and_a_person_work_a_list() {
             cwd: String::new(),
             since: now,
             touched: now,
+            ns: String::new(),
+            person: false,
         },
     )
     .unwrap();
@@ -510,5 +585,399 @@ fn an_agent_and_a_person_work_a_list() {
     let md = act::read_note(desk.notes.as_ref().unwrap(), &wire).unwrap();
     assert!(md.contains("Settled "), "{md}");
 
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn text_goes_in_word_for_word() {
+    let Some(dir) = scratch("text") else { return };
+    let desk = full(&dir);
+    let texts = [
+        "urgency",
+        "status",
+        "\"quoted\"",
+        "'single'",
+        "\"a\" and \"b\"",
+        "strip \\u001b[31m from the log",
+        "C:\\new\\table",
+        ";/x/\\u001ba+tag",
+        "U+001b is escape",
+        "path/U+12345",
+        "ends in \\",
+        "due:friday +x project:y",
+        "the --force flag",
+        "rc.data.location=/tmp",
+        "2+2 is (four)",
+        "héllo 😀 ‘x’",
+    ];
+    for text in texts {
+        let uuid = file(&desk, text, &[]);
+        assert_eq!(card(&desk, &uuid).title, text, "added");
+        act::modify(&desk.cfg, &uuid, &[Change::Title("plain".into())]).unwrap();
+        act::modify(
+            &desk.cfg,
+            &uuid,
+            &[Change::Title(text.into()), Change::AddTag("bug".into())],
+        )
+        .unwrap();
+        act::annotate(&desk.cfg, &uuid, "before").unwrap();
+        act::annotate(&desk.cfg, &uuid, text).unwrap();
+        let c = card(&desk, &uuid);
+        assert_eq!(c.title, text, "edited");
+        assert!(
+            c.visits.iter().any(|v| v.text == text),
+            "{text}: {:?}",
+            c.visits
+        );
+        assert!(c.visits.iter().any(|v| v.text == "before"), "{text}");
+        assert_eq!(
+            (c.tags, c.project.as_str()),
+            (vec!["bug".into()], "storefront")
+        );
+    }
+    // A pasted color code never reaches the list, and one that got there
+    // some other way does not hide it.
+    let uuid = file(&desk, "tests \u{1b}[31mred\u{1b}[0m", &[]);
+    assert_eq!(card(&desk, &uuid).title, "tests [31mred [0m");
+    act::annotate(&desk.cfg, &uuid, "\u{1b}[32mok\u{7}").unwrap();
+    assert_eq!(card(&desk, &uuid).visits[0].text, "[32mok");
+    let raw = std::process::Command::new("task")
+        .arg(format!("rc:{}", dir.join("taskrc").display()))
+        .args([
+            "rc.confirmation=off",
+            uuid.as_str(),
+            "annotate",
+            "--",
+            "raw \u{1b}[31m",
+        ])
+        .output()
+        .unwrap();
+    assert!(raw.status.success());
+    assert!(
+        card(&desk, &uuid)
+            .visits
+            .iter()
+            .any(|v| v.text.contains("[31m"))
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn fields_the_taskrc_lacks_and_names_it_owns_are_refused() {
+    let Some(dir) = scratch("fields") else { return };
+    let desk = full(&dir);
+    let uuid = file(&desk, "Precious title", &[]);
+    std::fs::write(
+        dir.join("taskrc"),
+        format!(
+            "data.location={}\nnews.version=3.5.0\n",
+            dir.join("data").display()
+        ),
+    )
+    .unwrap();
+    let edit = |c: Change| agent::edit(&desk, &uuid, &[c], true, clock::now());
+    says(edit(Change::Ref("cart".into())), "uda.ref.type");
+    says(edit(Change::AddTag("2fa".into())), "not a tag");
+    says(
+        edit(Change::Project("status".into())),
+        "Taskwarrior's fields",
+    );
+    let mut new = NewTask {
+        title: "Marked".into(),
+        reference: Some("cart".into()),
+        ..Default::default()
+    };
+    says(act::add(&desk.cfg, &new), "uda.ref.type");
+    new.reference = Some("description".into());
+    says(act::add(&desk.cfg, &new), "Taskwarrior's fields");
+    let snap = desk.snapshot(clock::now()).unwrap();
+    assert_eq!(snap.cards.len(), 1);
+    assert_eq!(snap.cards[0].title, "Precious title");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_closed_card_stays_closed() {
+    let Some(dir) = scratch("closed") else { return };
+    let desk = full(&dir);
+    let now = clock::now();
+    let (a, b) = (file(&desk, "Finish me", &[]), file(&desk, "Drop me", &[]));
+    agent::done(&desk, &a, None, now).unwrap();
+    agent::drop(&desk, &b, Outcome::Wont, None, None, now).unwrap();
+    for u in [&a, &b] {
+        for action in [
+            Action::Start(u.clone()),
+            Action::Stop(u.clone()),
+            Action::Hands(u.clone(), true),
+            Action::Priority(u.clone(), 'H'),
+            Action::Park(u.clone(), "friday".into()),
+            Action::Rule(u.clone(), "X".into()),
+            Action::Done(u.clone(), String::new()),
+        ] {
+            let words = format!("{action:?}");
+            let r = say::perform(&desk, action, now);
+            assert!(r.is_err(), "{words} went through on a closed card");
+        }
+        says(agent::start(&desk, u, true, now), "already closed");
+        says(
+            agent::ask_about(&desk, u, &pick("A", "B"), now),
+            "already closed",
+        );
+        // Closed between the read and the start.
+        assert!(act::start(&desk.cfg, u).is_err());
+        let c = card(&desk, u);
+        assert!(c.ended.is_some() && c.started.is_none());
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn sessions_at_once_get_different_tasks() {
+    let Some(dir) = scratch("race") else { return };
+    let desk = full(&dir);
+    for i in 0..5 {
+        file(&desk, &format!("Task {i}"), &[]);
+    }
+    let now = clock::now();
+    let got: Vec<Option<String>> = std::thread::scope(|s| {
+        let runs: Vec<_> = (0..6)
+            .map(|_| {
+                s.spawn(|| {
+                    let n = agent::next(&desk, None, false, now).unwrap();
+                    n.task.map(|t| t.uuid)
+                })
+            })
+            .collect();
+        runs.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    let mut taken: Vec<&String> = got.iter().flatten().collect();
+    taken.sort();
+    taken.dedup();
+    assert_eq!(taken.len(), 5, "five tasks, each taken once: {got:?}");
+
+    // Visits and note additions made at once are all kept.
+    let uuid = taken[0].clone();
+    std::thread::scope(|s| {
+        for i in 0..6 {
+            let (desk, uuid) = (&desk, &uuid);
+            s.spawn(move || {
+                agent::visit(desk, uuid, &format!("visit {i}"), now).unwrap();
+                let more = format!("addition {i}");
+                agent::note(desk, uuid, agent::NoteEdit::Append(&more), now).unwrap();
+            });
+        }
+    });
+    let c = card(&desk, &uuid);
+    let note = act::read_note(desk.notes.as_ref().unwrap(), &uuid).unwrap();
+    for i in 0..6 {
+        assert!(c.visits.iter().any(|v| v.text == format!("visit {i}")));
+        assert!(note.contains(&format!("addition {i}")), "{note}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_second_question_is_its_own() {
+    let Some(dir) = scratch("ask") else { return };
+    let desk = full(&dir);
+    let now = clock::now();
+    let uuid = file(&desk, "Pick the database", &[]);
+    agent::start(&desk, &uuid, false, now).unwrap();
+    agent::ask_about(&desk, &uuid, &pick("Keep 4 s", "Lower it"), now).unwrap();
+    let c = card(&desk, &uuid);
+    assert_eq!(
+        c.lane,
+        Lane::Yours,
+        "a question on a started task reaches the user"
+    );
+    assert!(claim::list().iter().all(|x| x.uuid != uuid));
+    agent::rule(&desk, &uuid, "Keep 4 s", now).unwrap();
+    says(
+        agent::rule(&desk, &uuid, "Lower it", now),
+        "not waiting on a decision",
+    );
+    assert_eq!(card(&desk, &uuid).visits.len(), 1, "one ruling");
+
+    agent::ask_about(&desk, &uuid, &pick("Use Postgres", "Use SQLite"), now).unwrap();
+    assert_eq!(card(&desk, &uuid).pick.as_deref(), Some("Use Postgres"));
+    says(
+        agent::note(&desk, &uuid, agent::NoteEdit::Set("Start over."), now),
+        "open decision",
+    );
+    // Handing over an open decision hands over the choice with it.
+    let said = say::perform(&desk, Action::Hands(uuid.clone(), false), now).unwrap();
+    assert_eq!(said, "Handed to the agents, with the decision");
+    let c = card(&desk, &uuid);
+    assert!(!c.decision && !c.yours);
+    assert_eq!(c.lane, Lane::Ready);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn an_overturn_names_its_fork() {
+    let Some(dir) = scratch("overturn") else {
+        return;
+    };
+    let desk = full(&dir);
+    let now = clock::now();
+    let uuid = file(&desk, "Wire the cart", &[]);
+    for q in ["Round half to even?", "Keep the legacy endpoint?"] {
+        agent::heads_up(&desk, &uuid, q, &pick("Yes", "No"), now).unwrap();
+    }
+    says(agent::overturn(&desk, &uuid, "No", now), "say which");
+    says(
+        agent::note(&desk, &uuid, agent::NoteEdit::Set("Start over."), now),
+        "open heads-up",
+    );
+    // The button on the second fork overturns the second fork.
+    let offer = say::offers(&card(&desk, &uuid), &[])
+        .into_iter()
+        .rfind(|o| o.label.starts_with("Overturn"))
+        .unwrap();
+    let said = say::perform(&desk, offer.action(&uuid, "").unwrap(), now).unwrap();
+    assert!(said.contains("Rework: Keep the legacy endpoint?"), "{said}");
+    let left = card(&desk, &uuid).heads_ups;
+    assert_eq!(left.len(), 1);
+    assert_eq!(left[0].question, "Round half to even?");
+
+    // A project whose name has a space keeps its rework.
+    let spaced = act::add(
+        &desk.cfg,
+        &NewTask {
+            title: "Plant the beds".into(),
+            project: Some("Home Garden".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    agent::heads_up(&desk, &spaced, "Raised beds?", &pick("Yes", "No"), now).unwrap();
+    let o = agent::overturn(&desk, &spaced, "No", now).unwrap();
+    assert_eq!(card(&desk, &o.follow_up.uuid).project, "Home Garden");
+    // What the user types is still one word.
+    let add = Action::Add {
+        new: NewTask {
+            title: "x".into(),
+            project: Some("my project".into()),
+            ..Default::default()
+        },
+        note: String::new(),
+        mine: false,
+    };
+    says(say::perform(&desk, add, now), "not a project name");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn every_action_does_what_it_says() {
+    let Some(dir) = scratch("actions") else {
+        return;
+    };
+    let desk = full(&dir);
+    let now = clock::now();
+    let uuid = file(&desk, "Build the receipt", &[]);
+    let run = |a: Action| say::perform(&desk, a, now);
+
+    assert_eq!(run(Action::Start(uuid.clone())).unwrap(), "Started");
+    let c = card(&desk, &uuid);
+    assert_eq!(c.lane, Lane::Doing);
+    assert!(c.hold.as_ref().is_some_and(|h| h.person));
+    says(run(Action::Start(uuid.clone())), "already started");
+    // The user's own start is theirs to stop, however long it runs, and
+    // leaves the project free for an agent.
+    let later = now + 30 * claim::QUIET;
+    let snap = desk.snapshot(later).unwrap();
+    assert!(!waybill_core::model::glance(&snap)[0].running);
+    let n = agent::next(&desk, None, false, later).unwrap();
+    assert!(n.cleared.is_empty());
+    assert_eq!(card(&desk, &uuid).lane, Lane::Doing);
+    assert_eq!(run(Action::Stop(uuid.clone())).unwrap(), "Stopped");
+    says(run(Action::Stop(uuid.clone())), "not started");
+
+    run(Action::Priority(uuid.clone(), 'H')).unwrap();
+    run(Action::Hands(uuid.clone(), true)).unwrap();
+    let c = card(&desk, &uuid);
+    assert_eq!((c.priority, c.yours, c.lane), ('H', true, Lane::Yours));
+    run(Action::Hands(uuid.clone(), false)).unwrap();
+    assert_eq!(card(&desk, &uuid).lane, Lane::Ready);
+
+    run(Action::Park(uuid.clone(), "someday".into())).unwrap();
+    assert_eq!(card(&desk, &uuid).lane, Lane::Parked);
+    for past in ["now", "yesterday", "2020-01-01"] {
+        says(run(Action::Park(uuid.clone(), past.into())), "not later");
+    }
+    says(
+        run(Action::Park(uuid.clone(), "blursday".into())),
+        "not a date",
+    );
+    run(Action::Park(uuid.clone(), String::new())).unwrap();
+    assert_eq!(card(&desk, &uuid).lane, Lane::Ready);
+
+    run(Action::Visit(uuid.clone(), "tried it".into())).unwrap();
+    assert_eq!(
+        card(&desk, &uuid).visits.last().unwrap().text,
+        "Me: tried it"
+    );
+    let save = |text: &str, base: &str| Action::SaveNote {
+        uuid: uuid.clone(),
+        text: text.into(),
+        base: base.into(),
+    };
+    run(save("# Receipt", "")).unwrap();
+    let note = || act::read_note(desk.notes.as_ref().unwrap(), &uuid).unwrap();
+    assert_eq!(note(), "# Receipt\n");
+    says(
+        run(save("# Other", "# Something else")),
+        "nothing was saved",
+    );
+    assert_eq!(note(), "# Receipt\n");
+
+    let said = run(Action::Add {
+        new: NewTask {
+            title: "Photograph the box".into(),
+            project: Some("storefront".into()),
+            ..Default::default()
+        },
+        note: "From above.".into(),
+        mine: true,
+    })
+    .unwrap();
+    assert_eq!(said, "Added: Photograph the box");
+    let snap = desk.snapshot(now).unwrap();
+    let added = snap
+        .cards
+        .iter()
+        .find(|c| c.title == "Photograph the box")
+        .unwrap();
+    assert!(added.yours && added.has_note);
+
+    run(Action::Done(uuid.clone(), "shipped".into())).unwrap();
+    let c = card(&desk, &uuid);
+    assert_eq!(c.outcome, Some(Outcome::Done));
+    assert_eq!(c.visits.last().unwrap().text, "Me: shipped");
+    let gone = added.uuid.clone();
+    run(Action::Drop {
+        uuid: gone.clone(),
+        outcome: Outcome::Invalid,
+        of: None,
+        text: "no box".into(),
+    })
+    .unwrap();
+    assert_eq!(card(&desk, &gone).outcome, Some(Outcome::Invalid));
+    says(
+        agent::drop(
+            &desk,
+            &uuid,
+            Outcome::Duplicate,
+            Some(&uuid),
+            Some("because"),
+            now,
+        ),
+        "duplicate itself",
+    );
+    assert_eq!(
+        card(&desk, &uuid).visits.len(),
+        2,
+        "nothing was logged first"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }

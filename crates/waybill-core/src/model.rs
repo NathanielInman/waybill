@@ -79,6 +79,19 @@ pub enum Outcome {
     Dropped,
 }
 
+impl Lane {
+    /// Every lane, open ones first.
+    pub const ALL: [Lane; 7] = [
+        Lane::Ready,
+        Lane::Doing,
+        Lane::Yours,
+        Lane::Held,
+        Lane::Parked,
+        Lane::Done,
+        Lane::Past,
+    ];
+}
+
 impl Outcome {
     /// The three reasons a card can be dropped for, in the order the board
     /// offers them.
@@ -456,7 +469,7 @@ fn running(c: &Card) -> bool {
         && !c.yours
         && c.hold
             .as_ref()
-            .is_none_or(|h| h.state != crate::claim::HoldState::Stale)
+            .is_none_or(|h| h.state != crate::claim::HoldState::Stale && !h.person)
 }
 
 /// Every project with an open card, by name, with its verdict.
@@ -583,7 +596,7 @@ pub fn is_ruling(text: &str, you: &str) -> bool {
         && t.len() > y.len()
         && t.is_char_boundary(y.len())
         && t[..y.len()].eq_ignore_ascii_case(y)
-        && !t[y.len()..].starts_with(|c: char| c.is_alphanumeric())
+        && t[y.len()..].starts_with(|c: char| c.is_whitespace() || matches!(c, ':' | ',' | '('))
 }
 
 /// How far back the log and the closed cards reach.
@@ -1084,6 +1097,7 @@ pub(crate) mod tests {
 
         // A session that is gone no longer runs the project.
         let stale = crate::claim::Hold {
+            person: false,
             state: crate::claim::HoldState::Stale,
             who: "claude in moon (main)".into(),
             session: String::new(),
@@ -1091,6 +1105,7 @@ pub(crate) mod tests {
         s.cards.iter_mut().find(|c| c.uuid == "run").unwrap().hold = Some(stale);
         assert_eq!(of(&glance(&s), "moon").verdict, Verdict::Send);
         let held = crate::claim::Hold {
+            person: false,
             state: crate::claim::HoldState::Held,
             ..s.card("run").unwrap().hold.clone().unwrap()
         };
@@ -1139,6 +1154,7 @@ pub(crate) mod tests {
     fn rulings() {
         assert!(is_ruling("Nate: full game $5", "nate"));
         assert!(is_ruling("Nate chose map-binding", "nate"));
+        assert!(!is_ruling("Nate's laptop failed", "nate"));
         assert!(!is_ruling("Nathan wrote in", "nate"));
         assert!(!is_ruling("re-scoped with Nate", "nate"));
         assert!(!is_ruling("Nate", "nate"));

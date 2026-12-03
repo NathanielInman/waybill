@@ -147,8 +147,8 @@ waybill pair       # prints a QR code: scan it with the phone's camera
 
 Build the app with `./gradlew assembleRelease` in `android/` and install
 `app/build/outputs/apk/release/app-release.apk` (or `adb install` it), or
-take the APK from the latest run of the Android workflow. It needs Android
-10 or newer.
+take the APK from the [latest release](https://github.com/NathanielInman/waybill/releases/latest).
+It needs Android 10 or newer.
 
 The phone has to reach the desk: the same Wi-Fi, or a VPN to your home
 network. Without a certificate `waybill serve` speaks plain HTTP, which
@@ -162,8 +162,9 @@ same made-up list as `waybill-board --demo`.
 
 ## Install
 
-Waybill is built from source for now. It needs Rust, GTK 4.12 or newer,
-gtk4-layer-shell and Taskwarrior.
+Each [release](https://github.com/NathanielInman/waybill/releases/latest) has
+the two binaries for Linux (they need GTK 4.12 or newer, gtk4-layer-shell and
+Taskwarrior 3). To build them yourself you also need Rust:
 
 ```sh
 git clone https://github.com/NathanielInman/waybill && cd waybill
@@ -233,7 +234,7 @@ Open a card and the pane shows what you can do, each button with its key:
 | `t` | Take it (it needs your hands), or hand it to the agents |
 | `e` | Edit the note |
 | `y` | Copy its short uuid, to name the task to an agent |
-| Enter | On a decision: take the agent's pick |
+| Enter | On a decision: take the agent's pick (on a button, press it) |
 | `k` | On a card whose agent went ahead on a fork: keep its picks |
 | `a` `b` `c` | On a decision: choose another option. `o` writes your own ruling |
 
@@ -281,7 +282,9 @@ session is gone, lists the ones that have run for over 12 hours, picks the
 most urgent task that is ready (not yours, not a decision, not held, not
 started, not parked), starts it and leaves a claim. What it prints is the
 brief: the uuid, the note's path, the marker, the visits so far, what the
-task frees. Add `--json` to any command for JSON.
+task frees. Add `--json` to any of these for JSON. A flag a command does not
+know is refused before anything changes; text that starts with `--` goes
+after a bare `--`.
 
 ```sh
 waybill ask --project etb --pick "Keep 4 s" --why "every class was balanced on it" \

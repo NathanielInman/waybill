@@ -144,7 +144,14 @@ pub fn choices(md: &str) -> Choices {
     let mut inside = false;
     for block in parse(md) {
         match block {
-            Block::Heading(_, t) => inside = t.trim().eq_ignore_ascii_case("options"),
+            Block::Heading(_, t) => {
+                inside = t.trim().eq_ignore_ascii_case("options");
+                // A later ask is a new question: the earlier one's options
+                // and pick are history.
+                if inside {
+                    out = Choices::default();
+                }
+            }
             Block::Bullet { text, depth: 0, .. } if inside => {
                 let text = text.trim();
                 match text.strip_suffix(PICK_MARK) {
@@ -206,6 +213,11 @@ pub struct HeadsUp {
 }
 
 impl HeadsUp {
+    /// What an overturn says to pick `option` on this fork, and no other.
+    pub fn overturn_with(&self, option: &str) -> String {
+        format!("{option}{}{}", crate::agent::ANSWERS, self.question)
+    }
+
     /// The day it was filed, as days since 1970, when the date reads.
     pub fn day(&self) -> Option<i64> {
         let mut parts = self.date.splitn(3, '-').map(|p| p.parse::<i64>().ok());
@@ -269,18 +281,18 @@ pub fn heads_up_section(
     others: &[String],
     why: Option<&str>,
 ) -> String {
-    let mut out = format!(
-        "{WENT_AHEAD}{date}: {}\n\n- {} {PICK_MARK}\n",
-        question.trim(),
-        pick.trim()
-    );
+    // One line each: a line that starts "Kept" would close the heads-up.
+    let line = crate::act::one_line;
+    let (question, pick) = (line(question), line(pick));
+    let mut out = format!("{WENT_AHEAD}{date}: {question}\n\n- {pick} {PICK_MARK}\n");
     for o in others
         .iter()
-        .filter(|o| o.trim() != pick.trim() && !o.trim().is_empty())
+        .map(|o| line(o))
+        .filter(|o| *o != pick && !o.is_empty())
     {
-        out.push_str(&format!("- {}\n", o.trim()));
+        out.push_str(&format!("- {o}\n"));
     }
-    if let Some(w) = why.map(str::trim).filter(|w| !w.is_empty()) {
+    if let Some(w) = why.map(line).filter(|w| !w.is_empty()) {
         out.push_str(&format!("\nWhy: {w}\n"));
     }
     out
@@ -381,6 +393,31 @@ mod tests {
             (None, Some("cost against offline use"))
         );
         assert_eq!(options(md), ["Keep 4 s", "Lower it to 2 s"]);
+    }
+
+    #[test]
+    fn a_second_ask_starts_over() {
+        let md = "## Options\n\n- Keep 4 s (pick)\n- Lower it\n\nWhy: balance.\n\n\
+                  ## Decided\n\n- Keep 4 s\n\n## Options\n\n- Use Postgres (pick)\n- Use SQLite\n";
+        let c = choices(md);
+        assert_eq!(c.options, ["Use Postgres", "Use SQLite"]);
+        assert_eq!(c.pick.as_deref(), Some("Use Postgres"));
+        assert_eq!(c.why, None);
+    }
+
+    #[test]
+    fn a_why_cannot_close_its_own_heads_up() {
+        let md = heads_up_section(
+            "2026-11-29",
+            "Pick\nthe rule",
+            "Even\nKept",
+            &["Odd".into()],
+            Some("the ledger does\nKept as it was"),
+        );
+        let h = heads_ups(&md);
+        assert_eq!(h[0].closed, None);
+        assert_eq!(h[0].question, "Pick the rule");
+        assert_eq!(h[0].why.as_deref(), Some("the ledger does Kept as it was"));
     }
 
     #[test]

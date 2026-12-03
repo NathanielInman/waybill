@@ -154,7 +154,8 @@ impl Ask {
     /// The choices in the order the note lists them, the pick first.
     /// Refuses an ask that neither picks nor says why it can't.
     pub fn choices(&self) -> anyhow::Result<Vec<String>> {
-        let clean = |s: &str| s.trim().to_string();
+        // Each option is one bullet of the note.
+        let clean = act::one_line;
         let why = self.why.as_deref().is_some_and(|w| !w.trim().is_empty());
         let mut out: Vec<String> = Vec::new();
         match (&self.pick, self.open) {
@@ -170,8 +171,9 @@ impl Ask {
             ),
         }
         for o in &self.options {
-            if !o.trim().is_empty() && !out.iter().any(|x| x.eq_ignore_ascii_case(o.trim())) {
-                out.push(clean(o));
+            let o = clean(o);
+            if !o.is_empty() && !out.iter().any(|x| x.eq_ignore_ascii_case(&o)) {
+                out.push(o);
             }
         }
         if out.len() < 2 {
@@ -191,7 +193,12 @@ impl Ask {
             };
             out.push_str(&format!("- {o}{mark}\n"));
         }
-        if let Some(why) = self.why.as_deref().map(str::trim).filter(|w| !w.is_empty()) {
+        if let Some(why) = self
+            .why
+            .as_deref()
+            .map(act::one_line)
+            .filter(|w| !w.is_empty())
+        {
             let word = if self.open { "Open" } else { "Why" };
             out.push_str(&format!("\n{word}: {why}\n"));
         }
@@ -199,7 +206,26 @@ impl Ask {
     }
 }
 
+/// A card that can still be worked; a closed one is an error.
+pub fn open_card<'a>(snap: &'a Snapshot, id: &str) -> anyhow::Result<&'a Card> {
+    let card = resolve(snap, id)?;
+    match card.outcome {
+        Some(o) => bail!(
+            "{:?} is already closed as {}",
+            card.title,
+            o.name().to_lowercase()
+        ),
+        None if card.ended.is_some() => bail!("{:?} is already closed", card.title),
+        None => Ok(card),
+    }
+}
+
 impl Desk {
+    /// Takes the list's write lock, for a change that reads and then writes.
+    pub fn lock(&self) -> anyhow::Result<act::Guard> {
+        act::lock(&self.cfg)
+    }
+
     pub fn open(cfg: Config) -> Desk {
         let notes = crate::load::notes_dir(&cfg);
         Desk {
@@ -375,20 +401,24 @@ pub fn go_line(project: &str, trusted: bool) -> String {
 /// Clears abandoned starts, then picks the most urgent ready task and (unless
 /// `peek`) starts it under a claim.
 pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow::Result<Next> {
+    let _one = if peek { None } else { Some(desk.lock()?) };
     let snap = desk.snapshot(now)?;
     let mut cleared = Vec::new();
     let mut long_running = Vec::new();
     for c in snap.lane(Lane::Doing) {
         let Some(hold) = &c.hold else { continue };
         // The user's own starts are never stopped for them.
-        if hold.state == HoldState::Stale && !c.yours {
+        if hold.state == HoldState::Stale && !c.yours && !hold.person {
             let why = if hold.who.is_empty() {
                 "started before this machine last booted".to_string()
             } else {
                 format!("the session that started it is gone ({})", hold.who)
             };
             if !peek {
-                act::stop(&desk.cfg, &c.uuid)?;
+                // Somebody else may have stopped or finished it just now.
+                if act::stop(&desk.cfg, &c.uuid).is_err() {
+                    continue;
+                }
                 act::annotate(
                     &desk.cfg,
                     &c.uuid,
@@ -426,29 +456,33 @@ pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow:
         .into_iter()
         .filter(|c| in_project(c, project))
         .collect();
-    let Some(pick) = ready.first() else {
-        return Ok(Next {
-            task: None,
-            started: false,
-            cleared,
-            long_running,
-            ready: 0,
-            settled,
-        });
-    };
-    let mut brief = desk.brief(&snap, pick);
-    if !peek {
-        act::start(&desk.cfg, &pick.uuid)?;
-        let claim = claim::take(&pick.uuid, now);
-        brief.lane = Lane::Doing;
-        brief.hold = Some(claim::judge(now, Some((&claim, true)), None));
+    let mut task = None;
+    let mut failed = None;
+    for pick in &ready {
+        let mut brief = desk.brief(&snap, pick);
+        if !peek {
+            // A card that will not start was taken or closed by something
+            // outside Waybill since the read: the next one is tried.
+            if let Err(e) = act::start(&desk.cfg, &pick.uuid) {
+                failed = Some(e);
+                continue;
+            }
+            let claim = claim::take(&pick.uuid, now);
+            brief.lane = Lane::Doing;
+            brief.hold = Some(claim::judge(now, Some((&claim, true)), None));
+        }
+        task = Some(brief);
+        break;
+    }
+    if let (None, Some(e)) = (&task, failed) {
+        return Err(e);
     }
     Ok(Next {
-        task: Some(brief),
-        started: !peek,
+        started: !peek && task.is_some(),
+        ready: ready.len() - usize::from(task.is_some()),
+        task,
         cleared,
         long_running,
-        ready: ready.len() - 1,
         settled,
     })
 }
@@ -456,11 +490,9 @@ pub fn next(desk: &Desk, project: Option<&str>, peek: bool, now: i64) -> anyhow:
 /// Starts a named task under a claim. A task a live session holds is left
 /// alone unless `take` says to take it over.
 pub fn start(desk: &Desk, id: &str, take: bool, now: i64) -> anyhow::Result<Brief> {
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
-    let card = resolve(&snap, id)?;
-    if card.ended.is_some() {
-        bail!("{:?} is already finished", card.title);
-    }
+    let card = open_card(&snap, id)?;
     if let Some(hold) = card.hold.as_ref().filter(|h| h.state == HoldState::Held)
         && !take
     {
@@ -484,6 +516,7 @@ pub fn start(desk: &Desk, id: &str, take: bool, now: i64) -> anyhow::Result<Brie
 
 /// Stops a started task and drops its claim, with a line saying why.
 pub fn stop(desk: &Desk, id: &str, why: Option<&str>, now: i64) -> anyhow::Result<Named> {
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
     if card.lane != Lane::Doing {
@@ -499,6 +532,7 @@ pub fn stop(desk: &Desk, id: &str, why: Option<&str>, now: i64) -> anyhow::Resul
 
 /// Logs a visit and keeps the claim fresh.
 pub fn visit(desk: &Desk, id: &str, text: &str, now: i64) -> anyhow::Result<Named> {
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
     act::annotate(&desk.cfg, &card.uuid, text)?;
@@ -522,10 +556,7 @@ fn describe(c: &Change) -> String {
         Change::Wait(w) if w.is_empty() => "shown again".into(),
         Change::Wait(w) => format!("parked until {w}"),
         Change::Project(p) => format!("project {p}"),
-        Change::Title(t) => format!(
-            "title \"{}\"",
-            t.split_whitespace().collect::<Vec<_>>().join(" ")
-        ),
+        Change::Title(t) => format!("title \"{}\"", act::one_line(t)),
         Change::Ref(r) if r.is_empty() => "ref cleared".into(),
         Change::Ref(r) => format!("ref {r}"),
     }
@@ -543,11 +574,9 @@ pub fn edit(
     if changes.is_empty() {
         bail!("nothing to change: give --priority, --tag, --untag, --project, --title or --ref");
     }
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
-    let card = resolve(&snap, id)?;
-    if card.ended.is_some() {
-        bail!("{:?} is already finished", card.title);
-    }
+    let card = open_card(&snap, id)?;
     if !force {
         let problems: Vec<String> = changes
             .iter()
@@ -568,7 +597,7 @@ pub fn edit(
     claim::touch(&card.uuid, now);
     let mut task = Named::from(card);
     if let Some(Change::Title(t)) = changes.iter().rev().find(|c| matches!(c, Change::Title(_))) {
-        task.title = t.split_whitespace().collect::<Vec<_>>().join(" ");
+        task.title = act::one_line(t);
     }
     if let Some(Change::Project(p)) = changes
         .iter()
@@ -604,25 +633,56 @@ pub enum NoteEdit<'a> {
     Append(&'a str),
 }
 
+/// A note's text under the card's title, unless it opens with a heading of
+/// its own.
+pub fn headed(title: &str, text: &str) -> String {
+    if text.trim_start().starts_with('#') {
+        text.to_string()
+    } else {
+        format!("# {}\n\n{}", title.trim(), text.trim_start())
+    }
+}
+
+/// What in `old` still waits on the user and is missing from `new`.
+fn waiting_section(card: &Card, old: &str, new: &str) -> Option<String> {
+    let kept = crate::note::heads_ups(new);
+    if let Some(h) = crate::note::heads_ups(old)
+        .into_iter()
+        .find(|h| h.closed.is_none() && !kept.iter().any(|k| k.question == h.question))
+    {
+        return Some(format!("an open heads-up ({})", h.question));
+    }
+    (card.decision
+        && card.ended.is_none()
+        && !crate::note::options(old).is_empty()
+        && crate::note::options(new).is_empty())
+    .then(|| "the options of an open decision".to_string())
+}
+
 /// Looks at, replaces or adds to a task's note. A note that does not open
 /// with a heading gets the card title as one, as `add` does.
 pub fn note(desk: &Desk, id: &str, edit: NoteEdit, now: i64) -> anyhow::Result<Noted> {
     let dir = desk.notes.as_ref().context("there is no notes folder")?;
+    let _one = match edit {
+        NoteEdit::Look => None,
+        _ => Some(desk.lock()?),
+    };
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
-    let headed = |text: &str| {
-        if text.trim_start().starts_with('#') {
-            text.to_string()
-        } else {
-            format!("# {}\n\n{}", card.title, text.trim_start())
-        }
-    };
+    let headed = |text: &str| headed(&card.title, text);
     let changed = match edit {
         NoteEdit::Look => None,
         NoteEdit::Set(t) | NoteEdit::Append(t) if t.trim().is_empty() => {
             bail!("a note needs some words")
         }
         NoteEdit::Set(t) => {
+            let old = act::read_note(dir, &card.uuid).unwrap_or_default();
+            if let Some(lost) = waiting_section(card, &old, t) {
+                bail!(
+                    "the note holds {lost}, which the new text drops; keep that section in it, or \
+                     use --append"
+                );
+            }
             act::write_note(dir, &card.uuid, &headed(t))?;
             Some("set")
         }
@@ -651,15 +711,9 @@ pub fn note(desk: &Desk, id: &str, edit: NoteEdit, now: i64) -> anyhow::Result<N
 
 /// Finishes a task, with an optional closing line, and says what that freed.
 pub fn done(desk: &Desk, id: &str, text: Option<&str>, now: i64) -> anyhow::Result<Closed> {
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
-    let card = resolve(&snap, id)?;
-    if let Some(o) = card.outcome {
-        bail!(
-            "{:?} is already closed as {}",
-            card.title,
-            o.name().to_lowercase()
-        );
-    }
+    let card = open_card(&snap, id)?;
     if let Some(text) = text.filter(|t| !t.trim().is_empty()) {
         act::annotate(&desk.cfg, &card.uuid, text)?;
     }
@@ -688,12 +742,16 @@ pub fn drop(
     text: Option<&str>,
     _now: i64,
 ) -> anyhow::Result<Dropped> {
+    let _one = desk.lock()?;
     let tasks = crate::load::export(&desk.cfg)?;
     let t = resolve_task(&tasks, id)?;
     let was = Outcome::of(t);
     let other = dup_of.map(|d| resolve_task(&tasks, d)).transpose()?;
     if outcome == Outcome::Duplicate && other.is_none() {
         bail!("a duplicate needs the task it duplicates: --dup-of ID");
+    }
+    if other.is_some_and(|o| o.uuid == t.uuid) {
+        bail!("a task cannot duplicate itself");
     }
     if was == Some(outcome)
         && (outcome != Outcome::Duplicate || t.dupof == other.map(|o| o.uuid.clone()))
@@ -754,6 +812,10 @@ pub fn ask_new(desk: &Desk, mut new: NewTask, ask: &Ask) -> anyhow::Result<Asked
         .notes
         .as_ref()
         .context("there is no notes folder to write the options in")?;
+    if let Some(p) = &new.project {
+        act::project_word(p)?;
+    }
+    let _one = desk.lock()?;
     for tag in [desk.cfg.tags.hands.first(), Some(&desk.cfg.tags.decision)]
         .into_iter()
         .flatten()
@@ -777,20 +839,26 @@ pub fn ask_new(desk: &Desk, mut new: NewTask, ask: &Ask) -> anyhow::Result<Asked
     })
 }
 
-/// Turns an existing task into a decision for the user.
+/// Turns an existing task into a decision for the user. A started task is
+/// put back first: it waits on the user now, and no session holds it.
 pub fn ask_about(desk: &Desk, id: &str, ask: &Ask, now: i64) -> anyhow::Result<Asked> {
     let options = ask.section()?;
     let dir = desk
         .notes
         .as_ref()
         .context("there is no notes folder to write the options in")?;
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
-    let card = resolve(&snap, id)?;
+    let card = open_card(&snap, id)?;
     let mut changes = vec![Change::AddTag(desk.cfg.tags.decision.clone())];
     if let Some(hands) = desk.cfg.tags.hands.first() {
         changes.push(Change::AddTag(hands.clone()));
     }
     act::modify(&desk.cfg, &card.uuid, &changes)?;
+    if card.lane == Lane::Doing {
+        act::stop(&desk.cfg, &card.uuid)?;
+        claim::remove(&card.uuid);
+    }
     let mut section = String::new();
     if let Some(c) = ask.context.as_deref().filter(|c| !c.trim().is_empty()) {
         section.push_str(&format!("{}\n\n", c.trim()));
@@ -808,12 +876,18 @@ pub fn ask_about(desk: &Desk, id: &str, ask: &Ask, now: i64) -> anyhow::Result<A
 /// Records the user's ruling on a decision: a visit in their name, a
 /// "Decided" section in the note, and the task handed back to the agents.
 pub fn rule(desk: &Desk, id: &str, choice: &str, now: i64) -> anyhow::Result<Named> {
-    let choice = choice.trim();
+    let choice = act::one_line(choice);
+    let choice = choice.as_str();
     if choice.is_empty() {
         bail!("a ruling needs some words");
     }
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
-    let card = resolve(&snap, id)?;
+    let card = open_card(&snap, id)?;
+    // A stale button must not write a second ruling over the first.
+    if !card.decision {
+        bail!("{:?} is not waiting on a decision", card.title);
+    }
     act::annotate(
         &desk.cfg,
         &card.uuid,
@@ -869,7 +943,9 @@ pub fn heads_up(
     if ask.open {
         bail!("a heads-up goes ahead with a pick; an open question is an ask without --proceed");
     }
-    if question.trim().is_empty() {
+    let question = act::one_line(question);
+    let question = question.as_str();
+    if question.is_empty() {
         bail!(
             "say what the fork was after --: waybill ask ID --proceed --pick ... -- \"question\""
         );
@@ -879,6 +955,7 @@ pub fn heads_up(
         .notes
         .as_ref()
         .context("there is no notes folder to write the heads-up in")?;
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
     let section = crate::note::heads_up_section(
@@ -952,6 +1029,7 @@ fn close_heads_ups(
 /// The user keeps every waiting heads-up on a card: each is closed as kept
 /// and logged as a ruling that took the pick.
 pub fn keep(desk: &Desk, id: &str, now: i64) -> anyhow::Result<Named> {
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
     let day = date(desk, now);
@@ -986,24 +1064,43 @@ pub struct Overturned {
     pub follow_up: Named,
 }
 
+/// Between an overturn's option and the question it answers, when a card
+/// has more than one heads-up: "No :: Keep the legacy endpoint?".
+pub const ANSWERS: &str = " :: ";
+
 /// The user overturns a heads-up: the fork whose options include `option`
 /// is closed as overturned, the ruling is logged, and a task is filed for
 /// an agent to redo the work on `option`. While the card is open the new
-/// task waits for it.
+/// task waits for it. `option` may name its question after [`ANSWERS`],
+/// which it must when two waiting forks offer the same option.
 pub fn overturn(desk: &Desk, id: &str, option: &str, now: i64) -> anyhow::Result<Overturned> {
-    let option = option.trim();
+    let option = act::one_line(option);
+    let (option, asked) = match option.split_once(ANSWERS) {
+        Some((o, q)) => (o.trim(), Some(q.trim())),
+        None => (option.trim(), None),
+    };
+    let _one = desk.lock()?;
     let snap = desk.snapshot(now)?;
     let card = resolve(&snap, id)?;
     let dir = desk.notes.as_ref().context("there is no notes folder")?;
     let md = act::read_note(dir, &card.uuid).unwrap_or_default();
-    let found = crate::note::heads_ups(&md).into_iter().find(|h| {
+    let mut found = crate::note::heads_ups(&md).into_iter().filter(|h| {
         h.closed.is_none()
+            && asked.is_none_or(|q| q.eq_ignore_ascii_case(&h.question))
             && h.options
                 .iter()
                 .any(|o| o.eq_ignore_ascii_case(option) && !o.eq_ignore_ascii_case(&h.pick))
     });
-    let Some(h) = found else {
-        bail!("no waiting heads-up on {} offers {option:?}", card.short());
+    let h = match (found.next(), found.next()) {
+        (Some(h), None) => h,
+        (None, _) => bail!("no waiting heads-up on {} offers {option:?}", card.short()),
+        // Asked twice over: the first one still open.
+        (Some(h), Some(other)) if other.question == h.question => h,
+        (Some(h), Some(_)) => bail!(
+            "more than one heads-up on {} offers {option:?}; say which: {option}{ANSWERS}{}",
+            card.short(),
+            h.question
+        ),
     };
     let chosen = h
         .options
@@ -1012,20 +1109,6 @@ pub fn overturn(desk: &Desk, id: &str, option: &str, now: i64) -> anyhow::Result
         .cloned()
         .unwrap_or_else(|| option.to_string());
     let day = date(desk, now);
-    let question = h.question.clone();
-    close_heads_ups(desk, card, now, |x| {
-        (x.question == question).then(|| format!("Overturned {day}: {chosen}."))
-    })?;
-    act::annotate(
-        &desk.cfg,
-        &card.uuid,
-        &format!(
-            "{}: {chosen} for {}{}",
-            desk.you(),
-            h.question,
-            pick_mark(Some(&h.pick), &chosen)
-        ),
-    )?;
     let limit = desk.cfg.lint.title.max(20);
     let mut title = format!("Rework: {}", h.question);
     if title.chars().count() > limit {
@@ -1048,6 +1131,8 @@ pub fn overturn(desk: &Desk, id: &str, option: &str, now: i64) -> anyhow::Result
         },
         ..Default::default()
     };
+    // The rework is filed first: if it cannot be, the fork stays open and
+    // can be overturned again.
     let uuid = act::add(&desk.cfg, &new)?;
     act::write_note(
         dir,
@@ -1061,6 +1146,22 @@ pub fn overturn(desk: &Desk, id: &str, option: &str, now: i64) -> anyhow::Result
             h.pick,
             h.question,
             desk.you(),
+        ),
+    )?;
+    let question = h.question.clone();
+    let closed = std::cell::Cell::new(false);
+    close_heads_ups(desk, card, now, |x| {
+        (x.question == question && !closed.replace(true))
+            .then(|| format!("Overturned {day}: {chosen}."))
+    })?;
+    act::annotate(
+        &desk.cfg,
+        &card.uuid,
+        &format!(
+            "{}: {chosen} for {}{}",
+            desk.you(),
+            h.question,
+            pick_mark(Some(&h.pick), &chosen)
         ),
     )?;
     Ok(Overturned {
@@ -1083,6 +1184,7 @@ pub fn settle(desk: &Desk, snap: &Snapshot, now: i64) -> anyhow::Result<Vec<Name
     let Some(dir) = desk.notes.as_ref() else {
         return Ok(Vec::new());
     };
+    let _one = desk.lock()?;
     let today = desk.zone.day(now);
     let day = date(desk, now);
     let mut out = Vec::new();

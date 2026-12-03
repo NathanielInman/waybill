@@ -69,8 +69,23 @@ impl Zone {
 
     /// The first second of local day `day`.
     pub fn day_start(self, day: i64) -> i64 {
-        let guess = day * DAY;
-        guess - self.offset(guess)
+        start_of(day, |ts| self.offset(ts))
+    }
+}
+
+/// The first second of local day `day`, with the clock's offset at any
+/// moment given by `offset`. The offset at midnight UTC can be the day
+/// before's or the day after's when the clocks change, so the offset found
+/// there settles it.
+fn start_of(day: i64, offset: impl Fn(i64) -> i64) -> i64 {
+    let guess = day * DAY;
+    let a = guess - offset(guess);
+    let b = guess - offset(a);
+    let (a, b) = (a.min(b), a.max(b));
+    if (a + offset(a)).div_euclid(DAY) == day {
+        a
+    } else {
+        b
     }
 }
 
@@ -165,6 +180,34 @@ mod tests {
         assert_eq!(chicago.day_start(chicago.day(ts)), ts - 21 * HOUR);
         // 2026-11-18 is a Wednesday.
         assert_eq!(WEEKDAYS[weekday(Zone::Fixed(0).day(ts))], "Wed");
+    }
+
+    #[test]
+    fn a_day_starts_at_midnight_when_the_clocks_change() {
+        // Each zone as (day, hour UTC the clocks change, hours before and after).
+        for (y, m, d, change, before, after) in [
+            // Sydney, 2 am to 3 am and back.
+            (2026, 10, 4, -8, 10, 11),
+            (2026, 4, 5, -8, 11, 10),
+            // Santiago, at midnight: one day starts at 1 am, and one evening
+            // has its last hour twice.
+            (2026, 9, 6, 4, -4, -3),
+            (2026, 4, 5, 3, -3, -4),
+            // Chicago, and Havana, whose midnight comes twice.
+            (2026, 3, 8, 8, -6, -5),
+            (2026, 11, 1, 7, -5, -6),
+            (2026, 11, 1, 5, -4, -5),
+        ] {
+            let day = days_from_civil(y, m, d);
+            let at = day * DAY + change * HOUR;
+            let offset = |ts: i64| if ts < at { before } else { after } * HOUR;
+            let local = |ts: i64| (ts + offset(ts)).div_euclid(DAY);
+            for day in [day - 1, day, day + 1] {
+                let t = start_of(day, offset);
+                assert_eq!(local(t), day, "{y}-{m}-{d} {before}");
+                assert_eq!(local(t - 1), day - 1, "{y}-{m}-{d} {before}");
+            }
+        }
     }
 
     #[test]

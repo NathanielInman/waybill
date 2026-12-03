@@ -25,6 +25,13 @@ pub struct Claim {
     pub since: i64,
     /// The last time the holder did anything with the task.
     pub touched: i64,
+    /// The pid namespace `pid` counts in, where there are such things. A
+    /// pid from another one says nothing about this machine's processes.
+    #[serde(default)]
+    pub ns: String,
+    /// A person started it at a screen. Nothing stops it for them.
+    #[serde(default)]
+    pub person: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,10 +52,19 @@ pub struct Hold {
     pub state: HoldState,
     pub who: String,
     pub session: String,
+    /// The user started it themselves, at a screen.
+    #[serde(default)]
+    pub person: bool,
 }
 
-/// A claim with no process goes stale after this long without a touch.
+/// A claim whose process can't be looked up goes stale after this long
+/// without a touch.
 pub const QUIET: i64 = 12 * 3_600;
+
+/// How much later than its claim a start may be stamped and still be the
+/// one the claim is for: a pick-up takes the claim's time first, and may
+/// wait for the write lock before it starts the task.
+const SLACK: i64 = 120;
 
 pub fn dir() -> PathBuf {
     crate::paths::runtime_dir().join("claims")
@@ -91,8 +107,22 @@ pub fn remove(uuid: &str) {
     remove_in(&dir(), uuid);
 }
 
+/// Agents, which are the session wherever they are in the chain: a launcher
+/// nearer to the command is only how the agent ran it.
+const AGENTS: [&str; 9] = [
+    "claude",
+    "codex",
+    "opencode",
+    "gemini",
+    "aider",
+    "goose",
+    "amp",
+    "cursor-agent",
+    "crush",
+];
+
 /// Programs that only pass a command along. The session is above them.
-const WRAPPERS: [&str; 16] = [
+const WRAPPERS: [&str; 33] = [
     "sh",
     "bash",
     "zsh",
@@ -109,6 +139,23 @@ const WRAPPERS: [&str; 16] = [
     "just",
     "systemd-run",
     "waybill",
+    "bwrap",
+    "firejail",
+    "unshare",
+    "nsenter",
+    "setsid",
+    "nohup",
+    "stdbuf",
+    "flock",
+    "script",
+    "doas",
+    "runuser",
+    "su",
+    "direnv",
+    "mise",
+    "parallel",
+    "yard",
+    "broker",
 ];
 
 /// Windows shells and launchers, which pass a command along the same way.
@@ -127,22 +174,30 @@ fn wrapper(comm: &str) -> bool {
     WRAPPERS.contains(&comm)
 }
 
-/// The process that asked: the nearest ancestor that is not a shell or a
-/// wrapper. `None` when the chain runs out (a command typed at a login
-/// shell has no session above it).
+/// The process that asked: the nearest agent above this one, else the
+/// nearest ancestor that is not a shell or a wrapper. `None` when the chain
+/// runs out (a command typed at a login shell has no session above it).
 pub fn holder() -> Option<(i32, u64, String)> {
+    let mut chain = Vec::new();
     let mut pid = process::parent();
-    for _ in 0..32 {
-        if pid <= 1 {
-            return None;
-        }
-        let (comm, parent, born) = process::stat(pid)?;
-        if !wrapper(&comm) {
-            return Some((pid, born, comm));
-        }
+    while pid > 1 && chain.len() < 32 {
+        let Some((comm, parent, born)) = process::stat(pid) else {
+            break;
+        };
+        chain.push((pid, born, comm));
         pid = parent;
     }
-    None
+    pick_holder(chain)
+}
+
+/// The session in a chain of processes, the nearest first.
+fn pick_holder(chain: Vec<(i32, u64, String)>) -> Option<(i32, u64, String)> {
+    let agent = |comm: &str| AGENTS.iter().any(|a| a.eq_ignore_ascii_case(comm));
+    let at = chain
+        .iter()
+        .position(|(_, _, comm)| agent(comm))
+        .or_else(|| chain.iter().position(|(_, _, comm)| !wrapper(comm)))?;
+    chain.into_iter().nth(at)
 }
 
 /// The branch checked out at `dir`, read from `.git` without running git.
@@ -197,14 +252,15 @@ pub fn take(uuid: &str, now: i64) -> Claim {
         cwd: cwd.to_string_lossy().into_owned(),
         since: now,
         touched: now,
+        ns: process::namespace(),
+        person: false,
     };
     let _ = write_in(&dir(), &claim);
     claim
 }
 
 /// Claims `uuid` for a person rather than a process: the board does this
-/// when the user starts a task by hand. With no process to watch, the claim
-/// lives by its last touch.
+/// when the user starts a task by hand. It lives until they stop it.
 pub fn take_as(uuid: &str, who: &str, now: i64) -> Claim {
     let claim = Claim {
         uuid: uuid.to_string(),
@@ -215,6 +271,8 @@ pub fn take_as(uuid: &str, who: &str, now: i64) -> Claim {
         cwd: String::new(),
         since: now,
         touched: now,
+        ns: String::new(),
+        person: true,
     };
     let _ = write_in(&dir(), &claim);
     claim
@@ -228,10 +286,15 @@ pub fn touch(uuid: &str, now: i64) {
     }
 }
 
-/// Whether the claim's process is still the one that made it.
+/// Whether the claim's holder still has the task: a person until they stop
+/// it, a process as long as it is the one that made the claim. A process
+/// that can't be looked up from here lives by its last touch.
 pub fn alive(c: &Claim, now: i64) -> bool {
     match (c.pid, c.born) {
-        (Some(pid), Some(born)) => process::stat(pid).is_some_and(|(_, _, b)| b == born),
+        _ if c.person => true,
+        (Some(pid), Some(born)) if c.ns.is_empty() || c.ns == process::namespace() => {
+            process::stat(pid).is_some_and(|(_, _, b)| b == born)
+        }
         _ => now - c.touched < QUIET,
     }
 }
@@ -253,6 +316,7 @@ pub fn judge(started: i64, claim: Option<(&Claim, bool)>, boot: Option<i64>) -> 
             },
             who: c.who.clone(),
             session: c.session.clone(),
+            person: c.person,
         },
         None => Hold {
             // Nothing that started before the boot can still be running.
@@ -263,6 +327,7 @@ pub fn judge(started: i64, claim: Option<(&Claim, bool)>, boot: Option<i64>) -> 
             },
             who: String::new(),
             session: String::new(),
+            person: false,
         },
     }
 }
@@ -271,12 +336,12 @@ pub fn judge(started: i64, claim: Option<(&Claim, bool)>, boot: Option<i64>) -> 
 pub fn apply(snap: &mut Snapshot, claims: &[Claim], boot: Option<i64>) {
     let now = snap.now;
     for card in snap.cards.iter_mut().filter(|c| c.lane == Lane::Doing) {
-        let claim = claims.iter().find(|c| c.uuid == card.uuid);
-        card.hold = Some(judge(
-            card.started.unwrap_or(now),
-            claim.map(|c| (c, alive(c, now))),
-            boot,
-        ));
+        let started = card.started.unwrap_or(now);
+        // A claim from before this start was for an earlier one.
+        let claim = claims
+            .iter()
+            .find(|c| c.uuid == card.uuid && c.since + SLACK >= started);
+        card.hold = Some(judge(started, claim.map(|c| (c, alive(c, now))), boot));
     }
 }
 
@@ -294,7 +359,78 @@ mod tests {
             cwd: "/home/me/waybill".into(),
             since: 1_000,
             touched: 1_000,
+            ns: String::new(),
+            person: false,
         }
+    }
+
+    #[test]
+    fn an_agent_is_the_session_whatever_ran_the_command() {
+        let chain = |names: &[&str]| -> Option<String> {
+            pick_holder(
+                names
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| (100 - i as i32, 1, n.to_string()))
+                    .collect(),
+            )
+            .map(|h| h.2)
+        };
+        assert_eq!(
+            chain(&["zsh", "claude", "kitty"]).as_deref(),
+            Some("claude")
+        );
+        assert_eq!(
+            chain(&["python3", "zsh", "claude", "kitty"]).as_deref(),
+            Some("claude")
+        );
+        assert_eq!(
+            chain(&["sh", "bwrap", "codex", "kitty"]).as_deref(),
+            Some("codex")
+        );
+        assert_eq!(
+            chain(&["zsh", "python3", "kitty"]).as_deref(),
+            Some("python3")
+        );
+        assert_eq!(chain(&["bash", "bwrap"]), None);
+    }
+
+    #[test]
+    fn a_person_holds_until_they_stop() {
+        let mut c = claim();
+        (c.pid, c.born, c.person) = (None, None, true);
+        assert!(alive(&c, 1_000 + 30 * QUIET));
+        assert!(judge(500, Some((&c, true)), None).person);
+    }
+
+    #[test]
+    fn a_pid_from_another_namespace_is_not_looked_up() {
+        let mut c = claim();
+        c.pid = Some(i32::MAX);
+        c.ns = "pid:[1]".into();
+        assert!(alive(&c, 1_000 + QUIET - 1));
+        assert!(!alive(&c, 1_000 + QUIET));
+    }
+
+    #[test]
+    fn an_old_claim_says_nothing_about_a_new_start() {
+        let mut snap =
+            crate::demo::snapshot(crate::model::tests::NOW, crate::clock::Zone::Fixed(0));
+        let card = snap
+            .cards
+            .iter_mut()
+            .find(|c| c.lane == Lane::Doing)
+            .unwrap();
+        let (uuid, started) = (card.uuid.clone(), 10_000);
+        card.started = Some(started);
+        let mut c = claim();
+        (c.uuid, c.pid, c.since) = (uuid.clone(), Some(i32::MAX), started - SLACK - 1);
+        apply(&mut snap, &[c.clone()], None);
+        let state = |s: &Snapshot| s.card(&uuid).unwrap().hold.as_ref().unwrap().state;
+        assert_eq!(state(&snap), HoldState::Unclaimed);
+        c.since = started;
+        apply(&mut snap, &[c], None);
+        assert_eq!(state(&snap), HoldState::Stale);
     }
 
     #[test]
