@@ -148,7 +148,7 @@ impl PulseView {
         ));
         page.append(&row);
 
-        root.append(&ui::scrolled(&page));
+        root.append(&ui::scrolled_wide(&page));
         PulseView {
             root,
             stats,

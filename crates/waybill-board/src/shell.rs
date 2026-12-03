@@ -17,7 +17,7 @@ use gtk::{gdk, glib};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use waybill_core::agent::Desk;
 use waybill_core::clock;
 use waybill_core::model::{Card, Snapshot};
@@ -34,8 +34,10 @@ pub enum Msg {
     /// The bar's stylesheet or the config changed.
     Restyle,
     Do(Action),
-    /// What an action came back with.
-    Did(Result<String, String>),
+    /// Run an action typed into the pane's form with this number.
+    Submit(Action, u64),
+    /// What an action came back with, and the form it came from.
+    Did(Result<String, String>, Option<u64>),
     /// A line for the footer that changed nothing in the list.
     Said(String),
     /// Open the new-task form with this title.
@@ -88,6 +90,9 @@ impl World {
 
 type Run = Rc<dyn Fn()>;
 
+/// How long after a card opens before Enter takes its pick.
+const PICK_REST: Duration = Duration::from_millis(500);
+
 pub struct Shell {
     pub window: gtk::ApplicationWindow,
     page: gtk::Box,
@@ -116,6 +121,10 @@ pub struct Shell {
     tab: Cell<Tab>,
     stale: RefCell<[bool; 5]>,
     opened: RefCell<Option<String>>,
+    /// When the card showing was opened.
+    opened_at: Cell<Instant>,
+    /// The time of the reading the views were last drawn from.
+    drawn_at: Cell<i64>,
     world: Rc<World>,
     tx: Tx,
     /// Asks the loader to reread the list now.
@@ -148,17 +157,24 @@ impl Shell {
 
         let page = vbox(0);
         page.add_css_class("page");
+        // The keyboard rests here when nothing else has it: a box takes no
+        // focus unless it is told to.
+        page.set_focusable(true);
 
         // Header: who we are and how things stand, the tabs, today.
-        let header = gtk::CenterBox::new();
+        // The two ends share what room the tabs leave, and give it up when
+        // the window is narrow.
+        let header = hbox(16);
         header.add_css_class("header");
         let brand = hbox(10);
+        brand.set_hexpand(true);
         let lamp = label("●", &["lamp", "ok", "brand-lamp"]);
         brand.append(&lamp);
         brand.append(&label("WAYBILL", &["brand"]));
         let counts = label("", &["dim"]);
+        counts.set_ellipsize(gtk::pango::EllipsizeMode::End);
         brand.append(&counts);
-        header.set_start_widget(Some(&brand));
+        header.append(&brand);
 
         let tab_box = hbox(2);
         tab_box.add_css_class("tabs");
@@ -171,9 +187,15 @@ impl Shell {
             tab_box.append(&b);
             tabs.push(b);
         }
-        header.set_center_widget(Some(&tab_box));
+        header.append(&tab_box);
 
         let right = hbox(10);
+        right.set_hexpand(true);
+        right.append(&ui::spring());
+        // As wide as each other, so the tabs stay in the middle.
+        let ends = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+        ends.add_widget(&brand);
+        ends.add_widget(&right);
         let spark = Canvas::new(
             84,
             22,
@@ -186,6 +208,7 @@ impl Shell {
             .set_tooltip_text(Some("Finished per day, two weeks"));
         right.append(&spark.area);
         let today = label("", &["dim", "num"]);
+        today.set_ellipsize(gtk::pango::EllipsizeMode::End);
         right.append(&today);
         let new = gtk::Button::builder().child(&keyed("New", "n")).build();
         new.add_css_class("act");
@@ -194,7 +217,7 @@ impl Shell {
             let _ = t.send_blocking(Msg::New(String::new()));
         });
         right.append(&new);
-        header.set_end_widget(Some(&right));
+        header.append(&right);
         page.append(&header);
 
         let notice = ui::wrapped("", &["notice"], 4);
@@ -206,6 +229,8 @@ impl Shell {
         stack.set_transition_duration(160);
         stack.set_hexpand(true);
         stack.set_vexpand(true);
+        stack.set_hhomogeneous(false);
+        stack.set_vhomogeneous(false);
         let board = BoardView::new(tx.clone());
         let desk = DeskView::new(tx.clone(), world.clone());
         let lines = LinesView::new(tx.clone());
@@ -235,6 +260,7 @@ impl Shell {
         let footer = hbox(14);
         footer.add_css_class("footer");
         let question = label("", &["question"]);
+        question.set_ellipsize(gtk::pango::EllipsizeMode::End);
         footer.append(&question);
         let toast = label("", &["toast"]);
         toast.set_ellipsize(gtk::pango::EllipsizeMode::End);
@@ -293,6 +319,8 @@ impl Shell {
             tab: Cell::new(Tab::Board),
             stale: RefCell::new([true; 5]),
             opened: RefCell::new(None),
+            opened_at: Cell::new(Instant::now()),
+            drawn_at: Cell::new(0),
             world,
             tx,
             wake,
@@ -315,6 +343,22 @@ impl Shell {
     fn typing(&self) -> bool {
         gtk::prelude::RootExt::focus(&self.window)
             .is_some_and(|w| w.is::<gtk::Text>() || w.is::<gtk::TextView>())
+    }
+
+    /// The keyboard is on a button, which Enter presses.
+    fn on_a_button(&self) -> bool {
+        gtk::prelude::RootExt::focus(&self.window)
+            .is_some_and(|w| w.is::<gtk::Button>() || w.is::<gtk::CheckButton>())
+    }
+
+    /// Takes the keyboard off whatever had it: to the pane while one is
+    /// open, else to the page.
+    fn rest(&self) {
+        if self.opened.borrow().is_some() {
+            self.detail.root.grab_focus();
+        } else {
+            self.page.grab_focus();
+        }
     }
 
     fn connect_keys(self: &Rc<Self>) {
@@ -342,6 +386,12 @@ impl Shell {
                 return glib::Propagation::Stop;
             }
             let ch = if matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
+                // Enter presses the button the keyboard is on. It rules
+                // only from the pane itself, and not with the same press
+                // (or a second one) that opened the card.
+                if s.on_a_button() || s.opened_at.get().elapsed() < PICK_REST {
+                    return glib::Propagation::Proceed;
+                }
                 Some(say::PICK_KEY)
             } else {
                 key.to_unicode()
@@ -420,7 +470,10 @@ impl Shell {
     fn leave_line(&self) {
         self.line.set_text("");
         self.found.popdown();
-        self.page.grab_focus();
+        // The new-task form has its own field for the keyboard.
+        if self.opened.borrow().as_deref() != Some("") {
+            self.rest();
+        }
     }
 
     fn find(self: &Rc<Self>) {
@@ -448,7 +501,7 @@ impl Shell {
                     Rc::new(move || {
                         let Some(s) = weak.upgrade() else { return };
                         match command.clone() {
-                            Command::Do(a) => s.act(a),
+                            Command::Do(a) => s.act(a, None),
                             Command::View(t) => s.set_tab(t),
                             Command::New(title) => s.new_task(&title),
                         }
@@ -497,8 +550,16 @@ impl Shell {
     pub fn handle(self: &Rc<Self>, msg: Msg) {
         match msg {
             Msg::Snapshot(s) => {
-                *self.snap.borrow_mut() = Rc::new(*s);
-                self.refresh();
+                let old = self.snap.borrow().clone();
+                let s = ui::after_read(&old, *s);
+                // A reread that found nothing new redraws only for the
+                // minutes to count on.
+                let unchanged =
+                    s.now - self.drawn_at.get() < 55 && s.now >= old.now && ui::same_list(&old, &s);
+                *self.snap.borrow_mut() = Rc::new(s);
+                if !unchanged {
+                    self.refresh();
+                }
             }
             Msg::Open(uuid) => self.open(&uuid),
             Msg::Reopen => {
@@ -513,13 +574,19 @@ impl Shell {
                 crate::app::apply_styles();
                 self.refresh();
             }
-            Msg::Do(action) => self.act(action),
-            Msg::Did(result) => {
+            Msg::Do(action) => self.act(action, None),
+            Msg::Submit(action, form) => self.act(action, Some(form)),
+            Msg::Did(result, form) => {
+                let went = result.is_ok();
                 match result {
                     Ok(said) => self.say(&said, false),
                     Err(e) => self.say(&e, true),
                 }
-                self.detail.settle();
+                // Only the form that asked is put away, and only once what
+                // was typed in it is safe.
+                if let Some(form) = form {
+                    self.detail.answered(form, went);
+                }
                 let _ = self.wake.send(());
             }
             Msg::Said(text) => self.say(&text, false),
@@ -539,15 +606,16 @@ impl Shell {
     }
 
     /// Runs an action on a worker thread; the answer comes back as `Did`.
-    pub fn act(&self, action: Action) {
+    pub fn act(&self, action: Action, form: Option<u64>) {
         let Some(desk) = self.world.desk.clone() else {
-            self.say("This list is read-only here; nothing was written.", true);
+            let why = "This list is read-only here; nothing was written.";
+            let _ = self.tx.send_blocking(Msg::Did(Err(why.into()), form));
             return;
         };
         let tx = self.tx.clone();
         std::thread::spawn(move || {
             let result = say::perform(&desk, action, clock::now()).map_err(|e| format!("{e:#}"));
-            let _ = tx.send_blocking(Msg::Did(result));
+            let _ = tx.send_blocking(Msg::Did(result, form));
         });
     }
 
@@ -575,6 +643,7 @@ impl Shell {
     /// Redraws everything that shows the snapshot.
     fn refresh(self: &Rc<Self>) {
         *self.stale.borrow_mut() = [true; 5];
+        self.drawn_at.set(self.snap.borrow().now);
         self.render_header();
         self.render(self.tab.get());
         let opened = self.opened.borrow().clone();
@@ -636,6 +705,10 @@ impl Shell {
             return;
         }
         let s = self.snap.borrow().clone();
+        let Some(root) = self.stack.child_by_name(tab.id()) else {
+            return;
+        };
+        let place = ui::Place::of(&root, &self.page);
         match tab {
             Tab::Board => self.board.set(&s),
             Tab::Desk => self.desk.set(&s),
@@ -643,6 +716,7 @@ impl Shell {
             Tab::Log => self.log.set(&s),
             Tab::Pulse => self.pulse.set(&s),
         }
+        place.restore();
     }
 
     pub fn set_tab(&self, tab: Tab) {
@@ -679,8 +753,19 @@ impl Shell {
             self.close();
             return;
         };
-        self.detail.show(&s, card);
-        *self.opened.borrow_mut() = Some(uuid.to_string());
+        let again = self.opened.borrow().as_deref() == Some(uuid);
+        if again {
+            let place = ui::Place::of(&self.detail.root, &self.detail.root);
+            self.detail.show(&s, card);
+            place.restore();
+        } else {
+            self.detail.show(&s, card);
+            *self.opened.borrow_mut() = Some(uuid.to_string());
+            self.opened_at.set(Instant::now());
+            // The card's keys, Enter among them, are the pane's: the card
+            // that was clicked keeps no hold on the keyboard.
+            self.detail.root.grab_focus();
+        }
         self.reveal.set_reveal_child(true);
     }
 
@@ -737,7 +822,7 @@ impl Shell {
 
     fn close(&self) {
         self.opened.borrow_mut().take();
-        self.detail.settle();
+        self.detail.leave();
         self.reveal.set_reveal_child(false);
         self.page.grab_focus();
     }

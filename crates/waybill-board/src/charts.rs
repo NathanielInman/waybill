@@ -155,15 +155,21 @@ impl<T: 'static> Canvas<T> {
         let grow = Rc::new(Cell::new(1.0));
         let hover: Rc<Cell<Option<(f64, f64)>>> = Rc::new(Cell::new(None));
         let motion = gtk::EventControllerMotion::new();
-        let (h, a) = (hover.clone(), area.clone());
+        // Weak: the area owns this controller, and a chart is built anew on
+        // every redraw.
+        let (h, a) = (hover.clone(), area.downgrade());
         motion.connect_motion(move |_, x, y| {
             h.set(Some((x, y)));
-            a.queue_draw();
+            if let Some(a) = a.upgrade() {
+                a.queue_draw();
+            }
         });
-        let (h, a) = (hover.clone(), area.clone());
+        let (h, a) = (hover.clone(), area.downgrade());
         motion.connect_leave(move |_| {
             h.set(None);
-            a.queue_draw();
+            if let Some(a) = a.upgrade() {
+                a.queue_draw();
+            }
         });
         area.add_controller(motion);
         let born = std::time::Instant::now();
@@ -192,8 +198,10 @@ impl<T: 'static> Canvas<T> {
         self.area.queue_draw();
     }
 
-    pub fn with<R>(&self, f: impl FnOnce(&T) -> R) -> R {
-        f(&self.data.borrow())
+    /// The chart's data, for a handler on its own area to read: holding
+    /// the canvas there would keep both alive forever.
+    pub fn data(&self) -> Rc<RefCell<T>> {
+        self.data.clone()
     }
 
     /// Grows the chart in from nothing.
@@ -224,12 +232,27 @@ impl<T: 'static> Canvas<T> {
     /// Keeps redrawing while on screen, for charts with something that
     /// pulses.
     pub fn keep_beating(&self) {
-        if animated() {
-            self.area.add_tick_callback(|a, _| {
+        if !animated() {
+            return;
+        }
+        // Off screen the callback is taken away: it would keep the frame
+        // clock running behind whatever is shown instead.
+        let tick: Rc<RefCell<Option<gtk::TickCallbackId>>> = Rc::new(RefCell::new(None));
+        let t = tick.clone();
+        self.area.connect_map(move |a| {
+            let id = a.add_tick_callback(|a, _| {
                 a.queue_draw();
                 glib::ControlFlow::Continue
             });
-        }
+            if let Some(old) = t.replace(Some(id)) {
+                old.remove();
+            }
+        });
+        self.area.connect_unmap(move |_| {
+            if let Some(id) = tick.take() {
+                id.remove();
+            }
+        });
     }
 }
 

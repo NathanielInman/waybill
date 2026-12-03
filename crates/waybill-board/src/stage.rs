@@ -75,7 +75,8 @@ mod imp {
             let (min_w, _, _, _) = child.measure(gtk::Orientation::Horizontal, -1);
             let pw = want_w.max(min_w as f64);
             let (min_h, nat_h, _, _) = child.measure(gtk::Orientation::Vertical, pw as i32);
-            let max_h = (sh * self.max_height.get()).max(min_h as f64);
+            let room = (sh - 2.0 * gap).max(0.0);
+            let max_h = self.max_height.get().min(room).max(min_h as f64);
             let ph = (nat_h as f64).min(max_h).max(min_h as f64);
             let anchor = self.anchor.borrow().clone();
             let (rect, origin) = place(anchor.as_ref(), sw, sh, pw, ph, gap);
@@ -110,13 +111,6 @@ impl Stage {
     pub fn set_anchor(&self, a: Option<Anchor>) {
         *self.imp().anchor.borrow_mut() = a;
         self.queue_allocate();
-    }
-
-    pub fn set_geometry(&self, width: f64, max_height: f64, gap: f64) {
-        self.imp().panel_width.set(width);
-        self.imp().max_height.set(max_height);
-        self.imp().gap.set(gap);
-        self.queue_resize();
     }
 
     /// Where the panel is, in window coordinates.

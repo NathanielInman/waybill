@@ -182,6 +182,7 @@ fn draw(rows: &Rc<Rows>) {
     let local = |ts: i64| ts + s.offset;
     let today = local(s.now).div_euclid(DAY);
     let mut shown_day = None;
+    let kept = count(current);
     let shown: Vec<&&Event> = events
         .iter()
         .filter(|e| current.keeps(e))
@@ -214,6 +215,12 @@ fn draw(rows: &Rc<Rows>) {
             rows.list.append(&label(&name, &["section"]));
         }
         rows.list.append(&row(s, e, &rows.tx));
+    }
+    if kept > ROWS {
+        rows.list.append(&label(
+            &format!("The newest {ROWS} of {kept} are listed"),
+            &["dim", "small"],
+        ));
     }
 }
 
@@ -270,6 +277,7 @@ fn row(s: &Snapshot, e: &Event, tx: &Tx) -> gtk::Button {
     line.append(&body);
 
     let b = ui::row_button(&line, &["row", "log-row"]);
+    ui::named(&b, &format!("log{}", e.at), &e.uuid);
     let (tx, uuid) = (tx.clone(), e.uuid.clone());
     b.connect_clicked(move |_| open(&tx, &uuid));
     b

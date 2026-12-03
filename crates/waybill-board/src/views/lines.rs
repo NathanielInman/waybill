@@ -111,11 +111,15 @@ impl LinesView {
                 },
                 charts::rail,
             );
-            rail.keep_beating();
+            // Only a started stop pulses.
+            if line.stops.iter().any(|s| s.state == StopState::Doing) {
+                rail.keep_beating();
+            }
             let click = gtk::GestureClick::new();
-            let (r, tx) = (rail.clone(), self.tx.clone());
+            let (data, tx) = (rail.data(), self.tx.clone());
             click.connect_released(move |_, _, x, y| {
-                if let Some(uuid) = r.with(|rail| charts::rail_hit(rail, x, y)) {
+                let hit = charts::rail_hit(&data.borrow(), x, y);
+                if let Some(uuid) = hit {
                     open(&tx, &uuid);
                 }
             });

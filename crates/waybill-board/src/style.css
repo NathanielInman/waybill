@@ -46,8 +46,6 @@ undershoot, overshoot { background: none; }
 .brand { font-weight: bold; letter-spacing: 3px; color: @wb_bright; }
 .brand-lamp { font-size: 15px; }
 .lamp { font-size: 11px; }
-.lamp.live { animation: beat 1.1s ease-in-out infinite alternate; }
-@keyframes beat { from { opacity: 1; } to { opacity: 0.3; } }
 
 .tabs {
   background: @wb_well;
@@ -351,7 +349,6 @@ popover.found > contents {
 }
 
 .lane:drop(active) { box-shadow: inset 0 0 0 2px alpha(@wb_accent, 0.7); }
-.lamp.still { animation: none; }
 
 /* ---- the drawer ---- */
 window.waybill.drawer { background: transparent; }

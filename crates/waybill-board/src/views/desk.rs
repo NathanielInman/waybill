@@ -57,6 +57,9 @@ impl DeskView {
         side.append(&facts);
 
         root.append(&main);
+        // It scrolls in a short window, and stays as narrow as it is.
+        let side = ui::scrolled(&side);
+        side.set_hexpand(false);
         root.append(&side);
         DeskView {
             root,
@@ -170,7 +173,8 @@ impl DeskView {
                             "Overturn {}: file a task to redo it with {option}",
                             h.question
                         )));
-                        let (tx, uuid, o) = (self.tx.clone(), c.uuid.clone(), option.clone());
+                        let (tx, uuid, o) =
+                            (self.tx.clone(), c.uuid.clone(), h.overturn_with(option));
                         b.connect_clicked(move |_| {
                             let _ = tx
                                 .send_blocking(Msg::Do(Action::Overturn(uuid.clone(), o.clone())));
@@ -342,6 +346,7 @@ fn row(s: &Snapshot, c: &Card, most: usize, tx: &Tx) -> gtk::Button {
     }
 
     let b = ui::row_button(&line, &["row"]);
+    ui::named(&b, "row", &c.uuid);
     let (tx, uuid) = (tx.clone(), c.uuid.clone());
     b.connect_clicked(move |_| open(&tx, &uuid));
     b

@@ -23,9 +23,21 @@ pub struct Detail {
     world: Rc<World>,
     /// The keys that work on the card being shown.
     keys: RefCell<Vec<(char, Run)>>,
-    /// Set while the user is typing in the pane, so a refresh of the list
-    /// does not rebuild it under their hands.
-    busy: Cell<bool>,
+    /// What the user is typing in, so a refresh of the list does not
+    /// rebuild it under their hands.
+    form: RefCell<Option<Form>>,
+    /// Numbers the forms, so an answer reaches the one that asked.
+    forms: Cell<u64>,
+    /// Drop's reasons are open, and their keys mean something else.
+    choosing: Cell<bool>,
+}
+
+/// Something being typed in the pane: a prompt, the note or a new task.
+struct Form {
+    id: u64,
+    /// Runs once what was sent came back: gone through, or not and the
+    /// words are still there to send again.
+    answered: Rc<dyn Fn(bool)>,
 }
 
 impl Detail {
@@ -33,6 +45,7 @@ impl Detail {
         let root = vbox(0);
         root.add_css_class("detail");
         root.set_size_request(480, -1);
+        root.set_focusable(true);
         let body = vbox(14);
         root.append(&ui::scrolled(&body));
         Rc::new(Detail {
@@ -41,17 +54,49 @@ impl Detail {
             tx,
             world,
             keys: RefCell::new(vec![]),
-            busy: Cell::new(false),
+            form: RefCell::new(None),
+            forms: Cell::new(0),
+            choosing: Cell::new(false),
         })
     }
 
     pub fn busy(&self) -> bool {
-        self.busy.get()
+        self.form.borrow().is_some() || self.choosing.get()
     }
 
-    /// Lets the next refresh rebuild the pane again.
-    pub fn settle(&self) {
-        self.busy.set(false);
+    /// Puts away whatever was being typed or chosen.
+    pub fn leave(&self) {
+        self.form.take();
+        self.choosing.set(false);
+    }
+
+    /// Opens a form: from here a refresh leaves the pane alone until it is
+    /// answered or left.
+    fn begin(&self, answered: impl Fn(bool) + 'static) -> u64 {
+        let id = self.forms.get() + 1;
+        self.forms.set(id);
+        *self.form.borrow_mut() = Some(Form {
+            id,
+            answered: Rc::new(answered),
+        });
+        id
+    }
+
+    /// What form `id` sent came back.
+    pub fn answered(&self, id: u64, went: bool) {
+        let Some(run) = self
+            .form
+            .borrow()
+            .as_ref()
+            .filter(|f| f.id == id)
+            .map(|f| f.answered.clone())
+        else {
+            return;
+        };
+        if went {
+            self.leave();
+        }
+        run(went);
     }
 
     /// Runs the action bound to `key`, if the card has one.
@@ -108,13 +153,13 @@ impl Detail {
             Some(hint) => {
                 let (me, sl, hint, o, u) = (
                     Rc::downgrade(self),
-                    slot.clone(),
+                    slot.downgrade(),
                     hint.clone(),
                     offer.clone(),
                     uuid.to_string(),
                 );
                 Rc::new(move || {
-                    if let Some(d) = me.upgrade() {
+                    if let (Some(d), Some(sl)) = (me.upgrade(), sl.upgrade()) {
                         let (o, u) = (o.clone(), u.clone());
                         d.prompt(&sl, &hint, move |t| o.action(&u, &t));
                     }
@@ -155,13 +200,17 @@ impl Detail {
             row.append(&self.offer(choice, uuid, slot));
         }
         let bound: Vec<(char, Run)> = self.keys.borrow_mut().drain(before..).collect();
-        let shown: Rc<RefCell<Option<gtk::Button>>> = Rc::new(RefCell::new(None));
-        let (me, r, sh) = (Rc::downgrade(self), row.clone(), shown.clone());
+        // Weak: the button owns the closure that looks it up here.
+        let shown: Rc<RefCell<gtk::glib::WeakRef<gtk::Button>>> = Rc::default();
+        let (me, r, sh) = (Rc::downgrade(self), row.downgrade(), shown.clone());
         let run: Run = Rc::new(move || {
-            let Some(d) = me.upgrade() else { return };
+            let (Some(d), Some(r)) = (me.upgrade(), r.upgrade()) else {
+                return;
+            };
             let open = !r.is_visible();
             r.set_visible(open);
-            if let Some(b) = sh.borrow().as_ref() {
+            d.choosing.set(open);
+            if let Some(b) = sh.borrow().upgrade() {
                 if open {
                     b.add_css_class("on");
                 } else {
@@ -177,7 +226,7 @@ impl Detail {
             }
         });
         let b = self.button(&offer.label, offer.key, offer.style, run);
-        *shown.borrow_mut() = Some(b.clone());
+        *shown.borrow_mut() = b.downgrade();
         b
     }
 
@@ -229,37 +278,50 @@ impl Detail {
         line.append(&entry);
         line.append(&label("Enter", &["key"]));
         slot.append(&line);
-        self.busy.set(true);
-        let (me, s) = (Rc::downgrade(self), slot.clone());
+        let (me, sl, e) = (Rc::downgrade(self), slot.downgrade(), entry.downgrade());
+        let id = self.begin(move |went| {
+            if went {
+                if let Some(s) = sl.upgrade() {
+                    ui::clear(&s);
+                }
+                if let Some(d) = me.upgrade() {
+                    d.root.grab_focus();
+                    d.send(Msg::Reopen);
+                }
+            } else if let Some(e) = e.upgrade() {
+                e.set_sensitive(true);
+                e.grab_focus();
+            }
+        });
+        let me = Rc::downgrade(self);
         entry.connect_activate(move |e| {
             let Some(d) = me.upgrade() else { return };
             if let Some(action) = submit(e.text().to_string()) {
-                d.send(Msg::Do(action));
+                // Kept, and kept from being sent twice, until it is answered.
+                e.set_sensitive(false);
+                d.send(Msg::Submit(action, id));
+            } else {
+                d.send(Msg::Said("That needs a little more to go on.".into()));
             }
-            ui::clear(&s);
-            d.busy.set(false);
         });
-        let keys = gtk::EventControllerKey::new();
-        let (me, s) = (Rc::downgrade(self), slot.clone());
-        keys.connect_key_pressed(move |_, key, _, _| {
-            if key == gtk::gdk::Key::Escape {
+        let (me, sl) = (Rc::downgrade(self), slot.downgrade());
+        on_escape(&entry, move || {
+            if let Some(s) = sl.upgrade() {
                 ui::clear(&s);
-                if let Some(d) = me.upgrade() {
-                    d.busy.set(false);
-                    d.root.grab_focus();
-                }
-                return gtk::glib::Propagation::Stop;
             }
-            gtk::glib::Propagation::Proceed
+            if let Some(d) = me.upgrade() {
+                d.leave();
+                d.root.grab_focus();
+                d.send(Msg::Reopen);
+            }
         });
-        entry.add_controller(keys);
         entry.grab_focus();
     }
 
     pub fn show(self: &Rc<Self>, s: &Snapshot, c: &Card) {
         ui::clear(&self.body);
         self.keys.borrow_mut().clear();
-        self.busy.set(false);
+        self.leave();
         let note_text = self.world.note(c);
 
         let mut chips = vec![ui::project(&c.project)];
@@ -466,7 +528,7 @@ impl Detail {
         if open {
             let (me, nb, u, text) = (
                 Rc::downgrade(self),
-                note_box.clone(),
+                note_box.downgrade(),
                 uuid.clone(),
                 note_text.clone(),
             );
@@ -480,9 +542,9 @@ impl Detail {
                 Some('e'),
                 "",
                 Rc::new(move || {
-                    if let Some(d) = me.upgrade() {
+                    if let (Some(d), Some(nb)) = (me.upgrade(), nb.upgrade()) {
                         let start = text.clone().unwrap_or_else(|| format!("# {title}\n\n"));
-                        d.edit_note(&nb, &u, &start);
+                        d.edit_note(&nb, &u, &start, text.as_deref().unwrap_or(""));
                     }
                 }),
             ));
@@ -536,10 +598,10 @@ impl Detail {
         self.body.append(&rail);
     }
 
-    /// Swaps the note for an editor.
-    fn edit_note(self: &Rc<Self>, slot: &gtk::Box, uuid: &str, text: &str) {
+    /// Swaps the note for an editor. `base` is what the note says now, so
+    /// that saving can tell whether it changed meanwhile.
+    fn edit_note(self: &Rc<Self>, slot: &gtk::Box, uuid: &str, text: &str, base: &str) {
         ui::clear(slot);
-        self.busy.set(true);
         let view = gtk::TextView::new();
         view.set_wrap_mode(gtk::WrapMode::WordChar);
         view.set_monospace(true);
@@ -553,16 +615,37 @@ impl Detail {
         slot.append(&scroll);
         let row = hbox(6);
         row.set_margin_top(8);
-        let (me, u, v) = (Rc::downgrade(self), uuid.to_string(), view.clone());
         let save = gtk::Button::with_label("Save");
         save.add_css_class("act");
         save.add_css_class("go");
-        save.connect_clicked(move |_| {
-            if let Some(d) = me.upgrade() {
+        let (me, sv, vw) = (Rc::downgrade(self), save.downgrade(), view.downgrade());
+        let id = self.begin(move |went| {
+            let Some(d) = me.upgrade() else { return };
+            if went {
+                d.send(Msg::Reopen);
+            } else if let (Some(b), Some(v)) = (sv.upgrade(), vw.upgrade()) {
+                b.set_sensitive(true);
+                v.grab_focus();
+            }
+        });
+        let (me, u, base, v) = (
+            Rc::downgrade(self),
+            uuid.to_string(),
+            base.to_string(),
+            view.downgrade(),
+        );
+        save.connect_clicked(move |save| {
+            if let (Some(d), Some(v)) = (me.upgrade(), v.upgrade()) {
                 let b = v.buffer();
-                let text = b.text(&b.start_iter(), &b.end_iter(), false).to_string();
-                d.busy.set(false);
-                d.send(Msg::Do(Action::SaveNote(u.clone(), text)));
+                save.set_sensitive(false);
+                d.send(Msg::Submit(
+                    Action::SaveNote {
+                        uuid: u.clone(),
+                        text: b.text(&b.start_iter(), &b.end_iter(), false).to_string(),
+                        base: base.clone(),
+                    },
+                    id,
+                ));
             }
         });
         let me = Rc::downgrade(self);
@@ -570,7 +653,8 @@ impl Detail {
         cancel.add_css_class("act");
         cancel.connect_clicked(move |_| {
             if let Some(d) = me.upgrade() {
-                d.busy.set(false);
+                d.leave();
+                d.root.grab_focus();
                 d.send(Msg::Reopen);
             }
         });
@@ -587,7 +671,7 @@ impl Detail {
     pub fn show_new(self: &Rc<Self>, s: &Snapshot, title: &str, limit: usize) {
         ui::clear(&self.body);
         self.keys.borrow_mut().clear();
-        self.busy.set(true);
+        self.leave();
         self.top(&[label("New task", &["section"])]);
 
         let entry = gtk::Entry::new();
@@ -596,8 +680,8 @@ impl Detail {
         entry.add_css_class("prompt");
         let count = label("", &["dim", "small", "num"]);
         let update = {
-            let (entry, count) = (entry.clone(), count.clone());
-            move || {
+            let count = count.clone();
+            move |entry: &gtk::Entry| {
                 let n = entry.text().chars().count();
                 count.set_label(&format!("{n} of {limit} characters"));
                 if n > limit {
@@ -607,8 +691,8 @@ impl Detail {
                 }
             }
         };
-        update();
-        entry.connect_changed(move |_| update());
+        update(&entry);
+        entry.connect_changed(update);
         self.body.append(&label("Title", &["dim"]));
         self.body.append(&entry);
         self.body.append(&count);
@@ -668,7 +752,6 @@ impl Detail {
             let me = Rc::downgrade(self);
             on_escape(w, move || {
                 if let Some(d) = me.upgrade() {
-                    d.busy.set(false);
                     d.send(Msg::Close);
                 }
             });
@@ -685,32 +768,56 @@ impl Detail {
         add.add_css_class("act");
         add.add_css_class("go");
         add.set_halign(gtk::Align::Start);
+        let (me, button) = (Rc::downgrade(self), add.downgrade());
+        let id = self.begin(move |went| {
+            if went {
+                if let Some(d) = me.upgrade() {
+                    d.send(Msg::Close);
+                }
+            } else if let Some(b) = button.upgrade() {
+                b.set_sensitive(true);
+            }
+        });
+        // Weak: the title's own handler holds this.
         let submit: Rc<dyn Fn()> = {
-            let (me, entry, project, mine, note) = (
+            let (me, entry, project, mine, note, button) = (
                 Rc::downgrade(self),
-                entry.clone(),
-                project.clone(),
-                mine.clone(),
-                note.clone(),
+                entry.downgrade(),
+                project.downgrade(),
+                mine.downgrade(),
+                note.downgrade(),
+                add.downgrade(),
             );
             Rc::new(move || {
-                let Some(d) = me.upgrade() else { return };
-                if entry.text().trim().is_empty() {
+                let (Some(d), Some(entry), Some(project), Some(mine), Some(note), Some(button)) = (
+                    me.upgrade(),
+                    entry.upgrade(),
+                    project.upgrade(),
+                    mine.upgrade(),
+                    note.upgrade(),
+                    button.upgrade(),
+                ) else {
+                    return;
+                };
+                if entry.text().trim().is_empty() || !button.is_sensitive() {
                     return;
                 }
+                button.set_sensitive(false);
                 let b = note.buffer();
-                d.busy.set(false);
-                d.send(Msg::Do(Action::Add {
-                    new: NewTask {
-                        title: entry.text().to_string(),
-                        project: Some(project.text().trim().to_string()).filter(|p| !p.is_empty()),
-                        priority: Some(priority.get()),
-                        ..Default::default()
+                d.send(Msg::Submit(
+                    Action::Add {
+                        new: NewTask {
+                            title: entry.text().to_string(),
+                            project: Some(project.text().trim().to_string())
+                                .filter(|p| !p.is_empty()),
+                            priority: Some(priority.get()),
+                            ..Default::default()
+                        },
+                        note: b.text(&b.start_iter(), &b.end_iter(), false).to_string(),
+                        mine: mine.is_active(),
                     },
-                    note: b.text(&b.start_iter(), &b.end_iter(), false).to_string(),
-                    mine: mine.is_active(),
-                }));
-                d.send(Msg::Close);
+                    id,
+                ));
             })
         };
         let run = submit.clone();

@@ -84,7 +84,14 @@ fn watch(path: PathBuf, folder: bool, on_change: impl Fn() + 'static) {
         file.monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
     };
     if let Ok(m) = monitor {
-        m.connect_changed(move |_, _, _, ev| {
+        m.connect_changed(move |_, file, _, ev| {
+            // Another reader of the list is not a change to it.
+            if file
+                .path()
+                .is_some_and(|p| waybill_core::load::reader_file(&p))
+            {
+                return;
+            }
             if matches!(
                 ev,
                 gio::FileMonitorEvent::ChangesDoneHint

@@ -24,12 +24,6 @@ impl Motion {
         stiffness: 340.0,
         damping: 24.0,
     };
-    pub const TILE: Motion = Motion {
-        from_scale: 0.9,
-        from_dy: 12.0,
-        stiffness: 420.0,
-        damping: 26.0,
-    };
 }
 
 mod imp {
@@ -144,10 +138,6 @@ impl Spring {
 
     pub fn set_origin(&self, x: f64, y: f64) {
         self.imp().origin.set((x, y));
-    }
-
-    pub fn set_motion(&self, m: Motion) {
-        self.imp().motion.set(m);
     }
 
     /// Runs the open motion from nothing, optionally after a delay.

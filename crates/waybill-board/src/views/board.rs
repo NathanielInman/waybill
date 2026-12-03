@@ -121,7 +121,7 @@ impl BoardView {
                     let msg = match dropped(&uuid, from, yours, to) {
                         Ok(Some(action)) => Msg::Do(action),
                         Ok(None) => return false,
-                        Err(why) => Msg::Did(Err(why.to_string())),
+                        Err(why) => Msg::Did(Err(why.to_string()), None),
                     };
                     let _ = tx.send_blocking(msg);
                     true
@@ -149,8 +149,14 @@ impl BoardView {
         scroll.set_vexpand(true);
         let stack = gtk::Stack::new();
         stack.set_transition_type(gtk::StackTransitionType::Crossfade);
+        // Neither face makes the other wider than it needs to be.
+        stack.set_hhomogeneous(false);
         stack.add_named(&scroll, Some("projects"));
-        stack.add_named(&root, Some("lanes"));
+        let lanes = gtk::ScrolledWindow::builder()
+            .vscrollbar_policy(gtk::PolicyType::Never)
+            .child(&root)
+            .build();
+        stack.add_named(&lanes, Some("lanes"));
         stack.set_visible_child_name("projects");
 
         let modes = hbox(0);
@@ -570,14 +576,11 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
         let hold = hbox(6);
         let state = c.hold.as_ref().map(|h| h.state);
         let stale = state == Some(HoldState::Stale);
-        hold.append(&label(
-            "●",
-            &[
-                "lamp",
-                if stale { "bad" } else { "ok" },
-                if stale { "still" } else { "live" },
-            ],
-        ));
+        let lamp = label("●", &["lamp", if stale { "bad" } else { "ok" }]);
+        if !stale {
+            ui::beat(&lamp);
+        }
+        hold.append(&lamp);
         let who = match (&c.hold, state) {
             (Some(h), Some(HoldState::Held)) => h.who.clone(),
             (Some(h), Some(HoldState::Stale)) if !h.who.is_empty() => format!("left by {}", h.who),
@@ -622,6 +625,7 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
     }
 
     let b = ui::row_button(&body, &["card"]);
+    ui::named(&b, "card", &c.uuid);
     if c.yours {
         b.add_css_class("yours");
     }

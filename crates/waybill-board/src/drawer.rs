@@ -62,7 +62,12 @@ fn open_board(uuid: Option<&str>) {
     if let Some(u) = uuid {
         c.args(["--card", u]);
     }
-    let _ = c.spawn();
+    // Waited for, or each click would leave a zombie behind.
+    if let Ok(mut child) = c.spawn() {
+        std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+    }
 }
 
 impl Drawer {
@@ -206,7 +211,8 @@ impl Drawer {
     pub fn handle(self: &Rc<Self>, msg: Msg) {
         match msg {
             Msg::Snapshot(s) => {
-                *self.snap.borrow_mut() = Rc::new(*s);
+                let s = ui::after_read(&self.snap.borrow(), *s);
+                *self.snap.borrow_mut() = Rc::new(s);
                 if self.visible.get() {
                     self.render();
                 }
@@ -229,8 +235,8 @@ impl Drawer {
                 open_board(Some(&uuid));
                 self.hide("a card was opened");
             }
-            Msg::Do(action) => self.act(action),
-            Msg::Did(result) => {
+            Msg::Do(action) | Msg::Submit(action, _) => self.act(action),
+            Msg::Did(result, _) => {
                 match result {
                     Ok(said) => {
                         self.said.remove_css_class("bad");
@@ -263,7 +269,7 @@ impl Drawer {
         let tx = self.tx.clone();
         std::thread::spawn(move || {
             let result = say::perform(&desk, action, clock::now()).map_err(|e| format!("{e:#}"));
-            let _ = tx.send_blocking(Msg::Did(result));
+            let _ = tx.send_blocking(Msg::Did(result, None));
         });
     }
 

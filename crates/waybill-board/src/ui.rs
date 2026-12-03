@@ -4,7 +4,7 @@ use crate::theme;
 use gtk::glib;
 use gtk::prelude::*;
 use waybill_core::clock;
-use waybill_core::model::{Card, Snapshot};
+use waybill_core::model::{Card, Lane, Snapshot};
 
 pub fn esc(s: &str) -> String {
     glib::markup_escape_text(s).to_string()
@@ -63,6 +63,14 @@ pub fn scrolled(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
         .child(child)
         .build();
     s.set_vexpand(true);
+    s
+}
+
+/// The same, scrolling sideways too, for a page wider than a half-tiled
+/// window.
+pub fn scrolled_wide(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
+    let s = scrolled(child);
+    s.set_hscrollbar_policy(gtk::PolicyType::Automatic);
     s
 }
 
@@ -158,6 +166,155 @@ pub fn ago(seconds: i64) -> String {
     }
 }
 
+/// Makes a lamp beat while it is on screen, a few steps a second. A style's
+/// animation would keep the frame clock running for a page that is not
+/// shown, and draw sixty times a second on one that is.
+pub fn beat(lamp: &gtk::Label) {
+    if !crate::charts::animated() {
+        return;
+    }
+    let timer: std::rc::Rc<std::cell::RefCell<Option<glib::SourceId>>> = Default::default();
+    let t = timer.clone();
+    lamp.connect_map(move |l| {
+        let (weak, born) = (l.downgrade(), std::time::Instant::now());
+        let id = glib::timeout_add_local(std::time::Duration::from_millis(120), move || {
+            let Some(l) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            let t = born.elapsed().as_secs_f64() * std::f64::consts::PI / 1.1;
+            l.set_opacity(0.675 + 0.325 * t.cos());
+            glib::ControlFlow::Continue
+        });
+        if let Some(old) = t.replace(Some(id)) {
+            old.remove();
+        }
+    });
+    lamp.connect_unmap(move |l| {
+        if let Some(id) = timer.take() {
+            id.remove();
+        }
+        l.set_opacity(1.0);
+    });
+}
+
+fn each(w: &gtk::Widget, f: &mut impl FnMut(&gtk::Widget)) {
+    f(w);
+    let mut child = w.first_child();
+    while let Some(c) = child {
+        each(&c, f);
+        child = c.next_sibling();
+    }
+}
+
+fn scrollers(root: &gtk::Widget) -> Vec<gtk::ScrolledWindow> {
+    let mut out = Vec::new();
+    each(root, &mut |w| {
+        if let Some(s) = w.downcast_ref::<gtk::ScrolledWindow>() {
+            out.push(s.clone());
+        }
+    });
+    out
+}
+
+/// Where the user was in a view about to be rebuilt: how far each list is
+/// scrolled, and the row or button the keyboard was on.
+pub struct Place {
+    root: gtk::Widget,
+    scrolled: Vec<f64>,
+    focused: Option<String>,
+}
+
+impl Place {
+    /// Remembers it, and moves the keyboard to `rest` so that losing the
+    /// focused row does not scroll the list to another one.
+    pub fn of(root: &impl IsA<gtk::Widget>, rest: &impl IsA<gtk::Widget>) -> Place {
+        let root: gtk::Widget = root.clone().upcast();
+        let scrolled = scrollers(&root)
+            .iter()
+            .map(|s| s.vadjustment().value())
+            .collect();
+        let focus = root
+            .root()
+            .and_then(|r| gtk::prelude::RootExt::focus(&r))
+            .filter(|f| f.is_ancestor(&root));
+        if focus.is_some() {
+            rest.as_ref().grab_focus();
+        }
+        Place {
+            root,
+            scrolled,
+            focused: focus.map(|f| f.widget_name().to_string()),
+        }
+    }
+
+    /// Goes back to it once the new widgets have their sizes.
+    pub fn restore(self) {
+        let frames = std::cell::Cell::new(0);
+        let root = self.root.clone();
+        root.add_tick_callback(move |_, _| {
+            frames.set(frames.get() + 1);
+            if frames.get() < 2 {
+                return glib::ControlFlow::Continue;
+            }
+            if let Some(name) = self.focused.as_deref().filter(|n| n.contains(':')) {
+                let mut found = None;
+                each(&self.root, &mut |w| {
+                    if found.is_none() && w.widget_name() == name {
+                        found = Some(w.clone());
+                    }
+                });
+                if let Some(w) = found {
+                    w.grab_focus();
+                }
+            }
+            let now = scrollers(&self.root);
+            if now.len() == self.scrolled.len() {
+                for (s, at) in now.iter().zip(&self.scrolled) {
+                    s.vadjustment().set_value(*at);
+                }
+            }
+            glib::ControlFlow::Break
+        });
+    }
+}
+
+/// The name a card's row goes by, so the keyboard finds it again after the
+/// list is rebuilt.
+pub fn named(w: &impl IsA<gtk::Widget>, what: &str, uuid: &str) {
+    w.as_ref().set_widget_name(&format!("{what}:{uuid}"));
+}
+
+/// What the board should show after a read: the new list, or when it could
+/// not be read the one it had, with why.
+pub fn after_read(old: &Snapshot, new: Snapshot) -> Snapshot {
+    if new.error.is_none() || old.cards.is_empty() {
+        return new;
+    }
+    Snapshot {
+        error: new.error,
+        ..old.clone()
+    }
+}
+
+/// Whether two readings would draw the same, but for the time and for
+/// urgency, which grows by itself and is only drawn as an order.
+pub fn same_list(a: &Snapshot, b: &Snapshot) -> bool {
+    let plain = |s: &Snapshot| {
+        let mut s = s.clone();
+        s.now = 0;
+        s.cards.iter_mut().for_each(|c| c.urgency = 0.0);
+        s
+    };
+    let order = |s: &Snapshot| -> Vec<String> {
+        Lane::ALL
+            .iter()
+            .flat_map(|l| s.lane(*l))
+            .map(|c| c.uuid.clone())
+            .collect()
+    };
+    plain(a) == plain(b) && order(a) == order(b)
+}
+
 /// A flat, full-width button around `child`.
 pub fn row_button(child: &impl IsA<gtk::Widget>, classes: &[&str]) -> gtk::Button {
     let b = gtk::Button::builder().child(child).build();
@@ -203,6 +360,32 @@ fn fit(mut lines: Vec<String>, width: usize) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn demo() -> Snapshot {
+        waybill_core::demo::snapshot(1_795_014_905, clock::Zone::Fixed(0))
+    }
+
+    #[test]
+    fn a_failed_read_keeps_what_was_drawn() {
+        let good = demo();
+        let failed = || Snapshot::failed(1, clock::Zone::Fixed(0), "no task".into());
+        let shown = after_read(&good, failed());
+        assert_eq!(shown.cards, good.cards);
+        assert_eq!(shown.error.as_deref(), Some("no task"));
+        assert!(after_read(&shown, good.clone()).error.is_none());
+        assert!(after_read(&Snapshot::default(), failed()).error.is_some());
+    }
+
+    #[test]
+    fn only_a_change_is_a_change() {
+        let a = demo();
+        let mut b = a.clone();
+        b.now += 30;
+        b.cards.iter_mut().for_each(|c| c.urgency += 0.001);
+        assert!(same_list(&a, &b));
+        b.cards[0].title.push('!');
+        assert!(!same_list(&a, &b));
+    }
 
     #[test]
     fn wraps_station_names() {
