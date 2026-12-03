@@ -9,9 +9,11 @@ use rustls_pki_types::pem::PemObject;
 use rustls_pki_types::{CertificateDer, PrivateKeyDer};
 use serde::Deserialize;
 use serde_json::json;
+use std::collections::VecDeque;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream, UdpSocket};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 use waybill_core::act::NewTask;
@@ -27,6 +29,14 @@ use waybill_core::{paths, wire};
 const LONG_POLL: Duration = Duration::from_secs(25);
 /// The most a request may send.
 const MAX_BODY: usize = 1 << 20;
+/// The most its first line and headers may take.
+const MAX_HEAD: u64 = 16 << 10;
+/// How long a request may take to arrive, however slowly it trickles.
+const ARRIVE: Duration = Duration::from_secs(20);
+/// How many requests are served at once. A phone makes two or three.
+const MAX_OPEN: usize = 48;
+/// How many answered requests are kept, so a retry is not done twice.
+const ANSWERED: usize = 64;
 
 /// The token the phone sends with every request. Made on first use and
 /// kept beside the config, readable only by you.
@@ -48,25 +58,50 @@ fn random_hex(bytes: usize) -> anyhow::Result<String> {
 /// which unpairs the phone that had the old one).
 pub fn token(fresh: bool) -> anyhow::Result<String> {
     let path = token_file();
-    if !fresh
-        && let Ok(t) = std::fs::read_to_string(&path)
-        && t.trim().len() >= 32
-    {
-        return Ok(t.trim().to_string());
+    if !fresh && let Some(t) = current_token() {
+        own(&path)?;
+        return Ok(t);
     }
     let t = random_hex(32)?;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
+    // Written whole and then moved into place: the server reads it at any
+    // moment.
+    let new = path.with_extension("token.new");
+    let _ = std::fs::remove_file(&new);
     let mut opts = std::fs::OpenOptions::new();
-    opts.write(true).create(true).truncate(true);
+    opts.write(true).create_new(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
     let mut f = opts
-        .open(&path)
-        .with_context(|| format!("could not write {}", path.display()))?;
+        .open(&new)
+        .with_context(|| format!("could not write {}", new.display()))?;
     writeln!(f, "{t}")?;
+    drop(f);
+    std::fs::rename(&new, &path).with_context(|| format!("could not write {}", path.display()))?;
     Ok(t)
+}
+
+/// The token on disk now. The server asks for each request, so a new one
+/// unpairs the old phone at once.
+fn current_token() -> Option<String> {
+    let t = std::fs::read_to_string(token_file()).ok()?;
+    let t = t.trim();
+    (t.len() >= 32).then(|| t.to_string())
+}
+
+/// Makes a file readable only by its owner.
+fn own(path: &std::path::Path) -> anyhow::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
+            .with_context(|| format!("could not protect {}", path.display()))?;
+    }
+    #[cfg(not(unix))]
+    let _ = path;
+    Ok(())
 }
 
 /// This machine's address on the network it routes through. Connecting a
@@ -124,7 +159,12 @@ struct Current {
 
 struct Server {
     demo: bool,
-    token: String,
+    /// The last config that loaded. One that does not (a save halfway
+    /// through an edit) changes nothing: its defaults name another list.
+    config: Mutex<Config>,
+    /// What the last requests that changed something were answered, by the
+    /// id the phone gave them.
+    answered: Mutex<VecDeque<(String, (u16, String))>>,
     current: Mutex<Current>,
     changed: Condvar,
     /// One reread at a time.
@@ -132,19 +172,43 @@ struct Server {
 }
 
 impl Server {
-    fn config() -> Config {
+    fn config(&self) -> Config {
         let (cfg, problem) = Config::load();
-        if let Some(p) = problem {
-            eprintln!("waybill serve: config ignored: {p}");
+        let mut last = self.config.lock().unwrap_or_else(|e| e.into_inner());
+        match problem {
+            None => *last = cfg,
+            Some(p) => eprintln!("waybill serve: kept the config it had: {p}"),
         }
-        cfg
+        last.clone()
+    }
+
+    /// Runs `act` once for each request id. A phone that lost the answer
+    /// sends the request again, and is told what happened the first time.
+    fn once(&self, id: Option<&str>, act: impl FnOnce() -> (u16, String)) -> (u16, String) {
+        let Some(id) = id.filter(|i| !i.is_empty() && i.len() <= 64) else {
+            return act();
+        };
+        // Held while it runs, so a retry that overtakes it waits.
+        let mut answered = self.answered.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((_, answer)) = answered.iter().find(|(i, _)| i == id) {
+            return answer.clone();
+        }
+        let answer = act();
+        // Only what went through is remembered: a failure may be retried.
+        if answer.0 == 200 {
+            answered.push_back((id.to_string(), answer.clone()));
+            if answered.len() > ANSWERED {
+                answered.pop_front();
+            }
+        }
+        answer
     }
 
     fn note(&self, c: &Card) -> Option<String> {
         if self.demo {
             return Some(waybill_core::demo::note(&c.title));
         }
-        let cfg = Server::config();
+        let cfg = self.config();
         let dir = waybill_core::load::notes_dir(&cfg)?;
         waybill_core::act::read_note(&dir, &c.uuid)
     }
@@ -153,7 +217,7 @@ impl Server {
     /// waiting.
     fn refresh(&self) -> anyhow::Result<()> {
         let _one = self.reading.lock().unwrap_or_else(|e| e.into_inner());
-        let cfg = Server::config();
+        let cfg = self.config();
         let now = clock::now();
         let snap = if self.demo {
             waybill_core::demo::snapshot(now, Zone::Local)
@@ -164,12 +228,14 @@ impl Server {
         let palette = Palette::from(waybill_core::waybar::load_theme().as_ref(), &cfg);
         let options = wire::options(&snap, |c| self.note(c));
         let mut screen = wire::screen(&snap, &palette, options.clone(), self.demo);
-        let plain = serde_json::to_string(&screen)?;
+        let plain = plain(&screen, now)?;
         let mut cur = self.current.lock().unwrap_or_else(|e| e.into_inner());
         if plain == cur.plain {
             return Ok(());
         }
-        let version = cur.version + 1;
+        // Versions start from the clock, so a phone's number from before a
+        // restart is never taken for one of this run's.
+        let version = (cur.version + 1).max(now.max(0) as u64);
         screen.version = version;
         let mut glance = wire::glance(&snap, &options);
         glance.version = version;
@@ -190,7 +256,7 @@ impl Server {
         let deadline = Instant::now() + LONG_POLL;
         let mut cur = self.current.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(after) = after {
-            while cur.version <= after {
+            while cur.version == after {
                 let left = deadline.saturating_duration_since(Instant::now());
                 if left.is_zero() {
                     break;
@@ -214,8 +280,54 @@ impl Server {
         if self.demo {
             bail!("The demo list cannot be changed.");
         }
-        Ok(Desk::open(Server::config()))
+        Ok(Desk::open(self.config()))
     }
+}
+
+/// The screen as text, to tell a real change from a reread that found
+/// nothing new. The time it was read at is left out (the phone counts "held
+/// 12 min" on its own clock), and so is urgency, which grows with a task's
+/// age; the order it puts the cards in is there. The hour stays, so the
+/// Log's week does not fall behind.
+fn plain(screen: &wire::Screen, now: i64) -> anyhow::Result<String> {
+    let mut v = serde_json::to_value(screen)?;
+    if let Some(s) = v.get_mut("snapshot").and_then(|s| s.as_object_mut()) {
+        s.insert("now".into(), (now / clock::HOUR).into());
+        for c in s
+            .get_mut("cards")
+            .and_then(|c| c.as_array_mut())
+            .into_iter()
+            .flatten()
+        {
+            c["urgency"] = 0.into();
+        }
+    }
+    Ok(v.to_string())
+}
+
+/// A stream that gives up at a set time, however slowly its bytes come.
+struct Until<'a, R: Read> {
+    inner: &'a mut R,
+    at: Instant,
+}
+
+impl<R: Read> Read for Until<'_, R> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if Instant::now() > self.at {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.inner.read(buf)
+    }
+}
+
+/// One line of a request's head, or an error once the head is too long.
+fn head_line(r: &mut impl BufRead, line: &mut String) -> anyhow::Result<usize> {
+    line.clear();
+    let n = r.read_line(line)?;
+    if n > 0 && !line.ends_with('\n') {
+        bail!("the request's head is too long or cut short");
+    }
+    Ok(n)
 }
 
 /// A request, read just far enough to answer it.
@@ -228,9 +340,13 @@ struct Request {
 }
 
 fn read_request(r: &mut impl Read) -> anyhow::Result<Request> {
-    let mut r = BufReader::new(r);
+    let mut r = BufReader::new(Until {
+        inner: r,
+        at: Instant::now() + ARRIVE,
+    });
+    let mut head = r.by_ref().take(MAX_HEAD);
     let mut line = String::new();
-    r.read_line(&mut line)?;
+    head_line(&mut head, &mut line)?;
     let mut parts = line.split_whitespace();
     let method = parts.next().unwrap_or("").to_string();
     let target = parts.next().unwrap_or("/").to_string();
@@ -240,8 +356,7 @@ fn read_request(r: &mut impl Read) -> anyhow::Result<Request> {
     };
     let (mut auth, mut length) = (None, 0usize);
     for _ in 0..100 {
-        line.clear();
-        if r.read_line(&mut line)? == 0 || line.trim().is_empty() {
+        if head_line(&mut head, &mut line)? == 0 || line.trim().is_empty() {
             break;
         }
         if let Some((k, v)) = line.split_once(':') {
@@ -312,6 +427,9 @@ struct Say {
     text: String,
     #[serde(default)]
     card: Option<String>,
+    /// Names this request, so that sending it again does not do it twice.
+    #[serde(default)]
+    id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -325,6 +443,8 @@ struct Add {
     mine: bool,
     #[serde(default)]
     note: String,
+    #[serde(default)]
+    id: Option<String>,
 }
 
 fn route(server: &Server, req: &Request) -> (u16, String) {
@@ -333,7 +453,7 @@ fn route(server: &Server, req: &Request) -> (u16, String) {
         .as_deref()
         .and_then(|a| a.strip_prefix("Bearer "))
         .unwrap_or("");
-    if !same(bearer.trim(), &server.token) {
+    if !current_token().is_some_and(|t| same(bearer.trim(), &t)) {
         return error(
             401,
             "This phone is not paired. Run waybill pair on the desk.",
@@ -377,11 +497,11 @@ fn route(server: &Server, req: &Request) -> (u16, String) {
             }
         }
         ("POST", "/v1/say") => match serde_json::from_slice::<Say>(&req.body) {
-            Ok(s) => say_it(server, s),
+            Ok(s) => server.once(s.id.clone().as_deref(), || say_it(server, s)),
             Err(e) => error(400, &format!("A say is {{\"text\", \"card\"}}: {e}")),
         },
         ("POST", "/v1/add") => match serde_json::from_slice::<Add>(&req.body) {
-            Ok(a) => add(server, a),
+            Ok(a) => server.once(a.id.clone().as_deref(), || add(server, a)),
             Err(e) => error(400, &format!("An add needs a title: {e}")),
         },
         _ => error(404, "Nothing lives there."),
@@ -507,7 +627,18 @@ fn handle(server: &Server, tcp: TcpStream, tls: Option<Arc<rustls::ServerConfig>
     };
     let (status, body) = route(server, &req);
     let _ = respond(&mut stream, status, &body);
-    eprintln!("{peer} {} {} {status}", req.method, req.path);
+    eprintln!(
+        "{peer} {} {} {status}",
+        shown(&req.method),
+        shown(&req.path)
+    );
+}
+
+/// Something a client sent, fit for one line of the log.
+fn shown(s: &str) -> String {
+    let short: String = s.chars().take(80).collect();
+    let dots = if short.len() < s.len() { "..." } else { "" };
+    format!("{}{dots}", short.escape_default())
 }
 
 /// What the task database, the notes and the claims look like on disk.
@@ -519,12 +650,21 @@ fn watched(cfg: &Config) -> Vec<PathBuf> {
 }
 
 pub fn run(demo: bool, listen: Option<&str>) -> anyhow::Result<()> {
-    let cfg = Server::config();
+    let (cfg, problem) = Config::load();
+    if let Some(p) = problem.filter(|_| !demo) {
+        // Its defaults would drop the address and the certificate, and name
+        // another list.
+        bail!(
+            "{} did not load, so nothing is served: {p}",
+            paths::tilde(&paths::config_file())
+        );
+    }
     let tls = tls_config(&cfg)?;
     let listen = listen.unwrap_or(&cfg.serve.listen).to_string();
     let server = Arc::new(Server {
         demo,
-        token: token(false)?,
+        config: Mutex::new(cfg.clone()),
+        answered: Mutex::new(VecDeque::new()),
         current: Mutex::new(Current {
             version: 0,
             snap: Arc::new(Snapshot::default()),
@@ -535,6 +675,8 @@ pub fn run(demo: bool, listen: Option<&str>) -> anyhow::Result<()> {
         changed: Condvar::new(),
         reading: Mutex::new(()),
     });
+    // Made on the first run, and readable by nobody else.
+    token(false)?;
     server.refresh()?;
     let socket =
         TcpListener::bind(&listen).with_context(|| format!("could not listen on {listen}"))?;
@@ -552,7 +694,7 @@ pub fn run(demo: bool, listen: Option<&str>) -> anyhow::Result<()> {
             let dirs = if watcher.demo {
                 Vec::new()
             } else {
-                watched(&Server::config())
+                watched(&watcher.config())
             };
             let seen = crate::bar::signature(&dirs);
             for _ in 0..30 {
@@ -568,11 +710,41 @@ pub fn run(demo: bool, listen: Option<&str>) -> anyhow::Result<()> {
         }
     });
 
-    for tcp in socket.incoming().flatten() {
+    let open = Arc::new(AtomicUsize::new(0));
+    for tcp in socket.incoming() {
+        let Ok(tcp) = tcp else {
+            // Out of file descriptors, say: wait for one to come back.
+            std::thread::sleep(Duration::from_millis(100));
+            continue;
+        };
+        let seat = Seat::take(&open);
+        if open.load(Ordering::Relaxed) > MAX_OPEN {
+            continue;
+        }
         let (server, tls) = (server.clone(), tls.clone());
-        std::thread::spawn(move || handle(&server, tcp, tls));
+        std::thread::spawn(move || {
+            let _seat = seat;
+            handle(&server, tcp, tls)
+        });
     }
     Ok(())
+}
+
+/// One of the requests being served, given back when it is done, a panic
+/// included.
+struct Seat(Arc<AtomicUsize>);
+
+impl Seat {
+    fn take(open: &Arc<AtomicUsize>) -> Seat {
+        open.fetch_add(1, Ordering::Relaxed);
+        Seat(open.clone())
+    }
+}
+
+impl Drop for Seat {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
 }
 
 /// What `waybill doctor` says about the phone: whether one is paired, and
@@ -596,20 +768,34 @@ pub fn check(cfg: &Config) -> waybill_core::doctor::Check {
     )
 }
 
+/// A QR code of `link` for the terminal. The link goes in on stdin: it
+/// holds the token, and arguments are there for anyone to list.
+fn qr(link: &str) -> Option<Vec<u8>> {
+    use std::process::Stdio;
+    let mut child = std::process::Command::new("qrencode")
+        .args(["-t", "ANSIUTF8", "-m", "2"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    child.stdin.take()?.write_all(link.as_bytes()).ok()?;
+    let out = child.wait_with_output().ok()?;
+    out.status.success().then_some(out.stdout)
+}
+
 /// Prints the pairing link, and a QR code of it when `qrencode` is there.
 pub fn pair(fresh: bool, url_override: Option<&str>) -> anyhow::Result<()> {
-    let cfg = Server::config();
+    let (cfg, problem) = Config::load();
+    if let Some(p) = problem {
+        eprintln!("waybill: config ignored: {p}");
+    }
     let url = url_override
         .map(|u| u.trim_end_matches('/').to_string())
         .unwrap_or_else(|| url(&cfg));
     let link = pair_link(&url, &token(fresh)?);
-    let qr = std::process::Command::new("qrencode")
-        .args(["-t", "ANSIUTF8", "-m", "2", &link])
-        .output();
-    if let Ok(out) = qr
-        && out.status.success()
-    {
-        std::io::stdout().write_all(&out.stdout)?;
+    if let Some(qr) = qr(&link) {
+        std::io::stdout().write_all(&qr)?;
     }
     println!("Scan it with the phone's camera, or open this link on the phone:\n\n{link}\n");
     println!("The phone reaches the list at {url}. Keep `waybill serve` running there.");
@@ -651,5 +837,20 @@ mod tests {
         assert!(same("abc", "abc"));
         assert!(!same("abc", "abd"));
         assert!(!same("abc", "abcd"));
+    }
+
+    #[test]
+    fn a_head_that_never_ends_is_refused() {
+        let long = format!("GET /{} HTTP/1.1\r\n\r\n", "a".repeat(40_000));
+        assert!(read_request(&mut long.as_bytes()).is_err());
+        let ok = "POST /v1/say HTTP/1.1\r\nContent-Length: 2\r\n\r\n{}";
+        assert_eq!(read_request(&mut ok.as_bytes()).unwrap().body, b"{}");
+    }
+
+    #[test]
+    fn the_log_takes_one_short_line() {
+        assert_eq!(shown("/v1/say"), "/v1/say");
+        assert_eq!(shown("a\nb"), "a\\nb");
+        assert_eq!(shown(&"x".repeat(500)).len(), 83);
     }
 }

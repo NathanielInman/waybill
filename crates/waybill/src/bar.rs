@@ -22,11 +22,10 @@ pub(crate) fn signature(dirs: &[PathBuf]) -> Vec<(PathBuf, Option<SystemTime>, u
         entries.sort();
         for p in entries {
             let meta = std::fs::metadata(&p).ok();
-            out.push((
-                p,
-                meta.as_ref().and_then(|m| m.modified().ok()),
-                meta.map(|m| m.len()).unwrap_or(0),
-            ));
+            if !waybill_core::load::reader_file(&p) {
+                let len = meta.as_ref().map(|m| m.len()).unwrap_or(0);
+                out.push((p, meta.and_then(|m| m.modified().ok()), len));
+            }
         }
     }
     out
@@ -130,4 +129,26 @@ pub fn toggle() -> anyhow::Result<()> {
 #[cfg(not(target_os = "linux"))]
 pub fn toggle() -> anyhow::Result<()> {
     anyhow::bail!("the drawer is a Linux (layer-shell) piece and is not on this platform yet")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_reader_does_not_look_like_a_change() {
+        let dir = std::env::temp_dir().join(format!("waybill-sig-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let put = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+        put("taskchampion.sqlite3", "db");
+        let dirs = [dir.clone()];
+        let before = signature(&dirs);
+        put("taskchampion.sqlite3-shm", "index");
+        put("taskchampion.sqlite3-wal", "");
+        assert_eq!(signature(&dirs), before, "a read");
+        put("taskchampion.sqlite3-wal", "a write");
+        assert_ne!(signature(&dirs), before, "a write");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

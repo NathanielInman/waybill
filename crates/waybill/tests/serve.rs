@@ -1,6 +1,7 @@
 //! `waybill serve` against a real `task` binary and a throwaway list: a
 //! decision filed by an agent is settled from the phone's side of the wire.
-//! Skipped when Taskwarrior is not installed.
+//! Skipped without Taskwarrior 3 (never
+//! in CI, outside Windows).
 
 use serde_json::Value;
 use std::io::{Read, Write};
@@ -52,8 +53,16 @@ fn export(dir: &Path) -> Vec<Value> {
 
 #[test]
 fn a_phone_settles_a_decision() {
-    if Command::new("task").arg("--version").output().is_err() {
-        eprintln!("skipped: no task binary");
+    let three = Command::new("task")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.stdout.starts_with(b"3"));
+    if !three {
+        assert!(
+            cfg!(windows) || std::env::var_os("CI").is_none(),
+            "CI needs Taskwarrior 3 for this test"
+        );
+        eprintln!("skipped: no Taskwarrior 3");
         return;
     }
     let dir: PathBuf = std::env::temp_dir().join(format!("waybill-serve-{}", std::process::id()));
@@ -160,6 +169,11 @@ fn a_phone_settles_a_decision() {
         "Nate: Keep 4 s (the pick)"
     );
 
+    // A button pressed on an old screen does not rule twice.
+    let again = serde_json::json!({ "text": "rule Lower it to 2 s", "card": uuid }).to_string();
+    let (status, said) = call(port, &token, "POST", "/v1/say", &again);
+    assert_eq!(status, 422, "{said}");
+
     // The screen is already the new one: nothing waits on the user.
     let (_, screen) = call(port, &token, "GET", "/v1/screen", "");
     assert_eq!(screen["lamp"]["state"], "calm");
@@ -179,5 +193,69 @@ fn a_phone_settles_a_decision() {
                 .as_array()
                 .is_some_and(|g| g.contains(&"nate".into()))
     }));
+    // A request sent again because its answer was lost is done once.
+    let body = r#"{"title": "Order the ribbon", "project": "storefront", "id": "req-1"}"#;
+    for _ in 0..2 {
+        assert_eq!(call(port, &token, "POST", "/v1/add", body).0, 200);
+    }
+    let ribbons = export(&dir)
+        .iter()
+        .filter(|t| t["description"] == "Order the ribbon")
+        .count();
+    assert_eq!(ribbons, 1);
+
+    // The glance carries every open decision, more than the drawer has room
+    // for: the phone takes a missing one for settled.
+    for i in 0..5 {
+        let out = waybill(&dir)
+            .args([
+                "ask",
+                "--project",
+                "storefront",
+                "--pick",
+                "A",
+                "--why",
+                "w",
+            ])
+            .args(["--option", "B", "--", &format!("Decide thing {i}")])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+    }
+    let start = Instant::now();
+    loop {
+        let (_, glance) = call(port, &token, "GET", "/v1/glance", "");
+        if glance["decisions"].as_array().unwrap().len() == 5 {
+            assert_eq!(glance["options"].as_object().unwrap().len(), 5);
+            break;
+        }
+        assert!(start.elapsed() < Duration::from_secs(20), "{glance}");
+        std::thread::sleep(Duration::from_millis(200));
+    }
+
+    // A number from before a restart is not this run's: it is answered now.
+    let start = Instant::now();
+    let (_, screen) = call(port, &token, "GET", "/v1/screen?after=999999999999", "");
+    assert!(screen["version"].as_u64().unwrap() > 5);
+    assert!(start.elapsed() < Duration::from_secs(10));
+
+    // Odd letters are words like any others, not a crash.
+    let odd = serde_json::json!({ "text": "ẞ é", "card": uuid }).to_string();
+    assert_eq!(call(port, &token, "POST", "/v1/say", &odd).0, 422);
+
+    // A new token unpairs the old phone at once.
+    let paired = waybill(&dir).args(["pair", "--new"]).output().unwrap();
+    assert!(paired.status.success(), "{paired:?}");
+    let file = dir.join("config/phone.token");
+    let fresh = std::fs::read_to_string(&file).unwrap().trim().to_string();
+    assert_ne!(fresh, token);
+    assert_eq!(call(port, &token, "GET", "/v1/hello", "").0, 401);
+    assert_eq!(call(port, &fresh, "GET", "/v1/hello", "").0, 200);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+    }
     let _ = std::fs::remove_dir_all(&dir);
 }

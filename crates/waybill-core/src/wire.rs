@@ -6,7 +6,7 @@
 //! work on the phone.
 
 use crate::lamp;
-use crate::model::{Card, Outcome, ProjectGlance, Snapshot, Verdict};
+use crate::model::{Card, Lane, Outcome, ProjectGlance, Snapshot, Verdict};
 use crate::note::{self, Block, Span};
 use crate::plan::{self, Column, Headline};
 use crate::pulse::LaneCounts;
@@ -197,7 +197,8 @@ pub fn screen<'a>(
 }
 
 /// The short version for the phone's widget, its tile and its
-/// notifications: the drawer's cards in full, and the week in numbers.
+/// notifications: every alarm and open decision, the drawer's other cards,
+/// and the week in numbers.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Glance<'a> {
     pub wire: u32,
@@ -222,6 +223,13 @@ pub fn glance<'a>(s: &'a Snapshot, options: &BTreeMap<String, Vec<String>>) -> G
     let d = plan::drawer(s);
     let p = &s.pulse;
     let n = p.days.len();
+    // The drawer has room for three of each. A notification needs none, and
+    // the phone takes one that is missing here for settled.
+    let decisions: Vec<&Card> = s
+        .lane(Lane::Yours)
+        .into_iter()
+        .filter(|c| c.decision && !c.alarm)
+        .collect();
     Glance {
         wire: VERSION,
         version: 0,
@@ -237,13 +245,12 @@ pub fn glance<'a>(s: &'a Snapshot, options: &BTreeMap<String, Vec<String>>) -> G
             .skip(n.saturating_sub(14))
             .map(|d| d.done)
             .collect(),
-        options: d
-            .decisions
+        options: decisions
             .iter()
             .filter_map(|c| Some((c.uuid.clone(), options.get(&c.uuid)?.clone())))
             .collect(),
-        alarms: d.alarms,
-        decisions: d.decisions,
+        alarms: lamp::alarms(s),
+        decisions,
         rest: d.rest,
         more: d.more,
     }
