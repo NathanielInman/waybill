@@ -22,7 +22,7 @@ const val WIRE = 1
 data class Visit(val at: Long, val text: String, val shas: List<String> = emptyList())
 
 @Serializable
-data class Hold(val state: String, val who: String = "", val session: String = "")
+data class Hold(val state: String, val who: String = "", val session: String = "", val person: Boolean = false)
 
 @Serializable
 data class Card(
@@ -295,7 +295,10 @@ data class HeadsUp(
     /** Every option, the pick first. */
     val options: List<String> = emptyList(),
     val why: String? = null,
-)
+) {
+    /** What overturns this fork, and no other on the card, with [option]. */
+    fun overturn(option: String) = "overturn $option :: $question"
+}
 
 /** A decision and the option its asking agent would take. */
 @Serializable

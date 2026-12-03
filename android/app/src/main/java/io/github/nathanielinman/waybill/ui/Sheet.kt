@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,9 +100,10 @@ fun Button(text: String, style: String, on: Boolean = false, onClick: () -> Unit
 
 /** A one-line prompt for a button that asks first ("A closing line, or just Enter"). */
 @Composable
-fun Prompt(hint: String, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
+fun Prompt(hint: String, busy: Boolean, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
     val c = LocalColors.current
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable(hint) { mutableStateOf("") }
+    val send = { if (!busy) onSubmit(text) }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(c.well)
             .border(1.dp, c.accent, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
@@ -115,11 +117,11 @@ fun Prompt(hint: String, onSubmit: (String) -> Unit, onCancel: () -> Unit) {
                 cursorBrush = SolidColor(c.accent),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { onSubmit(text) }),
+                keyboardActions = KeyboardActions(onSend = { send() }),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        T("Send", Type.body, c.accent, Modifier.clickable { onSubmit(text) }.padding(start = 10.dp))
+        T(if (busy) "Sending…" else "Send", Type.body, if (busy) c.dim else c.accent, Modifier.clickable(enabled = !busy, onClick = send).padding(start = 10.dp))
         T("✕", Type.body, c.dim, Modifier.clickable(onClick = onCancel).padding(start = 12.dp))
     }
 }
@@ -160,7 +162,7 @@ fun NoteView(blocks: List<NoteBlock>) {
 
 /** One card in full: its buttons (from the desk), what it frees and waits on, its note, its visits. */
 @Composable
-fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -> Unit) {
+fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -> Unit, status: Status = Status()) {
     val c = LocalColors.current
     val s = screen.snapshot
     var asking by remember(card.uuid) { mutableStateOf<Offer?>(null) }
@@ -251,10 +253,12 @@ fun CardSheet(screen: Screen, card: Card, page: Page?, acts: Acts, onClose: () -
                     Button(o.label, o.style) { if (o.ask != null) asking = o else acts.say(o.words, card.uuid) }
                 }
             }
+            // What went wrong, where it can be seen: the sheet covers the line under it.
+            status.problem?.let { T(it, Type.small, c.bad) }
             asking?.let { o ->
-                Prompt(o.ask.orEmpty(), onSubmit = { line ->
-                    acts.say(o.with(line), card.uuid)
-                    asking = null
+                // The words stay until the desk has them.
+                Prompt(o.ask.orEmpty(), status.busy, onSubmit = { line ->
+                    acts.say(o.with(line), card.uuid) { went -> if (went) asking = null }
                 }, onCancel = { asking = null })
             }
 

@@ -32,8 +32,6 @@ object Store {
         remove(GLANCE)
     }
 
-    fun forget(ctx: Context) = prefs(ctx).edit { clear() }
-
     /** The decisions and alarms a notification has already been shown for. */
     fun seen(ctx: Context): Set<String> = prefs(ctx).getStringSet(SEEN, emptySet()) ?: emptySet()
 

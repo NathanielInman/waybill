@@ -78,11 +78,11 @@ fun RosterTile(screen: Screen, row: RosterRow, acts: Acts) {
             if (row.picks.isNotEmpty() && row.verdict == "picks") {
                 var taken by remember(row.picks) { mutableStateOf(false) }
                 T(
-                    if (taken) "Taken" else if (row.picks.size == 1) "Take it" else "Take all", Type.small, c.violet,
+                    if (taken) "Taking…" else if (row.picks.size == 1) "Take it" else "Take all", Type.small, c.violet,
                     Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, c.violet.copy(alpha = 0.6f), RoundedCornerShape(6.dp))
                         .clickable(enabled = !taken) {
-                            row.picks.forEach { acts.say("rule ${it.option}", it.uuid) }
                             taken = true
+                            acts.sayAll(row.picks.map { "rule ${it.option}" to it.uuid }) { taken = it }
                         }
                         .padding(horizontal = 10.dp, vertical = 3.dp),
                 )

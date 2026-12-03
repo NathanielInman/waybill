@@ -1,11 +1,25 @@
 package io.github.nathanielinman.waybill
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.nathanielinman.waybill.ui.Acts
 import io.github.nathanielinman.waybill.ui.Shell
+import io.github.nathanielinman.waybill.ui.Status
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,6 +91,50 @@ class ScreensTest {
 
     @Test
     fun pulse() = shot("pulse") { app("pulse") }
+
+    @Test
+    fun confirmPair() = compose.setContent {
+        WaybillTheme(Colors.from(screen.palette, screen.projects, screen.outcomes)) {
+            ConfirmPair(Pairing("http://box.lan:8446", "a".repeat(64)), Pairing("https://old.lan", "b".repeat(64)), {}, {})
+        }
+    }.also {
+        compose.onNodeWithText("Pair with box.lan:8446?").assertExists()
+        compose.onNodeWithText("This replaces old.lan.").assertExists()
+    }
+
+    @Test
+    fun aPromptKeepsItsWordsUntilTheyGoThrough() {
+        var answer: (Boolean) -> Unit = {}
+        val said = mutableListOf<String>()
+        val acts = object : Acts {
+            override fun open(uuid: String) {}
+            override fun say(text: String, card: String?, done: (Boolean) -> Unit) {
+                said += text
+                answer = done
+            }
+            override fun sayAll(words: List<Pair<String, String?>>, done: (Boolean) -> Unit) {}
+            override fun view(id: String) {}
+        }
+        val card = Fixtures.card("Playtest the lantern level")
+        var status by mutableStateOf(Status())
+        compose.setContent {
+            WaybillTheme(Colors.from(screen.palette, screen.projects, screen.outcomes)) {
+                Shell(screen, "desk", {}, card.uuid, Fixtures.pages[card.uuid], acts, {}, status = status)
+            }
+        }
+        compose.onNodeWithText("Visit").performClick()
+        compose.onNode(hasSetTextAction() and hasAnySibling(hasText("What happened, and what is next"))).performTextInput("a long story")
+        compose.onNode(hasSetTextAction() and hasText("a long story")).performImeAction()
+        compose.runOnIdle {
+            assertEquals(listOf("visit a long story"), said)
+            status = Status(problem = "The desk isn't answering.")
+            answer(false)
+        }
+        compose.onNodeWithText("a long story").assertExists()
+        compose.onAllNodesWithText("The desk isn't answering.").onFirst().assertExists()
+        compose.runOnIdle { answer(true) }
+        compose.onNodeWithText("a long story").assertDoesNotExist()
+    }
 
     @Test
     fun pair() = shot("pair") { PairScreen(null) }

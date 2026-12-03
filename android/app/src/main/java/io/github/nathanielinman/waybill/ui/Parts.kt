@@ -53,8 +53,11 @@ interface Acts {
     /** Open a card's sheet. */
     fun open(uuid: String)
 
-    /** Hand words to the desk's `/` line, about [card] when one is open. */
-    fun say(text: String, card: String? = null)
+    /** Hand words to the desk's `/` line, about [card] when one is open; [done] hears whether they went through. */
+    fun say(text: String, card: String? = null, done: (Boolean) -> Unit = {})
+
+    /** Several, each about its own card, one after another. */
+    fun sayAll(words: List<Pair<String, String?>>, done: (Boolean) -> Unit = {})
 
     /** Go to a view by its id. */
     fun view(id: String)
@@ -62,7 +65,8 @@ interface Acts {
     companion object {
         val none = object : Acts {
             override fun open(uuid: String) {}
-            override fun say(text: String, card: String?) {}
+            override fun say(text: String, card: String?, done: (Boolean) -> Unit) {}
+            override fun sayAll(words: List<Pair<String, String?>>, done: (Boolean) -> Unit) {}
             override fun view(id: String) {}
         }
     }

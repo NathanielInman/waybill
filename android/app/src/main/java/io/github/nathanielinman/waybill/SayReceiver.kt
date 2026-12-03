@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /**
  * A notification's button: its words go to the desk as if typed on the
@@ -26,7 +27,7 @@ class SayReceiver : BroadcastReceiver() {
         val pairing = Store.pairing(ctx) ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            val result = runCatching { Api(pairing).say(words, card) }
+            val result = runCatching { Api(pairing).say(words, card, UUID.randomUUID().toString()) }
             withContext(Dispatchers.Main) {
                 result.onSuccess {
                     NotificationManagerCompat.from(ctx).cancel(notice)
@@ -34,6 +35,8 @@ class SayReceiver : BroadcastReceiver() {
                     Watch.now(ctx)
                 }.onFailure {
                     Toast.makeText(ctx, it.message ?: "The desk did not take it.", Toast.LENGTH_LONG).show()
+                    // An old button on a card already settled: bring the notifications up to date.
+                    if (it is ApiError) Watch.now(ctx)
                 }
                 pending.finish()
             }

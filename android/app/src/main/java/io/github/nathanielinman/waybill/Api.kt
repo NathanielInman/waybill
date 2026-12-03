@@ -20,8 +20,28 @@ class ApiError(val status: Int, message: String) : IOException(message)
 /** The desk is not there: asleep, off the network, or `waybill serve` is not running. */
 class Unreachable(message: String, cause: Throwable) : IOException(message, cause)
 
+/**
+ * Ids for what is said to the desk. Words that got no answer keep their id
+ * until they get one, so trying again cannot do them twice.
+ */
+class Ids(private val fresh: () -> String = { java.util.UUID.randomUUID().toString() }) {
+    private val waiting = mutableMapOf<Pair<String, String?>, String>()
+
+    fun of(text: String, card: String?): String = waiting.getOrPut(text to card, fresh)
+
+    fun answered(text: String, card: String?) {
+        waiting.remove(text to card)
+    }
+}
+
 /** Where this phone reads the list: the server and the token `waybill pair` showed. */
 data class Pairing(val url: String, val token: String) {
+    /** The desk's address, as a person would check it. */
+    val host: String get() = runCatching { URI(url).authority }.getOrNull() ?: url
+
+    /** Anyone on the network between can read what passes. */
+    val plain: Boolean get() = url.startsWith("http://")
+
     companion object {
         /** `waybill://pair?url=https%3A%2F%2Fbox%3A8446&token=...`, as `waybill pair` prints it. */
         fun parse(link: String): Pairing? {
@@ -58,17 +78,23 @@ class Api(private val pairing: Pairing) {
     fun page(uuid: String): Page =
         wireJson.decodeFromString(get("/v1/card/" + URLEncoder.encode(uuid, "UTF-8")))
 
-    /** Hands words to the desk's `/` line, about [card] when one is open. */
-    fun say(text: String, card: String?): Said {
+    /**
+     * Hands words to the desk's `/` line, about [card] when one is open.
+     * The desk does each [id] once, so words whose answer was lost can be
+     * sent again under the same one.
+     */
+    fun say(text: String, card: String?, id: String): Said {
         val body = buildJsonObject {
+            put("id", JsonPrimitive(id))
             put("text", JsonPrimitive(text))
             if (card != null) put("card", JsonPrimitive(card))
         }
         return wireJson.decodeFromString(post("/v1/say", body))
     }
 
-    fun add(title: String, project: String, priority: String, mine: Boolean, note: String): Said {
+    fun add(title: String, project: String, priority: String, mine: Boolean, note: String, id: String): Said {
         val body = buildJsonObject {
+            put("id", JsonPrimitive(id))
             put("title", JsonPrimitive(title))
             put("project", JsonPrimitive(project))
             put("priority", JsonPrimitive(priority))

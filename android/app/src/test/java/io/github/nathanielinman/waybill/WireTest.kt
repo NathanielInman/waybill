@@ -65,6 +65,24 @@ class WireTest {
     }
 
     @Test
+    fun wordsWithoutAnAnswerKeepTheirId() {
+        var n = 0
+        val ids = Ids { "id-${n++}" }
+        val first = ids.of("visit tried it", "u")
+        assertEquals("sent again under the same id", first, ids.of("visit tried it", "u"))
+        assertEquals("id-1", ids.of("visit tried it", "other card"))
+        ids.answered("visit tried it", "u")
+        assertEquals("said again later is a new thing", "id-2", ids.of("visit tried it", "u"))
+    }
+
+    @Test
+    fun anOverturnNamesItsFork() {
+        val h = HeadsUp("Keep the legacy endpoint?", pick = "Yes", options = listOf("Yes", "No"))
+        assertEquals("overturn No :: Keep the legacy endpoint?", h.overturn("No"))
+        assertEquals("box.lan:8446", Pairing("http://box.lan:8446", "").host)
+    }
+
+    @Test
     fun wordsTheBoardUses() {
         assertEquals("now", span(30))
         assertEquals("7 min", span(7 * 60))

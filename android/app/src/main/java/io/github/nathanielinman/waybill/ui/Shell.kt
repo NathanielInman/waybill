@@ -125,8 +125,9 @@ fun SlashLine(screen: Screen, openCard: String?, acts: Acts, status: Status) {
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = {
-                        if (text.isNotBlank()) acts.say(text.trim(), openCard)
-                        text = ""
+                        val sent = text
+                        // Kept until the desk has it.
+                        if (sent.isNotBlank()) acts.say(sent.trim(), openCard) { went -> if (went && text == sent) text = "" }
                     }),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -173,7 +174,7 @@ fun Shell(
         val card = openCard?.let { screen.card(it) }
         if (card != null) {
             Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                CardSheet(screen, card, page, acts, onClose)
+                CardSheet(screen, card, page, acts, onClose, status)
             }
         }
     }

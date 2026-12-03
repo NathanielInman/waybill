@@ -88,7 +88,9 @@ fun HeadsUpButtons(card: Card, acts: Acts) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val choices = listOf("Keep the picks" to "keep") + card.heads_ups.flatMap { h ->
-            h.options.filter { it != h.pick }.map { "Overturn: $it" to "overturn $it" }
+            // More than one fork: say which each button is for.
+            val which = if (card.heads_ups.size > 1) "${h.question}: " else ""
+            h.options.filter { it != h.pick }.map { "Overturn: $which$it" to h.overturn(it) }
         }
         choices.forEachIndexed { i, (label, words) ->
             Box(

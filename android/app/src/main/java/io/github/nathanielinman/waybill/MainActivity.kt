@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -15,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,16 +60,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        handle(intent)
+        // Only the launch itself: turning the phone must not run its link again.
+        if (savedInstanceState == null) handle(intent)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() }
         }
         setContent {
             val st by model.state.collectAsStateWithLifecycle()
             val screen = st.screen
+            val proposed = st.proposed
             WaybillTheme(if (screen != null) Colors.from(screen.palette, screen.projects, screen.outcomes) else Colors.default) {
                 when {
-                    st.pairing == null -> PairScreen(model)
+                    proposed != null -> ConfirmPair(proposed, st.pairing, { done -> model.pair(proposed, done) }, model::dismiss)
+                    st.pairing == null || st.unpaired -> PairScreen(model, st.status.problem.takeIf { st.unpaired })
                     screen == null -> Waiting(st.status.problem)
                     else -> Shell(
                         screen = screen,
@@ -77,7 +82,8 @@ class MainActivity : ComponentActivity() {
                         page = st.page,
                         acts = object : Acts {
                             override fun open(uuid: String) = model.open(uuid)
-                            override fun say(text: String, card: String?) = model.say(text, card)
+                            override fun say(text: String, card: String?, done: (Boolean) -> Unit) = model.say(text, card, done)
+                            override fun sayAll(words: List<Pair<String, String?>>, done: (Boolean) -> Unit) = model.sayAll(words, done)
                             override fun view(id: String) = model.tab(id)
                         },
                         onClose = { model.open(null) },
@@ -106,10 +112,10 @@ class MainActivity : ComponentActivity() {
     /** A pair link from the camera, or a notification's card. */
     private fun handle(intent: Intent?) {
         intent ?: return
-        intent.data?.toString()?.takeIf { it.startsWith("waybill://pair") }?.let { link ->
-            model.pair(link) { }
-        }
+        intent.data?.toString()?.takeIf { it.startsWith("waybill://pair") }?.let(model::propose)
         intent.getStringExtra(Notices.EXTRA_CARD)?.let { model.open(it) }
+        // Handled: what comes back later is this launch, not the link again.
+        setIntent(Intent(this, MainActivity::class.java))
     }
 }
 
@@ -124,12 +130,50 @@ private fun Waiting(problem: String?) {
     }
 }
 
-/** First run: pair with the desk through the link `waybill pair` shows. */
+/**
+ * A pair link opened from outside the app. Any page or app can open one, so
+ * it says which desk it is for and pairs only on a yes.
+ */
 @Composable
-fun PairScreen(model: Model?) {
+fun ConfirmPair(proposed: Pairing, now: Pairing?, pair: ((String?) -> Unit) -> Unit, dismiss: () -> Unit) {
+    val c = LocalColors.current
+    var problem by remember(proposed) { mutableStateOf<String?>(null) }
+    var busy by remember(proposed) { mutableStateOf(false) }
+    BackHandler(onBack = dismiss)
+    Column(
+        Modifier.fillMaxSize().background(c.panel).windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        T("WAYBILL", Type.small.copy(letterSpacing = 3.sp), c.bright, bold = true)
+        T("Pair with ${proposed.host}?", Type.headline, c.bright)
+        T(
+            "A link asked to pair this phone. It will show that desk's list and send it everything you say. " +
+                "Say yes only if you just ran waybill pair there.",
+            Type.body, c.fg,
+        )
+        if (now != null) T("This replaces ${now.host}.", Type.body, c.warn)
+        if (proposed.plain) T("It is plain HTTP: anyone on the network can read what passes.", Type.small, c.dim)
+        problem?.let { T(it, Type.body, c.bad) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(
+                Modifier.clip(RoundedCornerShape(10.dp)).background(c.accent)
+                    .clickable(enabled = !busy) { busy = true; pair { problem = it; busy = false } }
+                    .padding(horizontal = 18.dp, vertical = 11.dp),
+            ) { T(if (busy) "Pairing…" else "Pair", Type.title, c.well, bold = true) }
+            Box(
+                Modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, c.border, RoundedCornerShape(10.dp))
+                    .clickable(onClick = dismiss).padding(horizontal = 18.dp, vertical = 11.dp),
+            ) { T("Not now", Type.title, c.fg) }
+        }
+    }
+}
+
+/** Pair with the desk through the link `waybill pair` shows; [why] when it has to be done again. */
+@Composable
+fun PairScreen(model: Model?, why: String? = null) {
     val c = LocalColors.current
     var link by remember { mutableStateOf("") }
-    var problem by remember { mutableStateOf<String?>(null) }
+    var problem by remember { mutableStateOf(why) }
     Column(
         Modifier.fillMaxSize().background(c.panel).windowInsetsPadding(WindowInsets.safeDrawing).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -155,7 +199,7 @@ fun PairScreen(model: Model?) {
         ) { T("Pair", Type.title, c.well, bold = true) }
         T(
             "The phone shows what the desk's board shows and sends back the same words its / line reads. " +
-                "It keeps no copy of the list.",
+                "It keeps the last look at what waits on you, for the widget, and no other copy of the list.",
             Type.small, c.dim,
         )
     }

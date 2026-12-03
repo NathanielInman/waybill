@@ -35,7 +35,8 @@ class Watch(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, param
         val glance = runCatching { withContext(Dispatchers.IO) { Api(pairing).glance() } }.getOrNull()
             ?: return Result.success()
         Store.setGlance(applicationContext, glance)
-        Notices.show(applicationContext, glance)
+        // A list that could not be read says nothing about what is settled.
+        if (glance.lamp.state != "error") Notices.show(applicationContext, glance)
         WidgetProvider.update(applicationContext)
         LampTile.refresh(applicationContext)
         return Result.success()

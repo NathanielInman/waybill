@@ -1,13 +1,19 @@
 package io.github.nathanielinman.waybill
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.nathanielinman.waybill.ui.Status
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -22,6 +28,12 @@ data class UiState(
     val status: Status = Status(),
     /** When the Log was last looked at, in the desk's seconds. */
     val since: Long = 0,
+    /** A pair link that came from outside the app and waits for a yes. */
+    val proposed: Pairing? = null,
+    /** The desk does not take this phone's token any more. */
+    val unpaired: Boolean = false,
+    /** Goes up at each pairing, so following starts over. */
+    val pairings: Int = 0,
 )
 
 /**
@@ -37,29 +49,60 @@ class Model(app: Application) : AndroidViewModel(app) {
 
     /**
      * Keeps the screen current: one read, then a long wait on the desk for
-     * anything newer, again and again. Runs while the app is on screen.
+     * anything newer, again and again. Runs while the app is on screen, and
+     * starts over whenever the phone is paired.
      */
-    suspend fun follow() {
+    suspend fun follow() = coroutineScope {
+        launch { tick() }
+        _state.map { it.pairing to it.pairings }.distinctUntilChanged().collectLatest { (pairing, _) ->
+            if (pairing != null) followDesk(Api(pairing))
+        }
+    }
+
+    private suspend fun followDesk(api: Api) {
         while (true) {
-            val api = api() ?: return
             val after = _state.value.screen?.version
             try {
                 val screen = withContext(Dispatchers.IO) { api.screen(after) }
                 if (screen.wire > WIRE) {
                     problem("The desk speaks a newer Waybill. Update this app.")
                 } else if (screen.version != after) {
-                    _state.update { it.copy(screen = screen, status = it.status.copy(problem = null)) }
+                    readAt = SystemClock.elapsedRealtime()
+                    deskTime = screen.snapshot.now
+                    _state.update { it.copy(screen = screen, unpaired = false, status = it.status.copy(problem = null)) }
                     refreshPage()
                 } else {
                     _state.update { it.copy(status = it.status.copy(problem = null)) }
                 }
+            } catch (e: CancellationException) {
+                // Left the screen, or paired again: not a problem to show.
+                throw e
             } catch (e: ApiError) {
                 problem(e.message ?: "The desk said no.")
-                if (e.status == 401) return
+                if (e.status == 401) {
+                    _state.update { it.copy(unpaired = true) }
+                    return
+                }
                 delay(10_000)
             } catch (e: Exception) {
                 problem(e.message ?: "Can't reach the desk.")
                 delay(5_000)
+            }
+        }
+    }
+
+    /** When the screen was read, on this phone's clock, and the desk's time then. */
+    private var readAt = 0L
+    private var deskTime = 0L
+
+    /** Moves the desk's time on between readings, so "held 12 min" keeps counting. */
+    private suspend fun tick() {
+        while (true) {
+            delay(30_000)
+            val now = deskTime + (SystemClock.elapsedRealtime() - readAt) / 1000
+            _state.update { st ->
+                val screen = st.screen ?: return@update st
+                st.copy(screen = screen.copy(snapshot = screen.snapshot.copy(now = now)))
             }
         }
     }
@@ -93,52 +136,97 @@ class Model(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Hands words to the desk, about [card] when one is open. */
-    fun say(text: String, card: String?) {
-        val api = api() ?: return
+    private val ids = Ids()
+    private val sending = mutableSetOf<Pair<String, String?>>()
+
+    /**
+     * Hands words to the desk, about [card] when one is open, and tells
+     * [done] whether they went through. The same words are not sent again
+     * while they are on their way.
+     */
+    fun say(text: String, card: String?, done: (Boolean) -> Unit = {}) = sayAll(listOf(text to card), done)
+
+    /** Several things one after another, up to the first that fails. */
+    fun sayAll(words: List<Pair<String, String?>>, done: (Boolean) -> Unit = {}) {
+        val api = api() ?: return done(false)
+        if (words.any { it in sending }) return
+        sending += words
         _state.update { it.copy(status = it.status.copy(busy = true, line = null)) }
         viewModelScope.launch {
+            var went = true
             try {
-                val said = withContext(Dispatchers.IO) { api.say(text, card) }
-                when {
-                    said.view != null -> _state.update { it.copy(tab = said.view, openCard = null) }
-                    said.new != null -> add(said.new)
-                }
-                _state.update {
-                    it.copy(status = Status(line = said.result ?: said.said))
-                }
-                // A finished card leaves the sheet; anything else stays open.
-                if (said.result?.startsWith("Finished") == true || said.result?.startsWith("Ruled") == true) open(null)
+                for ((text, card) in words) sayOne(api, text, card)
                 Watch.now(ctx)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                went = false
                 _state.update { it.copy(status = Status(problem = e.message ?: "That did not work.")) }
+            } finally {
+                sending -= words.toSet()
             }
+            _state.update { it.copy(status = it.status.copy(busy = false)) }
+            done(went)
         }
     }
 
-    private suspend fun add(title: String) {
-        val api = api() ?: return
-        val said = withContext(Dispatchers.IO) { api.add(title, "", "", mine = false, note = "") }
+    private suspend fun sayOne(api: Api, text: String, card: String?) {
+        val id = ids.of(text, card)
+        val said = try {
+            withContext(Dispatchers.IO) { api.say(text, card, id) }
+        } catch (e: ApiError) {
+            // The desk refused, which is an answer.
+            ids.answered(text, card)
+            throw e
+        }
+        when {
+            said.view != null -> _state.update { it.copy(tab = said.view, openCard = null) }
+            said.new != null -> {
+                val added = withContext(Dispatchers.IO) { api.add(said.new, "", "", mine = false, note = "", id = "$id-add") }
+                _state.update { it.copy(status = Status(line = added.result ?: added.said)) }
+                ids.answered(text, card)
+                return
+            }
+        }
+        ids.answered(text, card)
         _state.update { it.copy(status = Status(line = said.result ?: said.said)) }
+        // A finished card leaves the sheet; anything else stays open.
+        val closes = said.result?.let { it.startsWith("Finished") || it.startsWith("Ruled") } == true
+        if (closes && _state.value.openCard == card) open(null)
     }
+
+    /** A `waybill://pair` link from the camera, a page or another app: it waits for a yes. */
+    fun propose(link: String) {
+        val pairing = Pairing.parse(link) ?: return problem("That is not a waybill pair link.")
+        if (pairing == _state.value.pairing && !_state.value.unpaired) return
+        _state.update { it.copy(proposed = pairing) }
+    }
+
+    fun dismiss() = _state.update { it.copy(proposed = null) }
 
     /** Pairs with the desk from a `waybill://pair` link, checking it answers first. */
     fun pair(link: String, done: (String?) -> Unit) {
-        val pairing = Pairing.parse(link) ?: return done("That is not a waybill pair link.")
+        pair(Pairing.parse(link) ?: return done("That is not a waybill pair link."), done)
+    }
+
+    fun pair(pairing: Pairing, done: (String?) -> Unit) {
         viewModelScope.launch {
             val hello = runCatching { withContext(Dispatchers.IO) { Api(pairing).hello() } }
             hello.onSuccess {
                 Store.pair(ctx, pairing)
-                _state.update { s -> s.copy(pairing = pairing, screen = null, status = Status()) }
+                _state.update { s ->
+                    s.copy(
+                        pairing = pairing, proposed = null, unpaired = false, pairings = s.pairings + 1,
+                        screen = null, openCard = null, page = null, status = Status(),
+                    )
+                }
                 Watch.schedule(ctx)
                 Watch.now(ctx)
                 done(null)
-            }.onFailure { done(it.message ?: "The desk did not answer.") }
+            }.onFailure {
+                if (it is CancellationException) throw it
+                done(it.message ?: "The desk did not answer.")
+            }
         }
-    }
-
-    fun forget() {
-        Store.forget(ctx)
-        _state.value = UiState()
     }
 }
