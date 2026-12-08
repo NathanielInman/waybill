@@ -13,7 +13,8 @@ env:
 
 jobs:
   # What ships is what is tagged. The shared release checks Cargo.toml;
-  # this checks the PKGBUILD and the phone app too.
+  # this checks the PKGBUILD and the phone app too, and that the notes are
+  # written.
   version:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -32,6 +33,8 @@ jobs:
           wrong = {k: v for k, v in found.items() if v != tag}
           if wrong:
               raise SystemExit(f"error: the tag is {tag} and {wrong} differ")
+          if not os.path.isfile(f"docs/releases/{tag}.md"):
+              raise SystemExit(f"error: no release notes at docs/releases/{tag}.md")
           PY
 
   # The tests run here, with Taskwarrior 3 for the end-to-end ones: the
@@ -69,3 +72,4 @@ jobs:
       windows-archive: tar.gz
       include: packaging/examples/config.toml
       linux-include: packaging/*.desktop packaging/*.service
+      notes-file: docs/releases/{version}.md

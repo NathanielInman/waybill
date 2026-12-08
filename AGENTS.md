@@ -55,11 +55,13 @@ in CI, where a skip outside Windows is a failure
 
 A release is a `chore: release X.Y.Z` commit that moves the version in
 `Cargo.toml`, `Cargo.lock`, `packaging/aur/PKGBUILD` and
-`android/app/build.gradle.kts` (its `versionCode` too), and a tag `vX.Y.Z` on
-it. `release.yml` checks the tag against all of them and runs the tests,
-then calls the release every drawer app shares (bar-anchor's
+`android/app/build.gradle.kts` (its `versionCode` too) and adds its notes in
+`docs/releases/X.Y.Z.md`, in plain words for the user: what they will
+notice, not the commits. A tag `vX.Y.Z` on it starts `release.yml`, which
+checks the tag against all of them and that the notes exist, runs the
+tests, then calls the release every drawer app shares (bar-anchor's
 `.github/workflows/release.yml`), which builds the binaries and publishes
-them. The APK is built here and added with
+them with those notes. The APK is built here and added with
 `gh release upload`, because an upgrade on a phone must be signed with the
 same key as the install.
 
