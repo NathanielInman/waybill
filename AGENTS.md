@@ -160,14 +160,9 @@ what a port still owes; CI and the pre-push hook hold it to `platforms`.
   runs clippy for every platform listed, this machine's own included (needs
   `rustup target add x86_64-pc-windows-gnu aarch64-apple-darwin` and, for
   ring's C code, `mingw-w64-gcc` and `clang`). The macOS check builds ring
-  with clang and the stand-in headers in `.githooks/macos-headers`, which
-  the shared hook does not set up: export them first, from the repo root,
-
-  ```sh
-  export CC_aarch64_apple_darwin=clang
-  export CFLAGS_aarch64_apple_darwin="--target=arm64-apple-macos11 -ffreestanding -I$PWD/.githooks/macos-headers"
-  ```
-
+  with clang and the stand-in headers in `.githooks/macos-headers`;
+  `.githooks/env`, which the shared hook sources, sets
+  `CC_aarch64_apple_darwin` and `CFLAGS_aarch64_apple_darwin` for that.
   A failure there is a broken build on that platform: fix it, don't push
   past it with `--no-verify`.
 - Code for one platform goes behind `#[cfg(...)]`, helpers included: a
