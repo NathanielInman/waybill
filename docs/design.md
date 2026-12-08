@@ -68,7 +68,6 @@ flowchart LR
   B -- "task commands" --> T
   L <-- "claims" --> R["runtime dir"]
   W["file watch on<br/>data.location"] -. "reread" .-> B
-  S["waybar style.css"] -. "palette" .-> B
 ```
 
 Three crates, and one shared with the sibling apps:
@@ -352,21 +351,25 @@ charts carry the same face as the widgets around them.
 
 ### Theme
 
-One `Palette` feeds both the stylesheet (as `@define-color wb_*` tokens,
-written ahead of `style.css` when it loads) and the charts, which cannot
-read CSS. With `theme.from = "waybar"` the window takes the bar's background
-(darkened, and made opaque if the bar is transparent), foreground and font,
-and any colors the bar names (`frost`, `green`, `yellow`, `red`, `purple`,
-`orange`, `blue`, `teal`). `~/.config/waybill/style.css` is layered on top
-at user priority; it restyles widgets but not charts.
+The board and the drawer wear the look every drawer in the suite shares,
+bar-anchor's `look`: its palette as `@ba_*` tokens and a base stylesheet for
+the window, panels, tabs, tooltips, entries and scrollbars. Waybill's
+`style.css` styles only its own widgets, in those tokens. `Palette` in
+`waybill-core` is the same palette (`bar_anchor::palette`) for the charts,
+which cannot read CSS, and for the phone; the drop reasons' hues (`blue`,
+`orange`, `teal`) are Waybill's own and reach the stylesheet as `@wb_*`
+tokens. It no longer follows waybar's colors or font: the font is
+`theme.font`, or the shared monospace. `~/.config/bar-anchor/style.css`
+(every drawer) and then `~/.config/waybill/style.css` are layered on top at
+user priority; they restyle widgets but not charts, and are read when the
+board or the drawer starts.
 
 Color has fixed meanings: the accent is agents' work, amber is the user's,
 green is started or finished, violet is a decision, red is high priority or
 a failure. A project's color is separate: a stable pick from six hues,
 shared by a dotted family (`plos.db` and `plos.origins`).
 
-The board watches the bar's stylesheet, its own config and its own
-stylesheet, and restyles when any of them changes.
+The board watches its config and takes a new `theme.font` when it changes.
 
 ## Config
 
@@ -388,9 +391,7 @@ not parse is ignored with a message and the defaults are used.
 | `bar.format_calm` | `"●"` | The same, when nothing does. |
 | `bar.format_alarm` | `"● {alarms}"` | The same, while an alarm is open. |
 | `board.fullscreen` | `false` | Open the window fullscreen. |
-| `theme.from` | `"waybar"` | `"waybar"` or `"none"`. |
-| `theme.font` | the bar's | Font family for the window and charts. |
-| `theme.accent` | the bar's | The accent color. |
+| `theme.font` | the drawers' monospace | Font family for the window, the drawer and the charts. |
 | `serve.listen` | `"0.0.0.0:8446"` | Where `waybill serve` listens. |
 | `serve.url` | `""` | The address the phone uses; empty means this machine's LAN address and the port. |
 | `serve.cert`, `serve.key` | `""` | A PEM certificate and key: with them the server speaks HTTPS. |
@@ -781,7 +782,7 @@ Three things moved into the core so every screen shares them:
 - **`plan.rs`**: where each view puts its cards: the lanes in board order,
   the Desk's three sections, what fits in the drawer, the headline, the
   roster's order and each row's line.
-- **`theme.rs`**: the palette, including colors borrowed from waybar, each
+- **`theme.rs`**: the palette, the drawers' shared one, each
   project's color and each outcome's.
 
 `wire.rs` builds what goes over the wire from those:

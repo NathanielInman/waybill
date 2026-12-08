@@ -225,7 +225,7 @@ impl Server {
             let notes = waybill_core::load::notes_dir(&cfg);
             waybill_core::load::snapshot(&cfg, notes.as_deref(), now, Zone::Local)
         };
-        let palette = Palette::from(waybill_core::waybar::load_theme().as_ref(), &cfg);
+        let palette = Palette::from_config(&cfg);
         let options = wire::options(&snap, |c| self.note(c));
         let mut screen = wire::screen(&snap, &palette, options.clone(), self.demo);
         let plain = plain(&screen, now)?;

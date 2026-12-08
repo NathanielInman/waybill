@@ -27,8 +27,10 @@ for whatever you change.
   `views/` holds one file per view, `detail.rs` is the card pane (its
   buttons come from `say::offers`), `drawer.rs` is the layer-shell drawer,
   and everything drawn with cairo is in `charts.rs`. `theme.rs` holds the
-  core's palette for the drawing thread; it feeds both the CSS and the
-  charts. The drawer's window, placing and motion are bar-anchor's
+  core's palette (bar-anchor's shared one) for the drawing thread; it feeds
+  the charts and the few `@wb_` colors `style.css` adds. The look itself is
+  bar-anchor's `look`: `style.css` styles only Waybill's own widgets, in its
+  `@ba_` tokens. The drawer's window, placing and motion are bar-anchor's
   `drawer::Drawer`.
 - `android/`: the Android app (Kotlin, Compose). It decides nothing: it
   draws the `Screen` that `wire.rs` builds and sends back the words

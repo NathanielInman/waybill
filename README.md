@@ -396,9 +396,10 @@ visit that opens with the first hands tag ("Nate: full game $5") is a
 
 Notes are `<uuid>.md` files in `notes/` under Taskwarrior's `data.location`;
 set `notes.dir` if yours live elsewhere. A decision's options are the bullets
-under an `## Options` heading in its note. The board borrows its colors and
-font from `~/.config/waybar/style.css` when there is one
-(`theme.from = "none"` turns that off), and `~/.config/waybill/style.css`
-overrides anything.
+under an `## Options` heading in its note. The board and the drawer wear
+the look every drawer in the suite shares; `~/.config/bar-anchor/style.css`
+restyles all of the drawers at once, and `~/.config/waybill/style.css`
+Waybill alone (both are read when the board or the drawer starts).
+`theme.font` sets the font.
 
 [`docs/design.md`](docs/design.md) is the spec.

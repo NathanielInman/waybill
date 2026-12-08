@@ -31,7 +31,7 @@ pub enum Msg {
     /// Show the open card again, dropping whatever was being typed.
     Reopen,
     Close,
-    /// The bar's stylesheet or the config changed.
+    /// The config changed: the font may have.
     Restyle,
     Do(Action),
     /// Run an action typed into the pane's form with this number.
@@ -153,7 +153,6 @@ impl Shell {
             .default_width(size.0)
             .default_height(size.1)
             .build();
-        window.add_css_class("waybill");
 
         let page = vbox(0);
         page.add_css_class("page");
@@ -168,7 +167,7 @@ impl Shell {
         header.add_css_class("header");
         let brand = hbox(10);
         brand.set_hexpand(true);
-        let lamp = label("●", &["lamp", "ok", "brand-lamp"]);
+        let lamp = label("●", &["lamp", "go", "brand-lamp"]);
         brand.append(&lamp);
         brand.append(&label("WAYBILL", &["brand"]));
         let counts = label("", &["dim"]);
@@ -571,7 +570,7 @@ impl Shell {
             }
             Msg::Close => self.close(),
             Msg::Restyle => {
-                crate::app::apply_styles();
+                crate::app::restyle();
                 self.refresh();
             }
             Msg::Do(action) => self.act(action, None),
@@ -623,9 +622,9 @@ impl Shell {
     fn say(&self, text: &str, bad: bool) {
         self.toast.set_label(text);
         if bad {
-            self.toast.add_css_class("bad");
+            self.toast.add_css_class("error");
         } else {
-            self.toast.remove_css_class("bad");
+            self.toast.remove_css_class("error");
         }
         if let Some(id) = self.toast_timer.borrow_mut().take() {
             id.remove();
@@ -661,15 +660,15 @@ impl Shell {
             "{} ready · {} doing · {} need you",
             lanes.ready, lanes.doing, lanes.yours
         ));
-        for c in ["ok", "warn", "bad"] {
+        for c in ["go", "caution", "stop"] {
             self.lamp.remove_css_class(c);
         }
         let lamp = waybill_core::lamp::lamp(&s);
         self.lamp.add_css_class(match lamp.state {
-            waybill_core::lamp::State::Calm => "ok",
-            waybill_core::lamp::State::NeedsYou => "warn",
-            waybill_core::lamp::State::Alarm => "bad",
-            waybill_core::lamp::State::Error => "bad",
+            waybill_core::lamp::State::Calm => "go",
+            waybill_core::lamp::State::NeedsYou => "caution",
+            waybill_core::lamp::State::Alarm => "stop",
+            waybill_core::lamp::State::Error => "stop",
         });
         self.lamp.set_tooltip_text(Some(&lamp.why));
         let dropped = match lanes.dropped {

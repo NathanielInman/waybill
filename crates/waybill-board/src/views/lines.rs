@@ -141,9 +141,9 @@ impl LinesView {
             for (glyph, class, text) in [
                 ("●", "accent", "finished"),
                 ("◉", "bright", "next up"),
-                ("●", "ok", "started"),
+                ("●", "go", "started"),
                 ("○", "dim", "waiting"),
-                ("■", "warn", "needs you"),
+                ("■", "caution", "needs you"),
             ] {
                 let item = hbox(6);
                 item.append(&label(glyph, &[class]));

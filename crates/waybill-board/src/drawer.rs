@@ -65,7 +65,7 @@ impl Drawer {
         let panel = vbox(10);
         panel.add_css_class("panel");
         let header = hbox(10);
-        let lamp = label("●", &["lamp", "ok", "brand-lamp"]);
+        let lamp = label("●", &["lamp", "go", "brand-lamp"]);
         header.append(&lamp);
         header.append(&label("WAYBILL", &["brand"]));
         let counts = label("", &["dim", "small"]);
@@ -116,7 +116,6 @@ impl Drawer {
             ..shelf::Options::new("waybill", "Waybill")
         };
         let shelf = shelf::Drawer::new(app, &panel, options);
-        shelf.window().add_css_class("waybill");
         let d = Rc::new(Drawer {
             shelf,
             lamp,
@@ -158,6 +157,10 @@ impl Drawer {
         d
     }
 
+    pub fn window(&self) -> &gtk::ApplicationWindow {
+        self.shelf.window()
+    }
+
     pub fn handle(self: &Rc<Self>, msg: Msg) {
         match msg {
             Msg::Snapshot(s) => {
@@ -195,18 +198,18 @@ impl Drawer {
             Msg::Did(result, _) => {
                 match result {
                     Ok(said) => {
-                        self.said.remove_css_class("bad");
+                        self.said.remove_css_class("error");
                         self.said.set_label(&said);
                     }
                     Err(e) => {
-                        self.said.add_css_class("bad");
+                        self.said.add_css_class("error");
                         self.said.set_label(&e);
                     }
                 }
                 let _ = self.wake.send(());
             }
             Msg::Restyle => {
-                crate::app::apply_styles();
+                crate::app::restyle();
                 self.render();
             }
             Msg::Close => {
@@ -221,7 +224,7 @@ impl Drawer {
 
     fn act(&self, action: Action) {
         let Some(desk) = self.world.desk.clone() else {
-            self.said.add_css_class("bad");
+            self.said.add_css_class("error");
             self.said
                 .set_label("This list is read-only here; nothing was written.");
             return;
@@ -237,15 +240,15 @@ impl Drawer {
         let s = self.snap.borrow().clone();
         let pal = theme::current();
         let p = &s.pulse;
-        for c in ["ok", "warn", "bad"] {
+        for c in ["go", "caution", "stop"] {
             self.lamp.remove_css_class(c);
         }
         let lamp = waybill_core::lamp::lamp(&s);
         self.lamp.add_css_class(match lamp.state {
-            waybill_core::lamp::State::Calm => "ok",
-            waybill_core::lamp::State::NeedsYou => "warn",
-            waybill_core::lamp::State::Alarm => "bad",
-            waybill_core::lamp::State::Error => "bad",
+            waybill_core::lamp::State::Calm => "go",
+            waybill_core::lamp::State::NeedsYou => "caution",
+            waybill_core::lamp::State::Alarm => "stop",
+            waybill_core::lamp::State::Error => "stop",
         });
         // What the roster would say: where an agent can go, and what waits.
         let roster = plan::roster(&s);
@@ -341,13 +344,13 @@ impl Drawer {
     fn row(&self, c: &Card) -> gtk::Button {
         let line = hbox(10);
         let mark = if c.alarm {
-            label("●", &["bad"])
+            label("●", &["stop"])
         } else if !c.frees.is_empty() {
-            label(&c.frees.len().to_string(), &["big", "num", "warn"])
+            label(&c.frees.len().to_string(), &["big", "num", "caution"])
         } else if c.decision {
             label("◆", &["violet"])
         } else {
-            label("■", &["warn", "small"])
+            label("■", &["caution", "small"])
         };
         mark.set_size_request(22, -1);
         mark.set_xalign(0.5);
@@ -363,7 +366,7 @@ impl Drawer {
             meta.append(&p);
         }
         if !c.frees.is_empty() {
-            meta.append(&chip(&format!("frees {}", c.frees.len()), "warn"));
+            meta.append(&chip(&format!("frees {}", c.frees.len()), "caution"));
         }
         mid.append(&meta);
         line.append(&mid);

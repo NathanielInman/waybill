@@ -54,8 +54,8 @@ cert = ""
 key = ""
 
 [theme]
-# "waybar" borrows the bar's colors and font from ~/.config/waybar/style.css.
-# "none" keeps the built-in theme.
-from = "waybar"
+# The font for the board, the drawer and the charts; the drawers' shared
+# monospace without it. Colors are the drawers' shared palette: restyle them
+# in ~/.config/bar-anchor/style.css (every drawer) or
+# ~/.config/waybill/style.css.
 # font = "JetBrains Mono"
-# accent = "#88c0d0"

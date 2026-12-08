@@ -152,24 +152,18 @@ impl Default for TagsCfg {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct ThemeCfg {
-    /// "waybar" borrows the bar's colors and font; "none" keeps the built-in
-    /// theme.
-    pub from: String,
+    /// The font family for the board, the drawer and the charts. None
+    /// keeps the drawers' shared one.
     pub font: Option<String>,
+    /// Ignored: the board followed the bar's colors with "waybar" until it
+    /// took the drawers' shared look. Still read so an older config loads.
+    pub from: Option<String>,
+    /// Ignored, like `from`: the accent is the shared palette's. Redefine
+    /// `@ba_accent` in a style.css to change it.
     pub accent: Option<String>,
-}
-
-impl Default for ThemeCfg {
-    fn default() -> Self {
-        ThemeCfg {
-            from: "waybar".into(),
-            font: None,
-            accent: None,
-        }
-    }
 }
 
 impl Config {
@@ -224,7 +218,9 @@ mod tests {
         let c = Config::parse("[tags]\nhands = [\"nate\"]\n[theme]\nfrom = \"none\"").unwrap();
         assert_eq!(c.tags.hands, ["nate"]);
         assert_eq!(c.tags.decision, "decision");
-        assert_eq!(c.theme.from, "none");
+        // An older config's theme keys still load, and change nothing.
+        assert_eq!(c.theme.font, None);
+        assert!(Config::parse("[theme]\nfrom = \"waybar\"\naccent = \"#88c0d0\"").is_ok());
         assert!(!c.board.fullscreen);
         assert!(
             Config::parse("[board]\nfullscreen = true")

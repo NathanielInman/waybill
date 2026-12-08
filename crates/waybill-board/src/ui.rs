@@ -131,9 +131,9 @@ pub fn priority(p: char) -> Option<gtk::Label> {
 
 pub fn tag_class(tag: &str) -> &'static str {
     match tag {
-        "bug" => "bad",
+        "bug" => "stop",
         "research" => "accent",
-        "verify" => "warn",
+        "verify" => "caution",
         _ => "plain",
     }
 }

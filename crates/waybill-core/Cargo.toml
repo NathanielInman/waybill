@@ -10,6 +10,8 @@ authors.workspace = true
 publish = false
 
 [dependencies]
+# The drawers' shared palette, without GTK.
+bar-anchor.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true

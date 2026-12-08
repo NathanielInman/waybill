@@ -1,12 +1,12 @@
-//! Waybill's colors. One palette feeds the board's stylesheet (as
-//! `@define-color` tokens), its charts, which draw with cairo and cannot
-//! read CSS, and the phone, which gets it as JSON. With `theme.from =
-//! "waybar"` the bar's own colors and font replace the built-in ones, so the
-//! board looks like it belongs to the bar.
+//! Waybill's colors. One palette feeds the board's charts, which draw with
+//! cairo and cannot read CSS, the few colors the stylesheet adds to the
+//! shared tokens, and the phone, which gets it as JSON. Its colors are the
+//! drawers' shared palette (`bar_anchor::palette`), so Waybill looks like
+//! the rest of the suite; the drop reasons' hues are Waybill's own.
 
 use crate::config::Config;
 use crate::model::Outcome;
-use crate::waybar::BarTheme;
+use bar_anchor::palette::{self as shared, Rgb};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -67,43 +67,15 @@ const fn rgb(hex: u32) -> Rgba {
     )
 }
 
-/// Reads `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(...)` and `rgba(...)`.
-pub fn parse_color(s: &str) -> Option<Rgba> {
-    let s = s.trim();
-    if let Some(hex) = s.strip_prefix('#') {
-        if !hex.is_ascii() {
-            return None;
-        }
-        let h = |i: usize, n: usize| {
-            u8::from_str_radix(&hex[i..i + n], 16)
-                .ok()
-                .map(|v| if n == 1 { v * 17 } else { v } as f64 / 255.0)
-        };
-        return match hex.len() {
-            3 => Some(Rgba(h(0, 1)?, h(1, 1)?, h(2, 1)?, 1.0)),
-            6 => Some(Rgba(h(0, 2)?, h(2, 2)?, h(4, 2)?, 1.0)),
-            8 => Some(Rgba(h(0, 2)?, h(2, 2)?, h(4, 2)?, h(6, 2)?)),
-            _ => None,
-        };
-    }
-    let inner = s
-        .strip_prefix("rgba(")
-        .or_else(|| s.strip_prefix("rgb("))?
-        .strip_suffix(')')?;
-    let parts: Vec<f64> = inner
-        .split(',')
-        .filter_map(|p| p.trim().parse().ok())
-        .collect();
-    match parts.as_slice() {
-        [r, g, b] => Some(Rgba(r / 255.0, g / 255.0, b / 255.0, 1.0)),
-        [r, g, b, a] => Some(Rgba(r / 255.0, g / 255.0, b / 255.0, *a)),
-        _ => None,
-    }
+/// A shared color, opaque.
+const fn solid(c: Rgb) -> Rgba {
+    let (r, g, b) = shared::unit(c);
+    Rgba(r, g, b, 1.0)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Palette {
-    /// The window.
+    /// The window, opaque.
     pub panel: Rgba,
     /// Sunken areas: lanes, chart wells.
     pub well: Rgba,
@@ -115,13 +87,15 @@ pub struct Palette {
     pub dim: Rgba,
     /// Agents' work, links, the selected tab.
     pub accent: Rgba,
-    /// Running and finished.
+    /// Running and finished: the shared `go`.
     pub ok: Rgba,
-    /// The user's own work.
+    /// The user's own work: the shared `caution`.
     pub warn: Rgba,
+    /// High priority and failures: the shared `stop`.
     pub bad: Rgba,
     /// Decisions.
     pub violet: Rgba,
+    /// Waybill's own hues, for the drop reasons and projects.
     pub orange: Rgba,
     pub blue: Rgba,
     pub teal: Rgba,
@@ -131,19 +105,19 @@ pub struct Palette {
 impl Default for Palette {
     fn default() -> Self {
         Palette {
-            panel: rgb(0x1e2024),
-            well: rgb(0x17191c),
-            tile: rgb(0x26292e),
-            tile_hover: rgb(0x2f3339),
-            border: rgb(0x363b43),
-            fg: rgb(0xc5c8c6),
-            bright: rgb(0xeceff4),
-            dim: rgb(0x7c838e),
-            accent: rgb(0x88c0d0),
-            ok: rgb(0xa3be8c),
-            warn: rgb(0xebcb8b),
-            bad: rgb(0xbf616a),
-            violet: rgb(0xb48ead),
+            panel: solid(shared::PANEL),
+            well: solid(shared::WELL),
+            tile: solid(shared::TILE),
+            tile_hover: solid(shared::TILE_HOVER),
+            border: solid(shared::BORDER),
+            fg: solid(shared::FG),
+            bright: solid(shared::BRIGHT),
+            dim: solid(shared::DIM),
+            accent: solid(shared::ACCENT),
+            ok: solid(shared::GO),
+            warn: solid(shared::CAUTION),
+            bad: solid(shared::STOP),
+            violet: solid(shared::VIOLET),
             orange: rgb(0xd08770),
             blue: rgb(0x81a1c1),
             teal: rgb(0x8fbcbb),
@@ -153,93 +127,30 @@ impl Default for Palette {
 }
 
 impl Palette {
-    pub fn from(bar: Option<&BarTheme>, cfg: &Config) -> Palette {
+    /// The shared palette, in the font `theme.font` names (the charts draw
+    /// their text in it too).
+    pub fn from_config(cfg: &Config) -> Palette {
         let mut p = Palette::default();
-        let mut font = cfg.theme.font.clone();
-        if let Some(t) = bar.filter(|_| cfg.theme.from == "waybar") {
-            // Only the bar's hue counts: a floating bar is often transparent.
-            let bg = t
-                .background
-                .as_deref()
-                .and_then(parse_color)
-                .map(|c| c.with_alpha(1.0));
-            let fg = t
-                .foreground
-                .as_deref()
-                .and_then(parse_color)
-                .map(|c| c.with_alpha(1.0));
-            let black = Rgba(0.0, 0.0, 0.0, 1.0);
-            if let Some(bg) = bg {
-                p.panel = bg.mix(black, 0.22);
-                p.well = bg.mix(black, 0.42);
-            }
-            if let Some(fg) = fg {
-                p.fg = fg;
-                p.bright = fg.mix(Rgba(1.0, 1.0, 1.0, 1.0), 0.55);
-                p.dim = fg.mix(p.panel, 0.48);
-                p.tile = p.panel.mix(fg, 0.055);
-                p.tile_hover = p.panel.mix(fg, 0.11);
-                p.border = p.panel.mix(fg, 0.14);
-            }
-            let named = |names: &[&str]| {
-                names
-                    .iter()
-                    .find_map(|n| t.colors.get(*n).and_then(|c| parse_color(c)))
-            };
-            for (names, slot) in [
-                (&["accent", "frost"][..], &mut p.accent),
-                (&["green"][..], &mut p.ok),
-                (&["yellow"][..], &mut p.warn),
-                (&["red"][..], &mut p.bad),
-                (&["purple", "magenta", "violet"][..], &mut p.violet),
-                (&["orange"][..], &mut p.orange),
-                (&["blue"][..], &mut p.blue),
-                (&["teal", "cyan"][..], &mut p.teal),
-            ] {
-                if let Some(c) = named(names) {
-                    *slot = c.with_alpha(1.0);
-                }
-            }
-            if font.is_none() {
-                font = t.font.clone();
-            }
-        }
-        if let Some(a) = cfg.theme.accent.as_deref().and_then(parse_color) {
-            p.accent = a;
-        }
-        if let Some(f) = font {
-            p.font = f.replace('"', "");
+        if let Some(f) = cfg.theme.font.as_deref().map(|f| f.replace('"', ""))
+            && !f.trim().is_empty()
+        {
+            p.font = f.trim().to_string();
         }
         p
     }
 
-    /// The tokens `style.css` is written against.
+    /// The colors the stylesheet adds to the shared `@ba_` tokens: the
+    /// board's opaque window and the drop reasons.
     pub fn css(&self) -> String {
         let mut out = String::new();
         for (name, c) in [
-            ("wb_panel", self.panel),
-            ("wb_well", self.well),
-            ("wb_tile", self.tile),
-            ("wb_tile_hover", self.tile_hover),
-            ("wb_border", self.border),
-            ("wb_fg", self.fg),
-            ("wb_bright", self.bright),
-            ("wb_dim", self.dim),
-            ("wb_accent", self.accent),
-            ("wb_ok", self.ok),
-            ("wb_warn", self.warn),
-            ("wb_bad", self.bad),
-            ("wb_violet", self.violet),
+            ("wb_window", self.panel),
             ("wb_wont", self.outcome(Outcome::Wont)),
             ("wb_invalid", self.outcome(Outcome::Invalid)),
             ("wb_duplicate", self.outcome(Outcome::Duplicate)),
         ] {
             out.push_str(&format!("@define-color {name} {};\n", c.css()));
         }
-        out.push_str(&format!(
-            "window.waybill {{ font-family: \"{}\", monospace; }}\n",
-            self.font
-        ));
         out
     }
 
@@ -278,40 +189,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn colors() {
-        assert_eq!(parse_color("#fff"), Some(Rgba(1.0, 1.0, 1.0, 1.0)));
-        assert_eq!(
-            parse_color("#282A2E").unwrap().css(),
-            "rgba(40, 42, 46, 1.000)"
+    fn the_shared_palette() {
+        let p = Palette::default();
+        assert_eq!(p.accent.hex(), shared::hex(shared::ACCENT));
+        assert_eq!(p.bad.hex(), shared::hex(shared::STOP));
+        assert_eq!(p.panel.3, 1.0, "the board's window is opaque");
+        assert!(
+            p.css()
+                .contains("@define-color wb_wont rgba(129, 161, 193, 1.000);")
         );
-        assert_eq!(parse_color("#282A2E").unwrap().hex(), "#282a2e");
-        assert_eq!(parse_color("rgba(10, 20, 30, 0.5)").unwrap().3, 0.5);
-        assert!(parse_color("teal").is_none());
     }
 
     #[test]
-    fn follows_the_bar() {
-        let t = crate::waybar::parse_style(
-            "@define-color frost #88C0D0;\n* { font-family: \"PragmataPro Liga\", monospace; }\n\
-             window#waybar { background: rgba(40, 42, 46, 0); color: #C5C8C6; }",
-        );
-        let p = Palette::from(Some(&t), &Config::default());
-        assert_eq!(p.font, "PragmataPro Liga");
-        assert_eq!(
-            p.panel.3, 1.0,
-            "a transparent bar still gives an opaque window"
-        );
-        assert!(
-            p.panel.0 < 40.0 / 255.0,
-            "the window sits darker than the bar"
-        );
-        assert!(
-            p.css()
-                .contains("@define-color wb_accent rgba(136, 192, 208, 1.000);")
-        );
+    fn the_font_is_the_configs() {
         let mut cfg = Config::default();
-        cfg.theme.from = "none".into();
-        assert_eq!(Palette::from(Some(&t), &cfg), Palette::default());
+        assert_eq!(Palette::from_config(&cfg).font, "monospace");
+        cfg.theme.font = Some("\"PragmataPro Liga\"".into());
+        assert_eq!(Palette::from_config(&cfg).font, "PragmataPro Liga");
+        cfg.theme.font = Some("  ".into());
+        assert_eq!(Palette::from_config(&cfg).font, "monospace");
     }
 
     #[test]

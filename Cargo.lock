@@ -976,6 +976,7 @@ name = "waybill-core"
 version = "0.2.0"
 dependencies = [
  "anyhow",
+ "bar-anchor",
  "libc",
  "serde",
  "serde_json",

@@ -54,11 +54,11 @@ const COLUMNS: [(Lane, &str, &str, &str); 5] = [
         "accent",
         "Nothing is waiting for an agent.",
     ),
-    (Lane::Doing, "Doing", "ok", "Nothing is started."),
+    (Lane::Doing, "Doing", "go", "Nothing is started."),
     (
         Lane::Yours,
         "Needs you",
-        "warn",
+        "caution",
         "Nothing needs your hands.",
     ),
     (
@@ -370,9 +370,9 @@ fn send(w: &impl IsA<gtk::Widget>, tx: &Tx, project: &str, trusted: bool) {
 /// The chip color for a verdict.
 pub fn verdict_class(v: Verdict) -> &'static str {
     match v {
-        Verdict::Send => "ok",
+        Verdict::Send => "go",
         Verdict::Picks | Verdict::Call => "violet",
-        Verdict::Hands => "warn",
+        Verdict::Hands => "caution",
         Verdict::Running => "accent",
         Verdict::Waiting => "plain",
     }
@@ -526,7 +526,7 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
         meta.append(&p);
     }
     if c.alarm {
-        meta.append(&chip("alarm", "bad"));
+        meta.append(&chip("alarm", "stop"));
     }
     if c.decision {
         meta.append(&chip("decision", "violet"));
@@ -538,7 +538,7 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
     match c.lane {
         Lane::Doing => {
             if c.yours {
-                meta.append(&chip("you", "warn"));
+                meta.append(&chip("you", "caution"));
             }
         }
         Lane::Done | Lane::Past => {
@@ -552,7 +552,7 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
         _ => {
             if !c.frees.is_empty() {
                 let (word, class) = if c.yours {
-                    ("frees", "warn")
+                    ("frees", "caution")
                 } else {
                     ("opens", "accent")
                 };
@@ -576,7 +576,7 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
         let hold = hbox(6);
         let state = c.hold.as_ref().map(|h| h.state);
         let stale = state == Some(HoldState::Stale);
-        let lamp = label("●", &["lamp", if stale { "bad" } else { "ok" }]);
+        let lamp = label("●", &["lamp", if stale { "stop" } else { "go" }]);
         if !stale {
             ui::beat(&lamp);
         }
@@ -595,7 +595,7 @@ pub fn card(s: &Snapshot, c: &Card, tx: &Tx) -> gtk::Button {
                     age => format!("held {age}"),
                 }
             ),
-            &["num", "small", if stale { "bad" } else { "ok" }],
+            &["num", "small", if stale { "stop" } else { "go" }],
         );
         l.set_ellipsize(gtk::pango::EllipsizeMode::End);
         hold.append(&l);

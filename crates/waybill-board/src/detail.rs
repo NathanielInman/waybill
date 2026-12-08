@@ -212,9 +212,9 @@ impl Detail {
             d.choosing.set(open);
             if let Some(b) = sh.borrow().upgrade() {
                 if open {
-                    b.add_css_class("on");
+                    b.add_css_class("active");
                 } else {
-                    b.remove_css_class("on");
+                    b.remove_css_class("active");
                 }
             }
             let mut keys = d.keys.borrow_mut();
@@ -397,7 +397,7 @@ impl Detail {
                     self.chooser(&offer, &uuid, &slot, &reasons)
                 };
                 if offer.on {
-                    b.add_css_class("on");
+                    b.add_css_class("active");
                 }
                 let decide = matches!(offer.group, "decide" | "headsup");
                 if decide {
@@ -453,12 +453,12 @@ impl Detail {
                 gone.map(|o| o.id()).unwrap_or("plain"),
             ),
             Lane::Ready => ("ready for an agent", "accent"),
-            Lane::Doing => ("started", "ok"),
-            Lane::Yours if c.blocked => ("yours, once the line reaches it", "warn"),
-            Lane::Yours => ("needs you", "warn"),
+            Lane::Doing => ("started", "go"),
+            Lane::Yours if c.blocked => ("yours, once the line reaches it", "caution"),
+            Lane::Yours => ("needs you", "caution"),
             Lane::Held => ("held by another task", "plain"),
             Lane::Parked => ("parked until later", "plain"),
-            Lane::Done | Lane::Past => ("finished", "ok"),
+            Lane::Done | Lane::Past => ("finished", "go"),
         };
         let facts = gtk::Grid::new();
         facts.set_column_spacing(14);
@@ -486,16 +486,16 @@ impl Detail {
         }
         if let Some(hold) = c.hold.as_ref().filter(|_| c.ended.is_none()) {
             let (text, class) = match hold.state {
-                HoldState::Held => (hold.who.clone(), "ok"),
+                HoldState::Held => (hold.who.clone(), "go"),
                 HoldState::Unclaimed => (
                     "nobody on record: started without a claim".to_string(),
                     "dim",
                 ),
                 HoldState::Stale if hold.who.is_empty() => (
                     "nobody: it was started before the last boot".to_string(),
-                    "bad",
+                    "stop",
                 ),
-                HoldState::Stale => (format!("nobody: {} is gone", hold.who), "bad"),
+                HoldState::Stale => (format!("nobody: {} is gone", hold.who), "stop"),
             };
             fact("held by", ui::wrapped(&text, &[class], 2).upcast());
         }
@@ -685,9 +685,9 @@ impl Detail {
                 let n = entry.text().chars().count();
                 count.set_label(&format!("{n} of {limit} characters"));
                 if n > limit {
-                    count.add_css_class("bad");
+                    count.add_css_class("stop");
                 } else {
-                    count.remove_css_class("bad");
+                    count.remove_css_class("stop");
                 }
             }
         };
@@ -837,7 +837,7 @@ impl Detail {
         for c in cards {
             let line = hbox(8);
             let lamp = if c.yours {
-                ("■", "warn")
+                ("■", "caution")
             } else {
                 ("●", "accent")
             };
@@ -893,7 +893,7 @@ fn render_note(text: &str) -> gtk::Box {
                 let line = hbox(8);
                 line.set_margin_start(depth as i32 * 16);
                 let (glyph, class) = match check {
-                    Some(true) => ("☑", "ok"),
+                    Some(true) => ("☑", "go"),
                     Some(false) => ("☐", "dim"),
                     None => ("•", "dim"),
                 };

@@ -165,7 +165,7 @@ fn draw(rows: &Rc<Rows>) {
         b.add_css_class("filter");
         b.add_css_class(class);
         if f == current {
-            b.add_css_class("on");
+            b.add_css_class("active");
         }
         let weak = Rc::downgrade(rows);
         b.connect_clicked(move |_| {
@@ -231,7 +231,7 @@ fn row(s: &Snapshot, e: &Event, tx: &Tx) -> gtk::Button {
     line.append(&time);
     // A plain visit needs no mark; a close and a ruling stand out.
     let (glyph, class) = match (e.kind, e.outcome) {
-        (Kind::Done, _) => ("✓", "ok"),
+        (Kind::Done, _) => ("✓", "go"),
         (Kind::Dropped, Some(o)) => (o.glyph(), o.id()),
         (Kind::Ruling, _) => ("◆", "violet"),
         _ => ("", "dim"),
@@ -257,7 +257,7 @@ fn row(s: &Snapshot, e: &Event, tx: &Tx) -> gtk::Button {
     title.set_hexpand(true);
     head.append(&title);
     if e.kind == Kind::Done {
-        head.append(&chip("finished", "ok"));
+        head.append(&chip("finished", "go"));
     } else if let (Kind::Dropped, Some(o)) = (e.kind, e.outcome) {
         head.append(&ui::outcome(o));
     } else if e.kind == Kind::Ruling {

@@ -1,12 +1,12 @@
-//! Startup: styles, the thread that reads the task list, and the file
+//! Startup: the look, the thread that reads the task list, and the file
 //! watches that reread it when the database changes and restyle the board
-//! when the bar's stylesheet or Waybill's config does.
+//! when Waybill's config does.
 
 use crate::shell::{Msg, Shell, World};
 use crate::theme::Palette;
 use crate::views::Tab;
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gio, glib};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -16,7 +16,8 @@ use waybill_core::clock::{self, Zone};
 use waybill_core::config::Config;
 use waybill_core::model::Snapshot;
 
-const DEFAULT_CSS: &str = include_str!("style.css");
+/// Waybill's own rules, over the drawers' shared look.
+const STYLE: &str = include_str!("style.css");
 
 const HELP: &str = "\
 waybill-board: the Waybill window
@@ -39,41 +40,30 @@ For screenshots and checking a layout without a desktop:
   --size <width>x<height>";
 
 thread_local! {
-    static THEME: RefCell<Option<gtk::CssProvider>> = const { RefCell::new(None) };
-    static USER: RefCell<Option<gtk::CssProvider>> = const { RefCell::new(None) };
     static WATCHES: RefCell<Vec<gio::FileMonitor>> = const { RefCell::new(Vec::new()) };
 }
 
-fn provider(
-    slot: &'static std::thread::LocalKey<RefCell<Option<gtk::CssProvider>>>,
-    priority: u32,
-) -> Option<gtk::CssProvider> {
-    let display = gdk::Display::default()?;
-    Some(slot.with(|s| {
-        s.borrow_mut()
-            .get_or_insert_with(|| {
-                let p = gtk::CssProvider::new();
-                gtk::style_context_add_provider_for_display(&display, &p, priority);
-                p
-            })
-            .clone()
-    }))
+/// Gives `window` the drawers' shared look (bar-anchor's palette and base
+/// stylesheet, then Waybill's rules, then the user's style.css files) and
+/// the font `theme.font` names. Once per process.
+pub fn install_look(window: &impl IsA<gtk::Window>) {
+    let (cfg, _) = Config::load();
+    let palette = Palette::from_config(&cfg);
+    bar_anchor::look::install(
+        window,
+        "waybill",
+        &format!("{}{STYLE}", palette.css()),
+        Some(waybill_core::paths::style_file()),
+    );
+    bar_anchor::look::set_font(cfg.theme.font.as_deref());
+    crate::theme::set_current(palette);
 }
 
-/// Builds the palette (built-in, then the bar's look) and loads it with the
-/// stylesheet, then the user's own stylesheet over both.
-pub fn apply_styles() {
+/// The config changed: its font, for the widgets and the charts.
+pub fn restyle() {
     let (cfg, _) = Config::load();
-    let bar = waybill_core::waybar::load_theme();
-    let palette = Palette::from(bar.as_ref(), &cfg);
-    if let Some(p) = provider(&THEME, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION) {
-        p.load_from_string(&format!("{}{DEFAULT_CSS}", palette.css()));
-    }
-    crate::theme::set_current(palette);
-    if let Some(p) = provider(&USER, gtk::STYLE_PROVIDER_PRIORITY_USER) {
-        let user = std::fs::read_to_string(waybill_core::paths::style_file()).unwrap_or_default();
-        p.load_from_string(&user);
-    }
+    bar_anchor::look::set_font(cfg.theme.font.as_deref());
+    crate::theme::set_current(Palette::from_config(&cfg));
 }
 
 fn watch(path: PathBuf, folder: bool, on_change: impl Fn() + 'static) {
@@ -300,7 +290,6 @@ pub fn main() -> glib::ExitCode {
         if shot.is_some() {
             crate::charts::STILL.store(true, Ordering::Relaxed);
         }
-        apply_styles();
         let (cfg, problem) = Config::load();
         if let Some(p) = problem {
             eprintln!("waybill-board: config ignored: {p}");
@@ -391,6 +380,13 @@ pub fn main() -> glib::ExitCode {
             }
             Face::Board(shell)
         };
+        match &face {
+            Face::Board(shell) => {
+                shell.window.add_css_class("board-window");
+                install_look(&shell.window);
+            }
+            Face::Drawer(d) => install_look(d.window()),
+        }
 
         let quiet = Arc::new(AtomicI64::new(0));
         if shot.is_none() {
@@ -403,16 +399,10 @@ pub fn main() -> glib::ExitCode {
                     }
                 });
             }
-            for path in [
-                waybill_core::waybar::style_path(),
-                waybill_core::paths::style_file(),
-                waybill_core::paths::config_file(),
-            ] {
-                let tx = tx.clone();
-                watch(path, false, move || {
-                    let _ = tx.send_blocking(Msg::Restyle);
-                });
-            }
+            let tx = tx.clone();
+            watch(waybill_core::paths::config_file(), false, move || {
+                let _ = tx.send_blocking(Msg::Restyle);
+            });
         }
         let loader_tx = tx.clone();
         std::thread::spawn(move || {

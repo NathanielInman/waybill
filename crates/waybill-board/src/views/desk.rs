@@ -277,9 +277,9 @@ fn row(s: &Snapshot, c: &Card, most: usize, tx: &Tx) -> gtk::Button {
     mark.set_size_request(64, -1);
     mark.set_valign(gtk::Align::Center);
     if !c.frees.is_empty() {
-        let n = label(&c.frees.len().to_string(), &["big", "num", "warn"]);
+        let n = label(&c.frees.len().to_string(), &["big", "num", "caution"]);
         n.set_xalign(0.5);
-        let w = label("frees", &["small", "warn"]);
+        let w = label("frees", &["small", "caution"]);
         w.set_xalign(0.5);
         mark.append(&n);
         mark.append(&w);
@@ -287,7 +287,7 @@ fn row(s: &Snapshot, c: &Card, most: usize, tx: &Tx) -> gtk::Button {
         let glyph = if c.decision { "◆" } else { "■" };
         let l = label(
             glyph,
-            &["glyph", if c.decision { "violet" } else { "warn" }],
+            &["glyph", if c.decision { "violet" } else { "caution" }],
         );
         l.set_xalign(0.5);
         mark.append(&l);

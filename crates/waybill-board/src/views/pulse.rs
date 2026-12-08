@@ -330,7 +330,7 @@ impl PulseView {
                 } else {
                     String::new()
                 },
-                &["num", "small", if rate >= 25 { "warn" } else { "dim" }],
+                &["num", "small", if rate >= 25 { "caution" } else { "dim" }],
             );
             drop_rate.set_size_request(86, -1);
             drop_rate.set_xalign(1.0);
