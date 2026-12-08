@@ -63,9 +63,13 @@ jobs:
       - name: Format
         if: runner.os == 'Linux'
         run: cargo fmt --all -- --check
+      # gtk4-layer-shell, GTK 4 and broadway's daemon (libgtk-4-bin) for the
+      # board's drawing check; it points pkg-config at them for the job.
       - name: Linux libraries
         if: runner.os == 'Linux'
-        run: .github/scripts/gtk4-layer-shell.sh
+        uses: NathanielInman/bar-anchor/.github/actions/gtk4-layer-shell@v0.4.0
+        with:
+          packages: libgtk-4-bin
       # Taskwarrior 3, so the end-to-end tests (claims included) run here
       # too. Windows has no Taskwarrior package; those tests skip there, and
       # nowhere else.
@@ -79,16 +83,10 @@ jobs:
           HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install task
       - name: Build
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo build --workspace --locked
       - name: Test
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo test --workspace --locked
       - name: Clippy
-        env:
-          PKG_CONFIG_PATH: /usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/local/lib/pkgconfig
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Board
         if: runner.os == 'Linux'

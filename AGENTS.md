@@ -48,16 +48,18 @@ for whatever you change.
 `cargo build --workspace --locked`, `cargo test --workspace --locked`,
 `cargo clippy --workspace --all-targets -- -D warnings` and
 `cargo fmt --all -- --check`. CI runs all four. The board needs GTK 4.12 or
-newer and gtk4-layer-shell (`.github/scripts/gtk4-layer-shell.sh` is how CI
-gets it). The end-to-end tests need Taskwarrior 3 and skip without it, except
+newer and gtk4-layer-shell (bar-anchor's `gtk4-layer-shell` action is how
+CI gets it). The end-to-end tests need Taskwarrior 3 and skip without it, except
 in CI, where a skip outside Windows is a failure
 (`.github/scripts/taskwarrior.sh` is how Linux gets it there).
 
 A release is a `chore: release X.Y.Z` commit that moves the version in
 `Cargo.toml`, `Cargo.lock`, `packaging/aur/PKGBUILD` and
 `android/app/build.gradle.kts` (its `versionCode` too), and a tag `vX.Y.Z` on
-it. `release.yml` checks the tag against all of them, runs the tests, builds
-the binaries and publishes them. The APK is built here and added with
+it. `release.yml` checks the tag against all of them and runs the tests,
+then calls the release every drawer app shares (bar-anchor's
+`.github/workflows/release.yml`), which builds the binaries and publishes
+them. The APK is built here and added with
 `gh release upload`, because an upgrade on a phone must be signed with the
 same key as the install.
 
@@ -153,12 +155,21 @@ The suite targets Linux, Windows and macOS. `platforms` in
 what a port still owes; CI and the pre-push hook hold it to `platforms`.
 
 - Turn the hook on once per clone: `git config core.hooksPath .githooks`.
-  Before a push it checks formatting and runs clippy for every platform
-  listed, this machine's own included (needs `rustup target add x86_64-pc-windows-gnu
-  aarch64-apple-darwin` and, for ring's C code, `mingw-w64-gcc` and
-  `clang`; the macOS check builds ring with the stand-in headers in
-  `.githooks/macos-headers`). A failure there is a broken build on
-  that platform: fix it, don't push past it with `--no-verify`.
+  `.githooks/pre-push` is a verbatim copy of bar-anchor's `tools/pre-push`:
+  change it there and copy it here. Before a push it checks formatting and
+  runs clippy for every platform listed, this machine's own included (needs
+  `rustup target add x86_64-pc-windows-gnu aarch64-apple-darwin` and, for
+  ring's C code, `mingw-w64-gcc` and `clang`). The macOS check builds ring
+  with clang and the stand-in headers in `.githooks/macos-headers`, which
+  the shared hook does not set up: export them first, from the repo root,
+
+  ```sh
+  export CC_aarch64_apple_darwin=clang
+  export CFLAGS_aarch64_apple_darwin="--target=arm64-apple-macos11 -ffreestanding -I$PWD/.githooks/macos-headers"
+  ```
+
+  A failure there is a broken build on that platform: fix it, don't push
+  past it with `--no-verify`.
 - Code for one platform goes behind `#[cfg(...)]`, helpers included: a
   function only Linux calls is dead code on Windows, and `-D warnings` fails
   the build there.
