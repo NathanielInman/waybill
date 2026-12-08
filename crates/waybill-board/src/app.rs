@@ -359,15 +359,12 @@ pub fn main() -> glib::ExitCode {
                     Err(e) => eprintln!("waybill-board: {e}"),
                 }
             }
-            // Asking a display that is not Wayland makes the library complain.
-            let wayland = gdk::Display::default().is_some_and(|d| d.backend().is_wayland());
-            let layer = shot.is_none() && wayland && gtk4_layer_shell::is_supported();
             Face::Drawer(crate::drawer::Drawer::new(
                 app,
                 tx.clone(),
                 world,
                 wake.clone(),
-                layer,
+                shot.is_some(),
             ))
         } else {
             let shell = Shell::new(app, tx.clone(), world, wake.clone(), size);

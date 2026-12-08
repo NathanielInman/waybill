@@ -28,7 +28,8 @@ for whatever you change.
   buttons come from `say::offers`), `drawer.rs` is the layer-shell drawer,
   and everything drawn with cairo is in `charts.rs`. `theme.rs` holds the
   core's palette for the drawing thread; it feeds both the CSS and the
-  charts. `anim.rs` and `stage.rs` came from Tablet's board.
+  charts. The drawer's window, placing and motion are bar-anchor's
+  `drawer::Drawer`.
 - `android/`: the Android app (Kotlin, Compose). It decides nothing: it
   draws the `Screen` that `wire.rs` builds and sends back the words
   `say::parse` reads. `Wire.kt` mirrors the wire, `ui/` holds one file per

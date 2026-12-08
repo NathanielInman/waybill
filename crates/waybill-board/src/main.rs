@@ -12,8 +12,6 @@ fn main() {
 
 #[cfg(target_os = "linux")]
 #[cfg(target_os = "linux")]
-mod anim;
-#[cfg(target_os = "linux")]
 mod app;
 #[cfg(target_os = "linux")]
 mod charts;
@@ -24,8 +22,6 @@ mod drawer;
 #[cfg(target_os = "linux")]
 #[cfg(target_os = "linux")]
 mod shell;
-#[cfg(target_os = "linux")]
-mod stage;
 #[cfg(target_os = "linux")]
 mod theme;
 #[cfg(target_os = "linux")]
