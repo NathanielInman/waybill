@@ -2,15 +2,16 @@
 //! What waits on the user, what it frees, and decisions answered in one
 //! click, without going to the board.
 
-use crate::charts::{self, Canvas};
 use crate::shell::{Msg, World};
-use crate::theme::{self, Rgba};
+use crate::theme;
 use crate::ui::{self, chip, hbox, label, vbox};
 use crate::views::Tx;
 use bar_anchor::Anchor;
 use bar_anchor::drawer::{self as shelf, Close, Opening, ToggleAction};
+use bar_anchor::keys::{self, Nav, NavKeys};
+use bar_anchor::widgets::{Header, Notice, Spark, Status, Tone};
+use gtk::glib;
 use gtk::prelude::*;
-use gtk::{gdk, glib};
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -22,19 +23,21 @@ use waybill_core::plan;
 use waybill_core::say::{self, Action};
 
 const WIDTH: f64 = 460.0;
+/// How many days the sparkline shows.
+const SPARK_DAYS: usize = 14;
 /// How often the list is read again while the drawer is open.
 const REREAD: Duration = Duration::from_secs(60);
 
 pub struct Drawer {
     /// The layer surface, its placing, its motion and the click outside.
     shelf: Rc<shelf::Drawer>,
-    lamp: gtk::Label,
-    counts: gtk::Label,
+    header: Header,
     headline: gtk::Label,
     list: gtk::Box,
-    spark: charts::Spark,
+    spark: Spark,
     today: gtk::Label,
-    said: gtk::Label,
+    /// What the last action said, for a few seconds.
+    said: Notice,
     snap: RefCell<Rc<Snapshot>>,
     world: Rc<World>,
     tx: Tx,
@@ -66,18 +69,14 @@ impl Drawer {
     ) -> Rc<Drawer> {
         let panel = vbox(10);
         panel.add_css_class("panel");
-        let header = hbox(10);
-        let lamp = label("●", &["lamp", "go", "brand-lamp"]);
-        header.append(&lamp);
-        header.append(&label("WAYBILL", &["brand"]));
-        let counts = label("", &["dim", "small"]);
-        counts.set_hexpand(true);
-        counts.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        header.append(&counts);
+        // The lamp, the name over the roster's tally, and the way to the
+        // board.
+        let header = Header::new("WAYBILL");
         let board = gtk::Button::with_label("Open the board");
         board.add_css_class("act");
-        header.append(&board);
-        panel.append(&header);
+        board.set_valign(gtk::Align::Center);
+        header.root.append(&board);
+        panel.append(&header.root);
 
         let headline = ui::wrapped("", &["headline"], 3);
         panel.append(&headline);
@@ -92,20 +91,20 @@ impl Drawer {
 
         let tile = hbox(12);
         tile.add_css_class("tile");
-        let spark = Canvas::new(
-            150,
-            30,
-            (vec![], theme::current().ok),
-            |f, d: &(Vec<f32>, Rgba)| charts::spark(f, &d.0, d.1),
-        );
-        spark.area.set_valign(gtk::Align::Center);
+        // Finished per day, two weeks.
+        let spark = Spark::new(30);
+        spark.set_status(Status::Go);
+        spark.set_slots(SPARK_DAYS);
+        let area = spark.widget();
+        area.set_hexpand(false);
+        area.set_content_width(150);
+        area.set_valign(gtk::Align::Center);
         let today = ui::wrapped("", &["small"], 2);
-        tile.append(&spark.area);
+        tile.append(area);
         tile.append(&today);
         panel.append(&tile);
-        let said = label("", &["toast", "small"]);
-        said.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        panel.append(&said);
+        let said = Notice::new();
+        panel.append(said.widget());
 
         // A screenshot is a plain window the panel is centered in, as tall
         // as the window lets it be, and leaves the other apps' drawers alone.
@@ -120,8 +119,7 @@ impl Drawer {
         let shelf = shelf::Drawer::new(app, &panel, options);
         let d = Rc::new(Drawer {
             shelf,
-            lamp,
-            counts,
+            header,
             headline,
             list,
             spark,
@@ -139,7 +137,7 @@ impl Drawer {
             }
             // What the last action said belongs to that opening.
             if let Some(d) = w.upgrade() {
-                d.said.set_label("");
+                d.said.end_flash();
             }
         });
         // While it is open, the list is read again each minute so "held
@@ -155,10 +153,11 @@ impl Drawer {
                 d.shelf.close(Close::Asked);
             }
         });
-        let keys = gtk::EventControllerKey::new();
+        // The shared keys: Esc closes. The drawer has no tabs, no filter
+        // and no letters of its own.
         let w = Rc::downgrade(&d);
-        keys.connect_key_pressed(move |_, key, _, _| {
-            if key == gdk::Key::Escape
+        keys::attach(d.shelf.window(), move |press| {
+            if press.nav(NavKeys::default()) == Some(Nav::Close)
                 && let Some(d) = w.upgrade()
             {
                 d.shelf.close(Close::Escape);
@@ -166,7 +165,6 @@ impl Drawer {
             }
             glib::Propagation::Proceed
         });
-        d.shelf.window().add_controller(keys);
         d
     }
 
@@ -210,14 +208,8 @@ impl Drawer {
             Msg::Do(action) | Msg::Submit(action, _) => self.act(action),
             Msg::Did(result, _) => {
                 match result {
-                    Ok(said) => {
-                        self.said.remove_css_class("error");
-                        self.said.set_label(&said);
-                    }
-                    Err(e) => {
-                        self.said.add_css_class("error");
-                        self.said.set_label(&e);
-                    }
+                    Ok(said) => self.said.flash(&said, Tone::Info, Tone::Info.lasts()),
+                    Err(e) => self.said.flash(&e, Tone::Error, Tone::Error.lasts()),
                 }
                 let _ = self.wake.send(());
             }
@@ -237,9 +229,8 @@ impl Drawer {
 
     fn act(&self, action: Action) {
         let Some(desk) = self.world.desk.clone() else {
-            self.said.add_css_class("error");
-            self.said
-                .set_label("This list is read-only here; nothing was written.");
+            let why = "This list is read-only here; nothing was written.";
+            self.said.flash(why, Tone::Error, Tone::Error.lasts());
             return;
         };
         let tx = self.tx.clone();
@@ -253,20 +244,13 @@ impl Drawer {
         let s = self.snap.borrow().clone();
         let pal = theme::current();
         let p = &s.pulse;
-        for c in ["go", "caution", "stop"] {
-            self.lamp.remove_css_class(c);
-        }
         let lamp = waybill_core::lamp::lamp(&s);
-        self.lamp.add_css_class(match lamp.state {
-            waybill_core::lamp::State::Calm => "go",
-            waybill_core::lamp::State::NeedsYou => "caution",
-            waybill_core::lamp::State::Alarm => "stop",
-            waybill_core::lamp::State::Error => "stop",
-        });
+        self.header.set_tone(ui::lamp_status(lamp.state), "");
         // What the roster would say: where an agent can go, and what waits.
         let roster = plan::roster(&s);
-        self.counts.set_label(&roster.tally());
-        self.counts
+        self.header.set_sub(&roster.tally());
+        self.header
+            .sub
             .set_tooltip_text(waybill_core::lamp::send_line(&s).as_deref());
         let head = plan::headline(&s);
         let mut text = match &s.error {
@@ -336,14 +320,13 @@ impl Drawer {
         }
 
         let n = p.days.len();
-        self.spark.set((
-            p.days
-                .iter()
-                .skip(n.saturating_sub(14))
-                .map(|d| d.done as f32)
-                .collect(),
-            pal.ok,
-        ));
+        let done: Vec<f64> = p
+            .days
+            .iter()
+            .skip(n.saturating_sub(SPARK_DAYS))
+            .map(|d| d.done as f64)
+            .collect();
+        self.spark.set(&done, None);
         let dropped = match p.dropped_week.total() {
             0 => String::new(),
             n => format!(" {n} dropped."),
@@ -395,7 +378,6 @@ impl Drawer {
     fn show(self: &Rc<Self>, anchor: Option<Anchor>) {
         let opening = self.shelf.open(anchor, |_| self.render());
         if opening == Opening::Fresh {
-            self.spark.play();
             // What was read while it was closed may be minutes old.
             let _ = self.wake.send(());
         }

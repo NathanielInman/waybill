@@ -239,7 +239,9 @@ Open a card and the pane shows what you can do, each button with its key:
 | `a` `b` `c` | On a decision: choose another option. `o` writes your own ruling |
 
 On the Board with no card open, `p` swaps between the projects and the
-lanes, and `g` copies the go line of the first project to send. `1` to `5` change the view, `n`
+lanes, and `g` copies the go line of the first project to send. `1` to `5`
+change the view, and `Tab` and `Shift+Tab` step through the views (from a
+field too, as in every drawer of the suite); `n`
 starts a new task and `/` goes to the line
 at the bottom. Type there to find a card, or with a card open say what to do:
 `high`, `mine`, `hand to agent`, `wait until friday`,
@@ -263,7 +265,8 @@ been work can still be dropped from its pane; it keeps the day it closed.
 
 `Esc` closes the innermost thing open: it leaves the line, a note you are
 editing or the new-task form first, then closes the card, and with nothing
-open closes the board (right-click the lamp to bring it back).
+open closes the board (right-click the lamp to bring it back). The letters
+never act with Ctrl, Alt or Super held, and holding one acts once.
 
 What you write is signed. A visit typed on the board is logged as
 "Nate: ...", the same way an agent records something you told it.

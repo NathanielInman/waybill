@@ -30,7 +30,7 @@ window.waybill.board-window { background: @wb_window; }
   padding: 0 5px;
 }
 
-.notice {
+.banner {
   margin: 0 18px 10px 18px;
   padding: 10px 14px;
   border-radius: 10px;

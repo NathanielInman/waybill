@@ -27,14 +27,15 @@ from pathlib import Path
 W, H = 1200, 660
 T = 13  # loop seconds
 
-# Nord, matching the Platform waybar and the siblings' heroes.
+# Nord, matching the Platform waybar and the siblings' heroes; the drawer's
+# colors are bar-anchor's shared palette (src/palette.rs there).
 BG0, BG1 = "#14171c", "#0d0f12"
 PILL, PILL_LINE, PILL_ON = "#24262a", "#3a404d", "#3c4651"
 BAR_FG, BRIGHT, BAR_DIM = "#c5c8c6", "#d8dee9", "#616e88"
 PANEL, PANEL_LINE, WELL = "#1e2024", "#41464e", "#15171a"
-TILE, TILE_LINE, HOVER = "#25282c", "#2f3237", "#33373d"
-FG, DIM, IDLE = "#c5c8c6", "#7c838e", "#555b64"
-FROST, GO, AMBER, ORANGE, RED, PURPLE = "#88c0d0", "#a3be8c", "#ebcb8b", "#d08770", "#bf616a", "#b48ead"
+TILE, TILE_LINE, HOVER = "#2a2d32", "#41464e", "#33373d"
+FG, DIM, IDLE = "#c5c8c6", "#9ea6b2", "#555b64"
+FROST, GO, AMBER, ORANGE, RED, PURPLE = "#88c0d0", "#a3be8c", "#ebcb8b", "#d08770", "#ea858e", "#b48ead"
 TEAL, BLUE = "#8fbcbb", "#81a1c1"
 FONT = "JetBrains Mono, DejaVu Sans Mono, Menlo, Consolas, monospace"
 
@@ -131,7 +132,7 @@ DRAWER_W = 460  # drawer.rs WIDTH
 P = 15  # the panel's border and padding
 IW = DRAWER_W - 2 * P
 GAP = 10  # between the panel's rows
-HEADER_H, ROW_H, OPT_H, TILE_H, SAID_H = 28, 46, 26, 56, 14
+HEADER_H, ROW_H, OPT_H, TILE_H, SAID_H = 34, 46, 26, 56, 14
 HEAD_SIZE, HEAD_COLS = 15.5, 44
 
 
@@ -186,12 +187,13 @@ def draw_drawer(d):
     o.append(f'<rect width="{DRAWER_W}" height="{h}" rx="16" fill="{PANEL}" stroke="{PANEL_LINE}" filter="url(#shadow)"/>')
     color = AMBER if d.lamp == "needs" else GO
     y = P
-    o.append(f'<circle cx="{P + 5}" cy="{y + 14}" r="4.5" fill="{color}"/>')
-    o.append(tx(P + 20, y + 18.5, "WAYBILL", 12.5, BRIGHT, 700, spacing=3))
-    o.append(tx(P + 108, y + 18.5, d.counts, 11.5, DIM))
+    # bar-anchor's Header: the lamp, the name over the roster's tally.
+    o.append(f'<circle cx="{P + 5}" cy="{y + HEADER_H / 2}" r="4.5" fill="{color}"/>')
+    o.append(tx(P + 20, y + 13, "WAYBILL", 12, BRIGHT, 700, spacing=2))
+    o.append(tx(P + 20, y + 29, d.counts, 11, DIM))
     bw = text_w("Open the board", 12) + 22
-    o.append(f'<rect x="{P + IW - bw:.1f}" y="{y + 1.5}" width="{bw:.1f}" height="{HEADER_H - 3}" rx="8" fill="{HOVER}" fill-opacity=".55" stroke="{PANEL_LINE}"/>')
-    o.append(tx(P + IW - bw / 2, y + 18.5, "Open the board", 12, FG, 400, "middle"))
+    o.append(f'<rect x="{P + IW - bw:.1f}" y="{y + 4}" width="{bw:.1f}" height="{HEADER_H - 8}" rx="8" fill="{HOVER}" fill-opacity=".55" stroke="{PANEL_LINE}"/>')
+    o.append(tx(P + IW - bw / 2, y + 21.5, "Open the board", 12, FG, 400, "middle"))
     spots["board"] = (P + IW - bw, y, bw, HEADER_H)
     y += HEADER_H + GAP
     # The headline: what waits in white, what it holds up in amber.
@@ -231,18 +233,16 @@ def draw_drawer(d):
     sx, sy, sw, sh = P + 14, y + 13, 150, 30
     top = max(d.spark) or 1
     pts = [(sx + sw * i / (len(d.spark) - 1), sy + sh - sh * v / top) for i, v in enumerate(d.spark)]
-    path = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
-    for (px, py), (qx, qy) in zip(pts, pts[1:]):
-        mx = (px + qx) / 2
-        path += f" C{mx:.1f},{py:.1f} {mx:.1f},{qy:.1f} {qx:.1f},{qy:.1f}"
+    # bar-anchor's Spark: a line over a faint fill, a dot at the newest day.
+    path = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}" + "".join(f" L{px:.1f},{py:.1f}" for px, py in pts[1:])
     o.append(f'<path d="{path} L{pts[-1][0]:.1f},{sy + sh} L{sx},{sy + sh} Z" fill="{GO}" fill-opacity=".16"/>')
-    o.append(f'<path d="{path}" fill="none" stroke="{GO}" stroke-width="1.6"/>')
-    o.append(f'<circle cx="{pts[-1][0]:.1f}" cy="{pts[-1][1]:.1f}" r="2.4" fill="{GO}"/>')
+    o.append(f'<path d="{path}" fill="none" stroke="{GO}" stroke-width="1.5"/>')
+    o.append(f'<circle cx="{pts[-1][0] - 1.5:.1f}" cy="{pts[-1][1]:.1f}" r="2.2" fill="{GO}"/>')
     for k, line in enumerate(textwrap.wrap(d.week, 30)):
         o.append(tx(sx + sw + 16, y + 24 + k * 15, line, 11.5, FG))
     y += TILE_H
     if d.said:
-        o.append(tx(P + 2, y + GAP + 10, d.said, 11.5, GO))
+        o.append(tx(P + 2, y + GAP + 10, d.said, 11, DIM))
     return "".join(o), h, spots
 
 

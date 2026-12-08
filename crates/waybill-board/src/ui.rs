@@ -10,14 +10,7 @@ pub fn esc(s: &str) -> String {
     glib::markup_escape_text(s).to_string()
 }
 
-pub fn label(text: &str, classes: &[&str]) -> gtk::Label {
-    let l = gtk::Label::new(Some(text));
-    l.set_xalign(0.0);
-    for c in classes {
-        l.add_css_class(c);
-    }
-    l
-}
+pub use bar_anchor::widgets::{clear, label};
 
 pub fn markup(text: &str, classes: &[&str]) -> gtk::Label {
     let l = label("", classes);
@@ -25,13 +18,10 @@ pub fn markup(text: &str, classes: &[&str]) -> gtk::Label {
     l
 }
 
-/// A label that wraps to at most `lines` lines, then ends in an ellipsis.
+/// A label that wraps to at most `lines` lines, then ends in an ellipsis,
+/// and takes the width there is.
 pub fn wrapped(text: &str, classes: &[&str], lines: i32) -> gtk::Label {
-    let l = label(text, classes);
-    l.set_wrap(true);
-    l.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    l.set_lines(lines);
-    l.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let l = bar_anchor::widgets::wrapped(text, classes, Some(lines));
     l.set_hexpand(true);
     l
 }
@@ -44,9 +34,14 @@ pub fn vbox(spacing: i32) -> gtk::Box {
     gtk::Box::new(gtk::Orientation::Vertical, spacing)
 }
 
-pub fn clear(b: &gtk::Box) {
-    while let Some(c) = b.first_child() {
-        b.remove(&c);
+/// The lamp's state as the shared status a lamp shows.
+pub fn lamp_status(state: waybill_core::lamp::State) -> bar_anchor::widgets::Status {
+    use bar_anchor::widgets::Status;
+    use waybill_core::lamp::State;
+    match state {
+        State::Calm => Status::Go,
+        State::NeedsYou => Status::Caution,
+        State::Alarm | State::Error => Status::Stop,
     }
 }
 

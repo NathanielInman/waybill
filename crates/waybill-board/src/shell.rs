@@ -2,9 +2,8 @@
 //! pane sliding in from the right, and a footer with what the view is for,
 //! what just happened and the `/` line.
 
-use crate::charts::{self, Canvas};
+use crate::charts;
 use crate::detail::Detail;
-use crate::theme::{self, Rgba};
 use crate::ui::{self, hbox, label, vbox};
 use crate::views::board::BoardView;
 use crate::views::desk::DeskView;
@@ -12,6 +11,8 @@ use crate::views::lines::LinesView;
 use crate::views::log::LogView;
 use crate::views::pulse::PulseView;
 use crate::views::{Tab, Tx};
+use bar_anchor::keys::{self, Nav, NavKeys, Press};
+use bar_anchor::widgets::{Notice, Spark, Status, Tone, set_status};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use std::cell::{Cell, RefCell};
@@ -90,6 +91,9 @@ impl World {
 
 type Run = Rc<dyn Fn()>;
 
+/// How many days the header's sparkline shows.
+const SPARK_DAYS: usize = 14;
+
 /// How long after a card opens before Enter takes its pick.
 const PICK_REST: Duration = Duration::from_millis(500);
 
@@ -108,11 +112,12 @@ pub struct Shell {
     lamp: gtk::Label,
     counts: gtk::Label,
     today: gtk::Label,
-    spark: charts::Spark,
-    notice: gtk::Label,
+    spark: Spark,
+    /// Why the list could not be read, across the top.
+    banner: gtk::Label,
     question: gtk::Label,
-    toast: gtk::Label,
-    toast_timer: Rc<RefCell<Option<glib::SourceId>>>,
+    /// What the last action said, for a few seconds.
+    toast: Notice,
     line: gtk::Entry,
     found: gtk::Popover,
     found_list: gtk::Box,
@@ -167,7 +172,7 @@ impl Shell {
         header.add_css_class("header");
         let brand = hbox(10);
         brand.set_hexpand(true);
-        let lamp = label("●", &["lamp", "go", "brand-lamp"]);
+        let lamp = label("●", &["lamp", "go"]);
         brand.append(&lamp);
         brand.append(&label("WAYBILL", &["brand"]));
         let counts = label("", &["dim"]);
@@ -195,17 +200,15 @@ impl Shell {
         let ends = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
         ends.add_widget(&brand);
         ends.add_widget(&right);
-        let spark = Canvas::new(
-            84,
-            22,
-            (vec![], theme::current().ok),
-            |f, d: &(Vec<f32>, Rgba)| charts::spark(f, &d.0, d.1),
-        );
-        spark.area.set_valign(gtk::Align::Center);
-        spark
-            .area
-            .set_tooltip_text(Some("Finished per day, two weeks"));
-        right.append(&spark.area);
+        let spark = Spark::new(22);
+        spark.set_status(Status::Go);
+        spark.set_slots(SPARK_DAYS);
+        let area = spark.widget();
+        area.set_hexpand(false);
+        area.set_content_width(84);
+        area.set_valign(gtk::Align::Center);
+        area.set_tooltip_text(Some("Finished per day, two weeks"));
+        right.append(area);
         let today = label("", &["dim", "num"]);
         today.set_ellipsize(gtk::pango::EllipsizeMode::End);
         right.append(&today);
@@ -219,9 +222,9 @@ impl Shell {
         header.append(&right);
         page.append(&header);
 
-        let notice = ui::wrapped("", &["notice"], 4);
-        notice.set_visible(false);
-        page.append(&notice);
+        let banner = ui::wrapped("", &["banner"], 4);
+        banner.set_visible(false);
+        page.append(&banner);
 
         let stack = gtk::Stack::new();
         stack.set_transition_type(gtk::StackTransitionType::Crossfade);
@@ -261,17 +264,23 @@ impl Shell {
         let question = label("", &["question"]);
         question.set_ellipsize(gtk::pango::EllipsizeMode::End);
         footer.append(&question);
-        let toast = label("", &["toast"]);
-        toast.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        toast.set_hexpand(true);
-        toast.set_xalign(1.0);
-        footer.append(&toast);
+        // The toast hides while it has nothing to say; its room stays.
+        let toast = Notice::new();
+        let said = toast.widget();
+        said.set_wrap(false);
+        said.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        said.set_hexpand(true);
+        said.set_xalign(1.0);
+        let room = hbox(0);
+        room.set_hexpand(true);
+        room.append(said);
+        footer.append(&room);
         let line = gtk::Entry::new();
         line.add_css_class("prompt");
         line.set_width_chars(34);
         line.set_placeholder_text(Some("/  find a card, or say what to do"));
         footer.append(&line);
-        for (key, what) in [("1 to 5", "views"), ("Esc", "close")] {
+        for (key, what) in [("Tab", "views"), ("Esc", "close")] {
             let hint = hbox(6);
             hint.append(&label(key, &["key"]));
             hint.append(&label(what, &["dim"]));
@@ -306,10 +315,9 @@ impl Shell {
             counts,
             today,
             spark,
-            notice,
+            banner,
             question,
             toast,
-            toast_timer: Rc::new(RefCell::new(None)),
             line,
             found,
             found_list,
@@ -339,11 +347,6 @@ impl Shell {
         shell
     }
 
-    fn typing(&self) -> bool {
-        gtk::prelude::RootExt::focus(&self.window)
-            .is_some_and(|w| w.is::<gtk::Text>() || w.is::<gtk::TextView>())
-    }
-
     /// The keyboard is on a button, which Enter presses.
     fn on_a_button(&self) -> bool {
         gtk::prelude::RootExt::focus(&self.window)
@@ -360,79 +363,97 @@ impl Shell {
         }
     }
 
+    /// The drawers' shared keys (bar-anchor's `keys`): Esc steps back out
+    /// of the card pane, then closes the window; Tab, Shift+Tab and 1 to 5
+    /// switch views; `/` goes to the line. The letters are the card's and
+    /// the view's own, and Enter takes a decision's pick.
     fn connect_keys(self: &Rc<Self>) {
-        let keys = gtk::EventControllerKey::new();
-        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, _, state| {
-            let Some(s) = weak.upgrade() else {
-                return glib::Propagation::Proceed;
-            };
-            if state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK)
-                || s.typing()
-            {
-                return glib::Propagation::Proceed;
-            }
-            // Esc closes the innermost thing open: a field handles it
-            // itself (see `typing` above), then the card pane, then the
-            // board. The lamp's right-click brings the board back.
-            if key == gdk::Key::Escape {
-                if s.opened.borrow().is_some() {
-                    s.close();
-                } else {
-                    s.window.close();
-                }
-                return glib::Propagation::Stop;
-            }
-            let ch = if matches!(key, gdk::Key::Return | gdk::Key::KP_Enter) {
-                // Enter presses the button the keyboard is on. It rules
-                // only from the pane itself, and not with the same press
-                // (or a second one) that opened the card.
-                if s.on_a_button() || s.opened_at.get().elapsed() < PICK_REST {
-                    return glib::Propagation::Proceed;
-                }
-                Some(say::PICK_KEY)
-            } else {
-                key.to_unicode()
-            };
-            let Some(ch) = ch else {
-                return glib::Propagation::Proceed;
-            };
-            if ch == '/' {
-                s.line.grab_focus();
-                return glib::Propagation::Stop;
-            }
-            if s.opened.borrow().is_some() && s.detail.key(ch) {
-                return glib::Propagation::Stop;
-            }
-            if ch == 'n' {
-                s.new_task("");
-                return glib::Propagation::Stop;
-            }
-            // The Board's keys with no card open: swap the projects and the
-            // lanes, and send an agent to the first project.
-            if s.tab.get() == Tab::Board && s.opened.borrow().is_none() {
-                match ch {
-                    'p' => {
-                        s.board.swap();
-                        return glib::Propagation::Stop;
-                    }
-                    'g' if s.board.send_first() => return glib::Propagation::Stop,
-                    _ => {}
-                }
-            }
-            match ch
-                .to_digit(10)
-                .and_then(|d| Tab::ALL.get((d as usize).wrapping_sub(1)))
-            {
-                Some(tab) => {
-                    s.set_tab(*tab);
-                    glib::Propagation::Stop
-                }
-                None => glib::Propagation::Proceed,
-            }
+        keys::attach(&self.window, move |press| match weak.upgrade() {
+            Some(s) => s.key(press),
+            None => glib::Propagation::Proceed,
         });
-        self.window.add_controller(keys);
+    }
+
+    fn key(self: &Rc<Self>, press: Press) -> glib::Propagation {
+        let stop = glib::Propagation::Stop;
+        let nav = press.nav(NavKeys {
+            tabs: Tab::ALL.len(),
+            filter: true,
+            nested: self.opened.borrow().is_some(),
+            typing: press.in_entry,
+        });
+        match nav {
+            // A field steps back itself: the line empties, a form's field
+            // puts its words away.
+            Some(Nav::Back | Nav::Close) if press.in_entry => {
+                return glib::Propagation::Proceed;
+            }
+            Some(Nav::Back) => {
+                self.close();
+                return stop;
+            }
+            // The lamp's right-click brings the board back.
+            Some(Nav::Close) => {
+                self.window.close();
+                return stop;
+            }
+            Some(Nav::Tab(i)) => {
+                if let Some(tab) = Tab::ALL.get(i) {
+                    self.set_tab(*tab);
+                }
+                return stop;
+            }
+            Some(step @ (Nav::NextTab | Nav::PrevTab)) => {
+                let by = if step == Nav::NextTab { 1 } else { -1 };
+                if let Some(tab) = bar_anchor::widgets::step(&Tab::ALL, Some(self.tab.get()), by) {
+                    self.set_tab(tab);
+                }
+                return stop;
+            }
+            Some(Nav::Filter) => {
+                self.line.grab_focus();
+                return stop;
+            }
+            None => {}
+        }
+        if press.in_entry {
+            return glib::Propagation::Proceed;
+        }
+        let ch = if matches!(press.key, gdk::Key::Return | gdk::Key::KP_Enter) {
+            // Enter presses the button the keyboard is on. It rules only
+            // from the pane itself, once per press, and not with the same
+            // press (or a second one) that opened the card.
+            if !press.fresh || self.on_a_button() || self.opened_at.get().elapsed() < PICK_REST {
+                return glib::Propagation::Proceed;
+            }
+            Some(say::PICK_KEY)
+        } else {
+            press.key.to_unicode()
+        };
+        let Some(ch) = ch else {
+            return glib::Propagation::Proceed;
+        };
+        if self.opened.borrow().is_some() && self.detail.key(ch) {
+            return stop;
+        }
+        if ch == 'n' {
+            self.new_task("");
+            return stop;
+        }
+        // The Board's keys with no card open: swap the projects and the
+        // lanes, and send an agent to the first project.
+        if self.tab.get() == Tab::Board && self.opened.borrow().is_none() {
+            match ch {
+                'p' => {
+                    self.board.swap();
+                    return stop;
+                }
+                'g' if self.board.send_first() => return stop,
+                _ => {}
+            }
+        }
+        glib::Propagation::Proceed
     }
 
     /// The `/` line: results as you type, Enter takes the first.
@@ -620,23 +641,8 @@ impl Shell {
 
     /// One line in the footer for a few seconds.
     fn say(&self, text: &str, bad: bool) {
-        self.toast.set_label(text);
-        if bad {
-            self.toast.add_css_class("error");
-        } else {
-            self.toast.remove_css_class("error");
-        }
-        if let Some(id) = self.toast_timer.borrow_mut().take() {
-            id.remove();
-        }
-        let (toast, slot) = (self.toast.clone(), self.toast_timer.clone());
-        let id =
-            glib::timeout_add_local_once(Duration::from_secs(if bad { 9 } else { 5 }), move || {
-                // A timer that has fired must not be removed again.
-                slot.borrow_mut().take();
-                toast.set_label("");
-            });
-        *self.toast_timer.borrow_mut() = Some(id);
+        let tone = if bad { Tone::Error } else { Tone::Info };
+        self.toast.flash(text, tone, tone.lasts());
     }
 
     /// Redraws everything that shows the snapshot.
@@ -660,16 +666,8 @@ impl Shell {
             "{} ready · {} doing · {} need you",
             lanes.ready, lanes.doing, lanes.yours
         ));
-        for c in ["go", "caution", "stop"] {
-            self.lamp.remove_css_class(c);
-        }
         let lamp = waybill_core::lamp::lamp(&s);
-        self.lamp.add_css_class(match lamp.state {
-            waybill_core::lamp::State::Calm => "go",
-            waybill_core::lamp::State::NeedsYou => "caution",
-            waybill_core::lamp::State::Alarm => "stop",
-            waybill_core::lamp::State::Error => "stop",
-        });
+        set_status(&self.lamp, ui::lamp_status(lamp.state));
         self.lamp.set_tooltip_text(Some(&lamp.why));
         let dropped = match lanes.dropped {
             0 => String::new(),
@@ -681,21 +679,20 @@ impl Shell {
             ui::hm(&s, s.now)
         ));
         let n = p.days.len();
-        self.spark.set((
-            p.days
-                .iter()
-                .skip(n.saturating_sub(14))
-                .map(|d| d.done as f32)
-                .collect(),
-            theme::current().ok,
-        ));
+        let done: Vec<f64> = p
+            .days
+            .iter()
+            .skip(n.saturating_sub(SPARK_DAYS))
+            .map(|d| d.done as f64)
+            .collect();
+        self.spark.set(&done, None);
         match &s.error {
             Some(e) => {
-                self.notice
+                self.banner
                     .set_label(&format!("Waybill could not read the task list: {e}"));
-                self.notice.set_visible(true);
+                self.banner.set_visible(true);
             }
-            None => self.notice.set_visible(false),
+            None => self.banner.set_visible(false),
         }
     }
 

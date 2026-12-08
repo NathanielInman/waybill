@@ -300,7 +300,11 @@ what the current view is for and prints the keys.
 Clicking a card, a desk row, a log row or a stop opens the **card pane**,
 which slides over the right edge of the view so the view under it never
 reflows. `Esc` closes it, after leaving any field in it (a note being
-edited, the new-task form), and with no card open closes the board. It shows the card's state, what it frees and
+edited, the new-task form), and with no card open closes the board. The
+keys follow the convention every drawer shares (bar-anchor's `keys`):
+`Tab`/`Shift+Tab` and `1` to `5` switch views, from a field too, `/` goes to
+the line, and a card's letters never act with Ctrl, Alt or Super held or
+again on a key's repeat. It shows the card's state, what it frees and
 waits on (each a button to that card), the note and the visits.
 
 The Board view has two faces, swapped with `p` or the switch at its top
