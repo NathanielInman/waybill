@@ -368,8 +368,8 @@ which cannot read CSS, and for the phone; the drop reasons' hues (`blue`,
 tokens. It no longer follows waybar's colors or font: the font is
 `theme.font`, or the shared monospace. `~/.config/bar-anchor/style.css`
 (every drawer) and then `~/.config/waybill/style.css` are layered on top at
-user priority; they restyle widgets but not charts, and are read when the
-board or the drawer starts.
+user priority; they restyle widgets but not charts, and an edit to either
+applies live.
 
 Color has fixed meanings: the accent is agents' work, amber is the user's,
 green is started or finished, violet is a decision, red is high priority or

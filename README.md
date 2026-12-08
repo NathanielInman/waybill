@@ -402,7 +402,7 @@ set `notes.dir` if yours live elsewhere. A decision's options are the bullets
 under an `## Options` heading in its note. The board and the drawer wear
 the look every drawer in the suite shares; `~/.config/bar-anchor/style.css`
 restyles all of the drawers at once, and `~/.config/waybill/style.css`
-Waybill alone (both are read when the board or the drawer starts).
+Waybill alone. An edit to either shows at once, without a restart.
 `theme.font` sets the font.
 
 [`docs/design.md`](docs/design.md) is the spec.
