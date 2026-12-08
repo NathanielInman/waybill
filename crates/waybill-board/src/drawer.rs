@@ -22,6 +22,8 @@ use waybill_core::plan;
 use waybill_core::say::{self, Action};
 
 const WIDTH: f64 = 460.0;
+/// How often the list is read again while the drawer is open.
+const REREAD: Duration = Duration::from_secs(60);
 
 pub struct Drawer {
     /// The layer surface, its placing, its motion and the click outside.
@@ -130,10 +132,21 @@ impl Drawer {
             tx,
             wake,
         });
-        d.shelf.on_close(|why| {
+        let w = Rc::downgrade(&d);
+        d.shelf.on_close(move |why| {
             if std::env::var_os("WAYBILL_TRACE").is_some() {
                 eprintln!("waybill-board: drawer closes ({why:?})");
             }
+            // What the last action said belongs to that opening.
+            if let Some(d) = w.upgrade() {
+                d.said.set_label("");
+            }
+        });
+        // While it is open, the list is read again each minute so "held
+        // 12 min" keeps counting; closed, only a change to it is read.
+        let wake = d.wake.clone();
+        d.shelf.every(REREAD, move || {
+            let _ = wake.send(());
         });
         let w = Rc::downgrade(&d);
         board.connect_clicked(move |_| {
@@ -380,13 +393,17 @@ impl Drawer {
     }
 
     fn show(self: &Rc<Self>, anchor: Option<Anchor>) {
-        let opening = self.shelf.open(anchor, |_| {
-            self.said.set_label("");
-            self.render();
-        });
+        let opening = self.shelf.open(anchor, |_| self.render());
         if opening == Opening::Fresh {
             self.spark.play();
+            // What was read while it was closed may be minutes old.
+            let _ = self.wake.send(());
         }
+    }
+
+    /// Gives the mouse binds back and quits: every way out goes here.
+    pub fn quit(&self, app: &gtk::Application) {
+        self.shelf.quit(app);
     }
 
     /// Draws the panel into a PNG, then quits.
@@ -395,39 +412,4 @@ impl Drawer {
         self.shelf
             .shoot(PathBuf::from(out), Duration::from_millis(1300), app);
     }
-}
-
-/// Listens for `waybill toggle`. Returns false when another drawer already
-/// holds the socket.
-pub fn listen(tx: Tx) -> bool {
-    use std::io::{BufRead, BufReader};
-    use std::os::unix::net::{UnixListener, UnixStream};
-    let dir = waybill_core::paths::runtime_dir();
-    let _ = std::fs::create_dir_all(&dir);
-    let path = dir.join("drawer.sock");
-    if UnixStream::connect(&path).is_ok() {
-        return false;
-    }
-    let _ = std::fs::remove_file(&path);
-    let Ok(listener) = UnixListener::bind(&path) else {
-        return false;
-    };
-    std::thread::spawn(move || {
-        for stream in listener.incoming().flatten() {
-            let mut line = String::new();
-            if BufReader::new(stream).read_line(&mut line).is_err() {
-                continue;
-            }
-            let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) else {
-                continue;
-            };
-            if let Some(anchor) = value.get("toggle") {
-                let anchor = serde_json::from_value::<Anchor>(anchor.clone()).ok();
-                if tx.send_blocking(Msg::Toggle(anchor)).is_err() {
-                    return;
-                }
-            }
-        }
-    });
-    true
 }

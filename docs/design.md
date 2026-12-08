@@ -121,7 +121,9 @@ every time, and an empty journal. Those never count as a change
 readers would wake each other forever on an idle list. The loader also keeps
 a `quiet` deadline: watch events are ignored while a read is running and for
 1.5 seconds after it. A real change that lands inside that window is picked
-up by the next 60-second read.
+up by the next 60-second read. The drawer reads every minute only while it
+is open (bar-anchor's `Drawer::every`), and once more each time it opens;
+closed, it reads only when the list changes.
 
 Views that are not on screen are marked stale and redrawn when they are
 next shown. A reread that found nothing new redraws nothing until the minute
@@ -318,9 +320,10 @@ Markdown implementation and does not try to be.
 
 ### One board, wherever it lives
 
-The board on the real list is a single window. `waybill-board` first tries
-`$XDG_RUNTIME_DIR/waybill/board.sock`: if a board answers, the new process
-sends `{"present": {"card": <uuid or null>}}` and exits. The running board
+The board on the real list is a single window. `waybill-board` first takes
+the lock beside `$XDG_RUNTIME_DIR/waybill/board.sock` (bar-anchor's
+`control`): if a board already holds it, the new process sends
+`{"present": {"card": <uuid or null>}}` there and exits. The running board
 opens that card, presents itself and asks the compositor to focus it
 (`hyprctl dispatch` with a Lua dispatcher, falling back to `focuswindow`,
 or `swaymsg`), because a Wayland window cannot bring itself forward from
@@ -738,7 +741,10 @@ than four.
 `waybill toggle` asks the compositor where the pointer is (`bar-anchor`, a
 copy of Tablet's) and sends `{"toggle": <anchor>}` to
 `$XDG_RUNTIME_DIR/waybill/drawer.sock`. If nothing answers it starts
-`waybill-board --drawer` and tries again for 4 seconds.
+`waybill-board --drawer` and tries again for 4 seconds. The drawer holds the
+lock beside that socket (bar-anchor's `control`), so a second
+`waybill-board --drawer` finds it held and exits. A SIGTERM or SIGINT gives
+the compositor its mouse binds back before the drawer exits.
 
 The drawer is a layer-shell overlay (namespace `waybill`) holding one panel,
 placed at the anchor and opened out of the icon by bar-anchor's

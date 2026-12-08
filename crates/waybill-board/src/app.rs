@@ -1,14 +1,18 @@
-//! Startup: the look, the thread that reads the task list, and the file
-//! watches that reread it when the database changes and restyle the board
+//! Startup: the look, the thread that reads the task list, the sockets a
+//! second launch and `waybill toggle` reach the running copy by, and the
+//! file watches that reread the list when the database changes and restyle
 //! when Waybill's config does.
 
 use crate::shell::{Msg, Shell, World};
 use crate::theme::Palette;
 use crate::views::Tab;
+use bar_anchor::boot;
+use bar_anchor::control::{self, Claim, Server};
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, mpsc};
 use std::time::Duration;
@@ -40,6 +44,7 @@ For screenshots and checking a layout without a desktop:
   --size <width>x<height>";
 
 thread_local! {
+    /// Held for the life of the process.
     static WATCHES: RefCell<Vec<gio::FileMonitor>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -66,16 +71,14 @@ pub fn restyle() {
     crate::theme::set_current(Palette::from_config(&cfg));
 }
 
-fn watch(path: PathBuf, folder: bool, on_change: impl Fn() + 'static) {
-    let file = gio::File::for_path(&path);
-    let monitor = if folder {
-        file.monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
-    } else {
-        file.monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
-    };
+/// Watches a folder of the database or the notes. Their files have no
+/// names to watch for (`boot::watch_files` takes names), and another
+/// reader's files are not a change to the list.
+fn watch_folder(path: PathBuf, on_change: impl Fn() + 'static) {
+    let monitor = gio::File::for_path(&path)
+        .monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE);
     if let Ok(m) = monitor {
         m.connect_changed(move |_, file, _, ev| {
-            // Another reader of the list is not a change to it.
             if file
                 .path()
                 .is_some_and(|p| waybill_core::load::reader_file(&p))
@@ -97,8 +100,8 @@ fn watch(path: PathBuf, folder: bool, on_change: impl Fn() + 'static) {
 
 /// What this process shows: the window, or the drawer.
 enum Face {
-    Board(std::rc::Rc<Shell>),
-    Drawer(std::rc::Rc<crate::drawer::Drawer>),
+    Board(Rc<Shell>),
+    Drawer(Rc<crate::drawer::Drawer>),
 }
 
 /// Where the board's tasks come from.
@@ -115,15 +118,18 @@ fn millis() -> i64 {
         .unwrap_or(0)
 }
 
-/// Reads the task list, sends it, then waits for a change (or a minute, so
-/// "held 12 min" keeps counting). Reading the database can touch its files,
-/// so changes seen until `quiet` are our own and are ignored.
+/// Reads the task list, sends it, then waits for a change, or for `every`
+/// to pass so "held 12 min" keeps counting. The drawer passes no `every`:
+/// it asks for a reading itself while it is open. Reading the database can
+/// touch its files, so changes seen until `quiet` are our own and are
+/// ignored.
 fn loader(
     source: Source,
     notes: Option<PathBuf>,
     tx: async_channel::Sender<Msg>,
     wake: mpsc::Receiver<()>,
     quiet: Arc<AtomicI64>,
+    every: Option<Duration>,
 ) {
     loop {
         quiet.store(millis() + 10_000, Ordering::Relaxed);
@@ -155,14 +161,21 @@ fn loader(
         if matches!(source, Source::File(_)) {
             return;
         }
-        match wake.recv_timeout(Duration::from_secs(60)) {
-            Ok(()) => {
-                // Let a burst of writes finish, then read once.
-                std::thread::sleep(Duration::from_millis(350));
-                while wake.try_recv().is_ok() {}
-            }
-            Err(mpsc::RecvTimeoutError::Timeout) => {}
-            Err(mpsc::RecvTimeoutError::Disconnected) => return,
+        let woken = match every {
+            Some(period) => match wake.recv_timeout(period) {
+                Ok(()) => true,
+                Err(mpsc::RecvTimeoutError::Timeout) => false,
+                Err(mpsc::RecvTimeoutError::Disconnected) => return,
+            },
+            None => match wake.recv() {
+                Ok(()) => true,
+                Err(_) => return,
+            },
+        };
+        if woken {
+            // Let a burst of writes finish, then read once.
+            std::thread::sleep(Duration::from_millis(350));
+            while wake.try_recv().is_ok() {}
         }
     }
 }
@@ -170,51 +183,39 @@ fn loader(
 /// The application id, which compositors see as the window's class.
 pub const APP_ID: &str = "io.github.nathanielinman.Waybill";
 
+/// How often a board on screen rereads the list, so "held 12 min" counts.
+const REREAD: Duration = Duration::from_secs(60);
+
 fn board_socket() -> PathBuf {
     waybill_core::paths::runtime_dir().join("board.sock")
 }
 
-/// Hands this launch to a board that is already running: it comes forward,
-/// on `card` when one was asked for. False when no board answers.
-fn hand_off(card: Option<&str>) -> bool {
-    use std::io::Write;
-    let Ok(mut s) = std::os::unix::net::UnixStream::connect(board_socket()) else {
-        return false;
-    };
-    writeln!(s, "{}", serde_json::json!({ "present": { "card": card } })).is_ok()
+fn drawer_socket() -> PathBuf {
+    waybill_core::paths::runtime_dir().join("drawer.sock")
 }
 
-/// Listens for later launches. One board holds the socket; a stale file
-/// left by a crash is replaced.
-fn listen(tx: async_channel::Sender<Msg>) {
-    use std::io::{BufRead, BufReader};
-    let path = board_socket();
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
+/// What reaches the running board or drawer on its socket: one JSON object
+/// per connection, `{"present": {"card": ...}}` for the board and
+/// `{"toggle": <anchor>}` (from `waybill toggle`) for the drawer.
+fn heard(value: serde_json::Value) -> Option<Msg> {
+    if let Some(present) = value.get("present") {
+        let card = present
+            .get("card")
+            .and_then(|c| c.as_str())
+            .map(String::from);
+        return Some(Msg::Present(card));
     }
-    let _ = std::fs::remove_file(&path);
-    let Ok(listener) = std::os::unix::net::UnixListener::bind(&path) else {
-        return;
-    };
-    std::thread::spawn(move || {
-        for stream in listener.incoming().flatten() {
-            let mut line = String::new();
-            if BufReader::new(stream).read_line(&mut line).is_err() {
-                continue;
-            }
-            let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) else {
-                continue;
-            };
-            if let Some(present) = value.get("present") {
-                let card = present
-                    .get("card")
-                    .and_then(|c| c.as_str())
-                    .map(String::from);
-                if tx.send_blocking(Msg::Present(card)).is_err() {
-                    return;
-                }
-            }
-        }
+    let anchor = value.get("toggle")?;
+    Some(Msg::Toggle(
+        serde_json::from_value::<bar_anchor::Anchor>(anchor.clone()).ok(),
+    ))
+}
+
+/// Hands what arrives on `server` to the main loop.
+fn serve(server: Server, tx: async_channel::Sender<Msg>) {
+    server.serve(move |value: serde_json::Value| match heard(value) {
+        Some(msg) => tx.send_blocking(msg).is_ok(),
+        None => true,
     });
 }
 
@@ -256,211 +257,256 @@ fn arg(args: &[String], name: &str) -> Option<String> {
         .and_then(|i| args.get(i + 1).cloned())
 }
 
+/// Takes the socket at `sock` for this copy. `None` when another copy holds
+/// it, or when it cannot be had (reported, and this copy goes on without).
+fn claim(sock: PathBuf, lock: &str) -> Result<Option<Server>, ()> {
+    match control::claim(&sock, &sock.with_file_name(lock)) {
+        Ok(Claim::Ours(server)) => Ok(Some(server)),
+        Ok(Claim::Taken) => Err(()),
+        Err(e) => {
+            eprintln!("waybill-board: {}: {e}", sock.display());
+            Ok(None)
+        }
+    }
+}
+
 pub fn main() -> glib::ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    if args.iter().any(|a| a == "--version" || a == "-V") {
-        println!("waybill-board {}", env!("CARGO_PKG_VERSION"));
+    if boot::version_flag("waybill-board", env!("CARGO_PKG_VERSION")) {
         return glib::ExitCode::SUCCESS;
     }
     if args.iter().any(|a| a == "--help" || a == "-h") {
         println!("{HELP}");
         return glib::ExitCode::SUCCESS;
     }
+    let drawer = args.iter().any(|a| a == "--drawer");
+    let shot = arg(&args, "--shot");
     // The board on the real list is one window. A second launch hands
     // itself to the first, which is how the drawer and the bar reach a
     // board that lives on its own workspace. The demo, a saved snapshot, a
-    // screenshot and the drawer are their own processes.
+    // screenshot and the drawer are their own processes; there is one
+    // drawer, and a screenshot of it is its own.
     let resident = !["--demo", "--snapshot", "--shot", "--drawer"]
         .iter()
         .any(|flag| args.iter().any(|a| a == flag));
-    if resident && hand_off(arg(&args, "--card").as_deref()) {
-        return glib::ExitCode::SUCCESS;
-    }
-    let app = gtk::Application::builder()
-        .application_id(APP_ID)
-        // A second window (a demo beside the real one) is its own process.
-        .flags(gio::ApplicationFlags::NON_UNIQUE)
-        .build();
-    let built = std::rc::Rc::new(std::cell::Cell::new(false));
-    app.connect_activate(move |app| {
-        if built.replace(true) {
-            return;
-        }
-        let shot = arg(&args, "--shot");
-        if shot.is_some() {
-            crate::charts::STILL.store(true, Ordering::Relaxed);
-        }
-        let (cfg, problem) = Config::load();
-        if let Some(p) = problem {
-            eprintln!("waybill-board: config ignored: {p}");
-        }
-        let (source, notes, data) = if args.iter().any(|a| a == "--demo") {
-            (Source::Demo, None, None)
-        } else if let Some(file) = arg(&args, "--snapshot") {
-            (
-                Source::File(PathBuf::from(file)),
-                waybill_core::load::notes_dir(&cfg),
-                None,
-            )
-        } else {
-            let data = waybill_core::load::data_dir(&cfg);
-            (
-                Source::Live(Box::new(cfg.clone())),
-                waybill_core::load::notes_dir(&cfg),
-                data,
-            )
-        };
-        let size = arg(&args, "--size")
-            .and_then(|s| {
-                let (w, h) = s.split_once('x')?;
-                Some((w.parse().ok()?, h.parse().ok()?))
-            })
-            .unwrap_or((1560, 960));
-
-        let (tx, rx) = async_channel::unbounded::<Msg>();
-        let (wake, woken) = mpsc::channel::<()>();
-        let world = World {
-            desk: matches!(source, Source::Live(_)).then(|| {
-                Arc::new(waybill_core::agent::Desk {
-                    cfg: cfg.clone(),
-                    notes: notes.clone(),
-                    zone: Zone::Local,
-                })
-            }),
-            demo: matches!(source, Source::Demo),
-        };
-        let drawer = args.iter().any(|a| a == "--drawer");
-        let face = if drawer {
-            if shot.is_none() && !crate::drawer::listen(tx.clone()) {
+    let server = if drawer && shot.is_none() {
+        match claim(drawer_socket(), "drawer.lock") {
+            Ok(s) => s,
+            Err(()) => {
                 eprintln!("waybill-board: a drawer is already running");
-                app.quit();
-                return;
+                return glib::ExitCode::SUCCESS;
             }
-            // One drawer open at a time across the apps: another app's
-            // drawer opening closes this one.
-            if shot.is_none() {
-                let tx = tx.clone();
-                match bar_anchor::drawers::listen("waybill", move || {
-                    let _ = tx.send_blocking(Msg::OtherDrawerOpened);
-                }) {
-                    // Lives as long as the drawer process does.
-                    Ok(l) => std::mem::forget(l),
-                    Err(e) => eprintln!("waybill-board: {e}"),
-                }
-            }
-            Face::Drawer(crate::drawer::Drawer::new(
-                app,
-                tx.clone(),
-                world,
-                wake.clone(),
-                shot.is_some(),
-            ))
-        } else {
-            let shell = Shell::new(app, tx.clone(), world, wake.clone(), size);
-            if resident {
-                listen(tx.clone());
-            }
-            let fullscreen = !args.iter().any(|a| a == "--windowed")
-                && (cfg.board.fullscreen || args.iter().any(|a| a == "--fullscreen"));
-            if fullscreen && shot.is_none() {
-                shell.window.fullscreen();
-            }
-            match arg(&args, "--tab").as_deref() {
-                // The Board's lanes, for a screenshot of them.
-                Some("lanes") => {
-                    shell.set_tab(Tab::Board);
-                    shell.show_lanes();
-                }
-                Some(t) => {
-                    if let Some(tab) = Tab::parse(t) {
-                        shell.set_tab(tab);
-                    }
-                }
-                None => {}
-            }
-            Face::Board(shell)
-        };
-        match &face {
-            Face::Board(shell) => {
-                shell.window.add_css_class("board-window");
-                install_look(&shell.window);
-            }
-            Face::Drawer(d) => install_look(d.window()),
         }
-
-        let quiet = Arc::new(AtomicI64::new(0));
-        if shot.is_none() {
-            // The database and the notes beside it.
-            for dir in data.into_iter().chain(notes.clone()) {
-                let (wake, quiet) = (wake.clone(), quiet.clone());
-                watch(dir, true, move || {
-                    if millis() > quiet.load(Ordering::Relaxed) {
-                        let _ = wake.send(());
-                    }
-                });
+    } else if resident {
+        match claim(board_socket(), "board.lock") {
+            Ok(s) => s,
+            Err(()) => {
+                let card = arg(&args, "--card");
+                let present = serde_json::json!({ "present": { "card": card } });
+                return glib::ExitCode::from(control::hand_over(&board_socket(), &present) as u8);
             }
-            let tx = tx.clone();
-            watch(waybill_core::paths::config_file(), false, move || {
-                let _ = tx.send_blocking(Msg::Restyle);
+        }
+    } else {
+        None
+    };
+    let app = boot::application(APP_ID);
+    let server = Cell::new(server);
+    let begin = move |app: &gtk::Application| start(app, &args, server.take());
+    if drawer {
+        // A closed drawer has no window, and must not end the process.
+        boot::on_activate_once(&app, begin);
+    } else {
+        // The board ends when its window closes, so it is not held open.
+        let built = Cell::new(false);
+        app.connect_activate(move |app| {
+            if !built.replace(true) {
+                begin(app);
+            }
+        });
+    }
+    app.run_with_args::<&str>(&[])
+}
+
+fn start(app: &gtk::Application, args: &[String], server: Option<Server>) {
+    let shot = arg(args, "--shot");
+    if shot.is_some() {
+        crate::charts::STILL.store(true, Ordering::Relaxed);
+    }
+    let (cfg, problem) = Config::load();
+    if let Some(p) = problem {
+        eprintln!("waybill-board: config ignored: {p}");
+    }
+    let (source, notes, data) = if args.iter().any(|a| a == "--demo") {
+        (Source::Demo, None, None)
+    } else if let Some(file) = arg(args, "--snapshot") {
+        (
+            Source::File(PathBuf::from(file)),
+            waybill_core::load::notes_dir(&cfg),
+            None,
+        )
+    } else {
+        let data = waybill_core::load::data_dir(&cfg);
+        (
+            Source::Live(Box::new(cfg.clone())),
+            waybill_core::load::notes_dir(&cfg),
+            data,
+        )
+    };
+    let size = arg(args, "--size")
+        .and_then(|s| {
+            let (w, h) = s.split_once('x')?;
+            Some((w.parse().ok()?, h.parse().ok()?))
+        })
+        .unwrap_or((1560, 960));
+
+    let (tx, rx) = async_channel::unbounded::<Msg>();
+    let (wake, woken) = mpsc::channel::<()>();
+    let world = World {
+        desk: matches!(source, Source::Live(_)).then(|| {
+            Arc::new(waybill_core::agent::Desk {
+                cfg: cfg.clone(),
+                notes: notes.clone(),
+                zone: Zone::Local,
+            })
+        }),
+        demo: matches!(source, Source::Demo),
+    };
+    let drawer = args.iter().any(|a| a == "--drawer");
+    // One drawer open at a time across the apps: another app's drawer
+    // opening closes this one. Not for a screenshot.
+    let drawers = (drawer && shot.is_none())
+        .then(|| boot::join_drawers("waybill", &tx, || Msg::OtherDrawerOpened))
+        .flatten();
+    let face = if drawer {
+        let d = crate::drawer::Drawer::new(app, tx.clone(), world, wake.clone(), shot.is_some());
+        install_look(d.window());
+        // A logout or an upgrade gives the mouse binds back first.
+        let (dd, a) = (d.clone(), app.clone());
+        boot::on_terminate(move || dd.quit(&a));
+        Face::Drawer(d)
+    } else {
+        let shell = Shell::new(app, tx.clone(), world, wake.clone(), size);
+        shell.window.add_css_class("board-window");
+        install_look(&shell.window);
+        let fullscreen = !args.iter().any(|a| a == "--windowed")
+            && (cfg.board.fullscreen || args.iter().any(|a| a == "--fullscreen"));
+        if fullscreen && shot.is_none() {
+            shell.window.fullscreen();
+        }
+        match arg(args, "--tab").as_deref() {
+            // The Board's lanes, for a screenshot of them.
+            Some("lanes") => {
+                shell.set_tab(Tab::Board);
+                shell.show_lanes();
+            }
+            Some(t) => {
+                if let Some(tab) = Tab::parse(t) {
+                    shell.set_tab(tab);
+                }
+            }
+            None => {}
+        }
+        Face::Board(shell)
+    };
+    if let Some(server) = server {
+        serve(server, tx.clone());
+    }
+
+    let quiet = Arc::new(AtomicI64::new(0));
+    let mut config_watch = vec![];
+    if shot.is_none() {
+        // The database and the notes beside it.
+        for dir in data.into_iter().chain(notes.clone()) {
+            let (wake, quiet) = (wake.clone(), quiet.clone());
+            watch_folder(dir, move || {
+                if millis() > quiet.load(Ordering::Relaxed) {
+                    let _ = wake.send(());
+                }
             });
         }
-        let loader_tx = tx.clone();
-        std::thread::spawn(move || {
-            // Held so the channel stays open for as long as the loader runs.
-            let _wake = wake;
-            loader(source, notes, loader_tx, woken, quiet)
+        let tx = tx.clone();
+        config_watch = boot::watch_files([waybill_core::paths::config_file()], move || {
+            let _ = tx.send_blocking(Msg::Restyle);
         });
+    }
+    let loader_tx = tx.clone();
+    // The drawer asks for a reading while it is open; nothing else needs one.
+    let every = (!drawer).then_some(REREAD);
+    std::thread::spawn(move || {
+        // Held so the channel stays open for as long as the loader runs.
+        let _wake = wake;
+        loader(source, notes, loader_tx, woken, quiet, every)
+    });
 
-        let open = arg(&args, "--open");
-        let card = arg(&args, "--card");
-        let typed = arg(&args, "--do");
-        let pressed = arg(&args, "--press");
-        let app = app.clone();
+    let open = arg(args, "--open");
+    let card = arg(args, "--card");
+    let typed = arg(args, "--do");
+    let pressed = arg(args, "--press");
+    let app = app.clone();
+    if let Face::Board(shell) = &face {
+        shell.window.present();
+    }
+    let first = Cell::new(true);
+    boot::run_loop(rx, (drawers, config_watch), move |msg| {
+        let is_snapshot = matches!(msg, Msg::Snapshot(_));
         match &face {
-            Face::Board(shell) => shell.window.present(),
-            // The drawer stays hidden until it is toggled; hold the app open.
-            Face::Drawer(_) => std::mem::forget(app.hold()),
+            Face::Board(shell) => shell.handle(msg),
+            Face::Drawer(d) => d.handle(msg),
         }
-        glib::spawn_future_local(async move {
-            let mut first = true;
-            while let Ok(msg) = rx.recv().await {
-                let is_snapshot = matches!(msg, Msg::Snapshot(_));
-                match &face {
-                    Face::Board(shell) => shell.handle(msg),
-                    Face::Drawer(d) => d.handle(msg),
+        if !(first.get() && is_snapshot) {
+            return;
+        }
+        first.set(false);
+        match &face {
+            Face::Board(shell) => {
+                if let Some(text) = &open {
+                    shell.open_titled(text);
                 }
-                if !(first && is_snapshot) {
-                    continue;
+                if let Some(id) = &card {
+                    shell.open_card(id);
                 }
-                first = false;
-                match &face {
-                    Face::Board(shell) => {
-                        if let Some(text) = &open {
-                            shell.open_titled(text);
-                        }
-                        if let Some(id) = &card {
-                            shell.open_card(id);
-                        }
-                        if let Some(text) = &typed {
-                            shell.type_line(text);
-                        }
-                        if let Some(keys) = &pressed {
-                            for ch in keys.chars() {
-                                shell.press(ch);
-                            }
-                        }
-                        if let Some(out) = shot.clone() {
-                            shell.shoot(out, size, app.clone());
-                        }
+                if let Some(text) = &typed {
+                    shell.type_line(text);
+                }
+                if let Some(keys) = &pressed {
+                    for ch in keys.chars() {
+                        shell.press(ch);
                     }
-                    Face::Drawer(d) => {
-                        if let Some(out) = shot.clone() {
-                            d.shoot(out, app.clone());
-                        }
-                    }
+                }
+                if let Some(out) = shot.clone() {
+                    shell.shoot(out, size, app.clone());
                 }
             }
-        });
+            Face::Drawer(d) => {
+                if let Some(out) = shot.clone() {
+                    d.shoot(out, app.clone());
+                }
+            }
+        }
     });
-    app.run_with_args::<&str>(&[])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_the_sockets_hear() {
+        let heard = |s: &str| heard(serde_json::from_str(s).unwrap());
+        assert!(matches!(
+            heard(r#"{"present":{"card":"1dea"}}"#),
+            Some(Msg::Present(Some(c))) if c == "1dea"
+        ));
+        assert!(matches!(
+            heard(r#"{"present":{"card":null}}"#),
+            Some(Msg::Present(None))
+        ));
+        assert!(matches!(
+            heard(r#"{"toggle":null}"#),
+            Some(Msg::Toggle(None))
+        ));
+        // An anchor it cannot read still toggles, at no anchor.
+        assert!(matches!(heard(r#"{"toggle":7}"#), Some(Msg::Toggle(None))));
+        assert!(heard(r#"{"hide":true}"#).is_none());
+    }
 }
